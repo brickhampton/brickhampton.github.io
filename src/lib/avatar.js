@@ -311,8 +311,7 @@ function sprite(c, num, pose) {
     r(fx - 1, ty + 1, 5, 2, S); r(fx - 1, ty + 2, 5, 1, S2); r(fx + 4, ty, 2, 4, S);
     r(bx + 2, ty + 4, fx + 1 - bx - 2, 2, SB); r(bx + 2, ty + 5, fx + 1 - bx - 2, 1, S2); r(fx + 1, ty + 3, 2, 4, S);
   } else if (pose === 'shrug') {
-    // A shrug: elbows in, forearms out to the sides and palms up, the ball left on the floor by the feet.
-    ball(fx + 6, sy - 3, r);
+    // A shrug: elbows in, forearms out to the sides and palms up, no ball.
     r(fx - 1, ty, 2, 5, S); r(fx, ty + 4, 4 + aw, 2, S); shrugHand((dx, y, w, h, col) => r(fx + dx, y, w, h, col), S);
   } else if (pose === 'pointR') {
     pointArm((dx, y, w, h, col) => r(fx + dx, y, w, h, col), S);
