@@ -209,18 +209,14 @@ export function flameBuddy(size) {
 }
 
 /* ---------------- weather round the player ---------------- */
-// Flames licking up over both shoes (two frames, flickering), rising from below the soles (the shoe's bottom row is 33)
-// to the ankle, with gaps so the shoes show through.
-const FPAL = { Y: '#ffd04a', G: '#ffb02e', O: '#ff8a1f', R: '#ff6a1a' };
-const SHOE_FLAMES = [
-  ['....O..', 'G...OY.', 'GO..YO.', '.Y...YG', 'RYGYGYR', '.RORRO.'],
-  ['.O.....', '.OY...G', '.YO..GO', 'GY...Y.', 'RGYGYGR', '.ROROR.'],
-];
+// Low flames licking round both shoes (two frames, flickering), starting 2px lower than before, down at the soles.
 export function flamingShoes(raw) {
   const { L1, L2 } = formGeom(raw);
-  // Centred on each shoe: the left shoe spans L1-2..L1+2, the right L2..L2+4. Rows 30 (ankle) to 35 (below the sole).
-  const f = (c, k) => `<g class="fm-flame f${k}">${art(SHOE_FLAMES[k], FPAL, c - 3, 30)}</g>`;
-  return `<g class="fm-shoes">${f(L1, 0)}${f(L1, 1)}${f(L2 + 2, 1)}${f(L2 + 2, 0)}</g>`;
+  const f = (x, k) => `<g class="fm-flame f${k}">`
+    + (k ? px(x - 2, 34, 1, 1, '#ff6a1a') + px(x - 1, 33, 1, 1, '#ffb02e') + px(x + 1, 32, 1, 2, '#ff8a1f') + px(x + 2, 33, 1, 1, '#ffd04a') + px(x + 3, 34, 1, 1, '#ff6a1a')
+      : px(x - 2, 33, 1, 2, '#ffb02e') + px(x, 33, 1, 1, '#ffd04a') + px(x + 1, 33, 1, 1, '#ff6a1a') + px(x + 2, 32, 1, 2, '#ff8a1f') + px(x + 3, 33, 1, 1, '#ffb02e'))
+    + '</g>';
+  return `<g class="fm-shoes">${f(L1, 0)}${f(L1, 1)}${f(L2 + 1, 1)}${f(L2 + 1, 0)}</g>`;
 }
 // Sparks that fly up off the floor where the ball bounces (shown with each bounce).
 // Sets under the ball on the right (the usual dribble), mirrored under the left hand, and in the middle.
