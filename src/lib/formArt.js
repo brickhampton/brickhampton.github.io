@@ -243,17 +243,18 @@ export function snowfall(heavy) {
   }
   return `<g class="fm-snow">${out.join('')}</g>`;
 }
-// Everything for one player's form, in three layers: behind the player, moving with the player (shoes, breath,
-// sparks), and in front. fm is from playerForm, pet from petOf.
+// Everything for one player's form, in four layers: behind the player, moving with the player but drawn under the
+// sprite (the shoe flames, so the shoes sit on top of them), moving with the player over the sprite (breath, sparks),
+// and in front. fm is from playerForm, pet from petOf.
 export function formLayers(raw, fm, pet) {
-  let back = '', mid = '', front = '';
+  let back = '', under = '', mid = '', front = '';
   const lv = fm.level, hot = lv === 'fire' || lv === 'heat', cold = lv === 'cool' || lv === 'ice';
   const kind = pet?.kind; // Steady has no pet.
   if (kind === 'dragon') front += `<g class="fm-hover">${dragon(pet.size, pet.size > 1 ? -27 : -22, pet.size > 1 ? 6 : 10)}</g>`;
   else if (kind === 'snowman') back += snowman(pet.size);
   else if (kind === 'flame') back += flameBuddy(pet.size);
-  if (lv === 'fire') mid += flamingShoes(raw);
+  if (lv === 'fire') under += flamingShoes(raw);
   if (hot) mid += sparks(raw);
   if (cold) { mid += frostBreath(raw); front += snowfall(lv === 'ice'); }
-  return { back: wrap(back), mid: mid && wrap(mid), front: front && wrap(front) };
+  return { back: wrap(back), under: under && wrap(under), mid: mid && wrap(mid), front: front && wrap(front) };
 }
