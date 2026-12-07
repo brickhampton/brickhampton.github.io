@@ -209,12 +209,12 @@ export function flameBuddy(size) {
 }
 
 /* ---------------- weather round the player ---------------- */
-// Low flames licking round both shoes (two frames, flickering), no higher than the ankle.
+// Low flames licking round both shoes (two frames, flickering), starting 2px lower than before, down at the soles.
 export function flamingShoes(raw) {
   const { L1, L2 } = formGeom(raw);
   const f = (x, k) => `<g class="fm-flame f${k}">`
-    + (k ? px(x - 2, 32, 1, 1, '#ff6a1a') + px(x - 1, 31, 1, 1, '#ffb02e') + px(x + 1, 30, 1, 2, '#ff8a1f') + px(x + 2, 31, 1, 1, '#ffd04a') + px(x + 3, 32, 1, 1, '#ff6a1a')
-      : px(x - 2, 31, 1, 2, '#ffb02e') + px(x, 31, 1, 1, '#ffd04a') + px(x + 1, 31, 1, 1, '#ff6a1a') + px(x + 2, 30, 1, 2, '#ff8a1f') + px(x + 3, 31, 1, 1, '#ffb02e'))
+    + (k ? px(x - 2, 34, 1, 1, '#ff6a1a') + px(x - 1, 33, 1, 1, '#ffb02e') + px(x + 1, 32, 1, 2, '#ff8a1f') + px(x + 2, 33, 1, 1, '#ffd04a') + px(x + 3, 34, 1, 1, '#ff6a1a')
+      : px(x - 2, 33, 1, 2, '#ffb02e') + px(x, 33, 1, 1, '#ffd04a') + px(x + 1, 33, 1, 1, '#ff6a1a') + px(x + 2, 32, 1, 2, '#ff8a1f') + px(x + 3, 33, 1, 1, '#ffb02e'))
     + '</g>';
   return `<g class="fm-shoes">${f(L1, 0)}${f(L1, 1)}${f(L2 + 1, 1)}${f(L2 + 1, 0)}</g>`;
 }
