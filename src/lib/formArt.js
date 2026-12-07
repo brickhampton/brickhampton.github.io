@@ -209,17 +209,17 @@ export function flameBuddy(size) {
 }
 
 /* ---------------- weather round the player ---------------- */
-// Flames burning beneath both shoes (two frames, flickering): a bed of fire under the soles (the shoe's bottom row is
-// 33), with a lick poking out past the heel or toe. Drawn under the player, so the shoes stand on it.
+// Flames licking up over both shoes (two frames, flickering), rising from below the soles (the shoe's bottom row is 33)
+// to the ankle, with gaps so the shoes show through.
+const FPAL = { Y: '#ffd04a', G: '#ffb02e', O: '#ff8a1f', R: '#ff6a1a' };
+const SHOE_FLAMES = [
+  ['....O..', 'G...OY.', 'GO..YO.', '.Y...YG', 'RYGYGYR', '.RORRO.'],
+  ['.O.....', '.OY...G', '.YO..GO', 'GY...Y.', 'RGYGYGR', '.ROROR.'],
+];
 export function flamingShoes(raw) {
-  const { L1, L2 } = formGeom(raw), Y = '#ffd04a', G = '#ffb02e', O = '#ff8a1f', R = '#ff6a1a';
-  const f = (c, k) => `<g class="fm-flame f${k}">` + (k
-    ? px(c - 3, 34, 1, 1, R) + px(c - 2, 34, 1, 1, O) + px(c - 1, 34, 2, 1, Y) + px(c + 1, 34, 1, 1, G) + px(c + 2, 34, 2, 1, Y)
-      + px(c - 1, 35, 2, 1, O) + px(c + 2, 35, 1, 1, R) + px(c + 3, 33, 1, 1, G)
-    : px(c - 3, 34, 1, 1, G) + px(c - 2, 34, 2, 1, Y) + px(c, 34, 1, 1, O) + px(c + 1, 34, 2, 1, Y) + px(c + 3, 34, 1, 1, R)
-      + px(c - 2, 35, 1, 1, R) + px(c - 1, 35, 1, 1, O) + px(c + 1, 35, 1, 1, O) + px(c + 2, 35, 1, 1, R) + px(c - 3, 33, 1, 1, O))
-    + '</g>';
-  // Shoe centres: the left shoe spans L1-2..L1+2, the right L2..L2+4.
+  const { L1, L2 } = formGeom(raw);
+  // Centred on each shoe: the left shoe spans L1-2..L1+2, the right L2..L2+4. Rows 30 (ankle) to 35 (below the sole).
+  const f = (c, k) => `<g class="fm-flame f${k}">${art(SHOE_FLAMES[k], FPAL, c - 3, 30)}</g>`;
   return `<g class="fm-shoes">${f(L1, 0)}${f(L1, 1)}${f(L2 + 2, 1)}${f(L2 + 2, 0)}</g>`;
 }
 // Sparks that fly up off the floor where the ball bounces (shown with each bounce).
@@ -247,18 +247,17 @@ export function snowfall(heavy) {
   }
   return `<g class="fm-snow">${out.join('')}</g>`;
 }
-// Everything for one player's form, in four layers: behind the player, moving with the player but drawn under the
-// sprite (the shoe flames, so the shoes sit on top of them), moving with the player over the sprite (breath, sparks),
-// and in front. fm is from playerForm, pet from petOf.
+// Everything for one player's form, in three layers: behind the player, moving with the player (shoes, breath,
+// sparks), and in front. fm is from playerForm, pet from petOf.
 export function formLayers(raw, fm, pet) {
-  let back = '', under = '', mid = '', front = '';
+  let back = '', mid = '', front = '';
   const lv = fm.level, hot = lv === 'fire' || lv === 'heat', cold = lv === 'cool' || lv === 'ice';
   const kind = pet?.kind; // Steady has no pet.
   if (kind === 'dragon') front += `<g class="fm-hover">${dragon(pet.size, pet.size > 1 ? -27 : -22, pet.size > 1 ? 6 : 10)}</g>`;
   else if (kind === 'snowman') back += snowman(pet.size);
   else if (kind === 'flame') back += flameBuddy(pet.size);
-  if (lv === 'fire') under += flamingShoes(raw);
+  if (lv === 'fire') mid += flamingShoes(raw);
   if (hot) mid += sparks(raw);
   if (cold) { mid += frostBreath(raw); front += snowfall(lv === 'ice'); }
-  return { back: wrap(back), under: under && wrap(under), mid: mid && wrap(mid), front: front && wrap(front) };
+  return { back: wrap(back), mid: mid && wrap(mid), front: front && wrap(front) };
 }
