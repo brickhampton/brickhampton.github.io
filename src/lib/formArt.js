@@ -252,8 +252,9 @@ export function formLayers(raw, fm, pet) {
   if (kind === 'dragon') front += `<g class="fm-hover">${dragon(pet.size, pet.size > 1 ? -27 : -22, pet.size > 1 ? 6 : 10)}</g>`;
   else if (kind === 'snowman') back += snowman(pet.size);
   else if (kind === 'flame') back += flameBuddy(pet.size);
-  if (lv === 'fire') mid += flamingShoes(raw);
+  // The shoe flames bob with the player's feet (.fm-bob takes the sprite's idle bob, outside the pixel scale).
+  const shoes = lv === 'fire' ? `<g class="fm-bob">${wrap(flamingShoes(raw))}</g>` : '';
   if (hot) mid += sparks(raw);
   if (cold) { mid += frostBreath(raw); front += snowfall(lv === 'ice'); }
-  return { back: wrap(back), mid: mid && wrap(mid), front: front && wrap(front) };
+  return { back: wrap(back), mid: (shoes + (mid && wrap(mid))) || '', front: front && wrap(front) };
 }
