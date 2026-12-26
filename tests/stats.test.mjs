@@ -126,7 +126,7 @@ test('Hot and cold form: levels, runs and missed games', () => {
   assert.equal(playerForm('me', games([3, 3]), later).level, 'neutral');
   assert.ok(playerForm('me', games([3, 3]), later).few);
   const hot = playerForm('me', games([3, 3, 3, 3, 3, 7, 7, 8, 8]), later);
-  assert.equal(hot.level, 'fire'); assert.equal(hot.hot, 4); assert.deepEqual(petOf(hot), { kind: 'dragon', size: 2 });
+  assert.equal(hot.level, 'fire'); assert.equal(hot.hot, 4); assert.deepEqual(petOf(hot), { kind: 'flame', size: 4 });
   const cold = playerForm('me', games([4, 4, 4, 4, 4, 1, 0, 0]), later);
   assert.equal(cold.level, 'ice'); assert.equal(cold.cold, 3); assert.deepEqual(petOf(cold), { kind: 'snowman', size: 3 });
   assert.equal(playerForm('me', games([4, 4, 4, 4, 4, 4]), later).level, 'neutral');

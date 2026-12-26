@@ -1607,20 +1607,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .f-fire .fmglow{background:radial-gradient(closest-side,rgba(255,170,80,.24),rgba(255,140,60,.08) 60%,transparent);animation-duration:1.4s}
 .f-ice .fmglow{background:radial-gradient(closest-side,rgba(140,200,255,.22),rgba(120,170,255,.08) 60%,transparent);animation-duration:4s}
 @keyframes fmGlow{50%{opacity:.6;transform:scale(.94)}}
-/* The dragon hovers off to the player's left, bobbing as it flaps, and drifts in a little now and then. */
-.fm-hover{animation:fmHover 1.6s steps(2,jump-none) infinite,fmDrift 7s ease-in-out infinite}
-@keyframes fmHover{50%{translate:0 -2px}}
-@keyframes fmDrift{0%,100%{transform:none}45%,55%{transform:translateX(3px)}}
-.fm-wu{animation:fmFlap .4s steps(1) infinite}
-.fm-wd{animation:fmFlap .4s steps(1) -.2s infinite}
-.fm-dragon:not(.big) :is(.fm-wu,.fm-wd){animation-duration:.26s}
-.fm-dragon:not(.big) .fm-wd{animation-delay:-.13s}
 @keyframes fmFlap{0%{visibility:visible}50%{visibility:hidden}}
-/* A short puff of fire now and then; a long burst when tapped. No smoke. */
-.fm-jet{opacity:0;animation:fmPuff 5s steps(1) 1.2s infinite}
-@keyframes fmPuff{0%,2%,6%{opacity:1}4%{opacity:.75}8%,100%{opacity:0}}
-.f-react .fm-jet{animation:fmJet 1.3s steps(1)}
-@keyframes fmJet{0%,8%{opacity:0}10%,30%,50%,70%{opacity:1}20%,40%,60%{opacity:.75}88%{opacity:1}90%,100%{opacity:0}}
 /* Flaming shoes, flickering between two shapes. */
 .fm-flame{animation:fmFlap .3s steps(1) infinite}
 .fm-flame.f1{animation-delay:-.15s}
@@ -1665,6 +1652,16 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 @keyframes fmFJump{0%,100%{transform:none}45%{transform:translateY(-6px)}}
 .fm-ember{opacity:0;animation:fmEmber 2.2s ease-out infinite}
 .fm-ember.e1{animation-delay:.6s}.fm-ember.e2{animation-delay:1.1s}.fm-ember.e3{animation-delay:1.6s}
+.fm-ember.e4{animation-delay:.3s}.fm-ember.e5{animation-delay:.85s}.fm-ember.e6{animation-delay:1.35s}
+.s4 .fm-ember{animation-duration:1.5s}
+/* The floor glow pulses; the flame flares up now and then, more often the hotter it gets. */
+.fm-fglow{animation:fmFGlow 1.6s steps(2) infinite}
+@keyframes fmFGlow{50%{opacity:.6}}
+.fm-flare{opacity:0;animation:fmFlare 6s steps(1) infinite}
+.s2 .fm-flare{animation-duration:4s}.s3 .fm-flare{animation-duration:2.6s}.s4 .fm-flare{animation-duration:1.6s}
+@keyframes fmFlare{0%,14%{opacity:1}16%,100%{opacity:0}}
+.s4 .fm-flare{animation-name:fmFlare4}
+@keyframes fmFlare4{0%,22%{opacity:1}24%,100%{opacity:0}}
 @keyframes fmEmber{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(-7px)}}
 /* The one-line reason when the pet's tapped, over the player's head. */
 .pfloat.fmwhy{top:-12%;flex-direction:column;gap:1px;font-size:12px;font-weight:500;white-space:nowrap;width:max-content;max-width:min(300px,86vw);text-align:center;padding:6px 12px;border-radius:12px;background:rgba(20,24,38,.92);border:1px solid var(--lift2);color:var(--bone);animation-duration:3.4s;z-index:3}

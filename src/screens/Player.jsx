@@ -166,7 +166,7 @@ function PStage({ p, num, mood, form }) {
   useEffect(() => () => clearTimeout(whyT.current), []);
   const petTap = e => {
     e.stopPropagation(); e.preventDefault();
-    sfx(pet?.kind === 'dragon' ? 'trick' : 'blip');
+    sfx('blip');
     // Off for a frame first, so a second tap starts the reaction again.
     clearTimeout(whyT.current); setWhy(0);
     requestAnimationFrame(() => requestAnimationFrame(() => { setWhy(Date.now()); whyT.current = setTimeout(() => setWhy(0), 3400); }));

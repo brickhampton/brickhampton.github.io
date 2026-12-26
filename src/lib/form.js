@@ -55,12 +55,11 @@ export function playerForm(id, games = allGames()) {
   return { level, f, n: L.length, hot, cold, missed, latest: scores[0], last: L.slice(-3).map(l => l.s.per).reverse() };
 }
 
-// Which pet stands beside the player, if any: a dragon when
-// on fire (full after 4 hot games in a row, a baby before that), a living flame when heating up (bigger with each hot
-// game in a row), a little plain snowman when cooling off, or a bigger snowman when ice cold (hat, scarf and arms
+// Which pet stands beside the player, if any: a living flame when heating up (bigger with each hot game in a row, up
+// to 3) and a redder one with embers when on fire, a little plain snowman when cooling off, or a bigger snowman when ice cold (hat, scarf and arms
 // after 3 cold games in a row). Steady has no pet.
 export function petOf(fm) {
-  if (fm.level === 'fire') return { kind: 'dragon', size: fm.hot >= 4 ? 2 : 1 };
+  if (fm.level === 'fire') return { kind: 'flame', size: 4 };
   if (fm.level === 'heat') return { kind: 'flame', size: Math.min(3, Math.max(1, fm.hot)) };
   if (fm.level === 'ice') return { kind: 'snowman', size: fm.cold >= 3 ? 3 : 2 };
   if (fm.level === 'cool') return { kind: 'snowman', size: 0 };
