@@ -134,23 +134,59 @@ const FLAME_SMALL = [[
   '.ROOOR.',
   '..RRR..',
 ]];
-// The flame buddy grows with the run, like the snowmen: small at 1 hot game, bigger with a white headband from 2. On
-// fire (size 4) it burns red. The heat builds round it as it goes: more embers, and the flame flaring up taller now
-// and then, more often each stage.
+// The flame buddy grows with the run, like the snowmen: small at 1 hot game, bigger with a white headband at 2, red
+// at 3, and at full size in a jersey when on fire (size 4). More embers, and the flame flares up taller now and then,
+// more often each stage.
+// On fire: the flame buddy at full size and fully kitted out, as dressed up as the biggest snowman: a team jersey
+// (number 1), a headband, wristbands, both arms up in celebration and a big grin, burning red with a white-hot core.
+const MEGA_BODY = [
+  '....ROOYOOR....',
+  '...ROOYYYOOR...',
+  '..ROOYYWYYOOR..',
+  '.HHHHHHHHHHHHH.',
+  'OROOYKYYYKYOORO',
+  'H.ROYYYYYYYOR.H',
+  'R.ROKYYYYYKOR.R',
+  'RRROYKKKKKYORRR',
+  '.RBBBYYYYYBBBR.',
+  '.RBBBBYYYBBBBR.',
+  '..BBBBWWBBBBB..',
+  '..BBBBBWBBBBB..',
+  '..BbBBBWBBBbB..',
+  '..ROOOOOOOOOR..',
+  '...RRRRRRRRR...',
+];
+const FLAME_MEGA = [[
+  '.......R.......',
+  '......RO...R...',
+  '...R..ROR..RO..',
+  '...RR.ROOR.ROR.',
+  '....RROOOORRR..',
+  ...MEGA_BODY,
+], [
+  '........R......',
+  '...R...RO......',
+  '..RR..ROR..R...',
+  '.ROR..ROOR.RR..',
+  '..RRRROOOORR...',
+  ...MEGA_BODY,
+]];
 export function flameBuddy(size) {
-  const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410' };
-  if (size > 3) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
-  const fr = size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length, x = size > 1 ? -18 : -17, y = 33 - h;
-  const ey = y + (size > 1 ? 7 : 4), ex = size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
+  const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410', W: '#fff6d8', H: '#f4f6fb', B: '#3156d8', b: '#1f3c9c' };
+  // From 3 hot games in a row it burns red.
+  if (size > 2) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
+  const mega = size > 3, fr = mega ? FLAME_MEGA : size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length;
+  const x = mega ? -22 : size > 1 ? -18 : -17, y = 33 - h;
+  const ey = y + (mega ? 9 : size > 1 ? 7 : 4), ex = mega ? [x + 5, x + 9] : size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
   // A headband across the forehead (2+).
-  const band = size > 1 ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
+  const band = size > 1 && !mega ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
   // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each.
   const happy = ex.map(e => px(e, ey, 1, 1, pal.Y) + px(e - 1, ey, 1, 1, pal.K) + px(e, ey - 1, 1, 1, pal.K) + px(e + 1, ey, 1, 1, pal.K)).join('');
   // A tongue of flame that shoots up out of the top now and then.
   const tx = x + Math.floor(w / 2), flare = px(tx, y - 4, 1, 1, pal.R) + px(tx - 1, y - 3, 2, 1, pal.R) + px(tx - 1, y - 2, 2, 1, pal.O) + px(tx - 1, y - 1, 3, 1, pal.O) + px(tx, y - 2, 1, 2, pal.Y);
-  // Embers: none at first, then 2, 4 and 7.
+  // Embers: none at first, then 2, then 7.
   const EM = [[-2, 2, '#ffd04a'], [w + 1, 4, '#ff8a1f'], [1, -2, '#ffb02e'], [w - 1, -1, '#ffd04a'], [-1, 6, '#ff8a1f'], [w, 1, '#fff2b0'], [3, -4, '#ffb02e']];
-  const embers = EM.slice(0, [0, 0, 2, 4, 7][size]).map(([dx, dy, c], i) => `<g class="fm-ember e${i}">${px(x + dx, y + dy, 1, 1, c)}</g>`).join('');
+  const embers = EM.slice(0, [0, 0, 2, 7, 7][size]).map(([dx, dy, c], i) => `<g class="fm-ember e${i}">${px(x + dx, y + dy, 1, 1, c)}</g>`).join('');
   return `<g class="fm-flamebud s${size}">${hit(x - 3, y - 6, w + 6, h + 8)}<g class="fm-fsh">${px(x + 1, 33, w - 2, 1, '#000', .3)}</g>`
     + `<g class="fm-fbody"><g class="fm-flare">${flare}</g><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${band}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
 }
