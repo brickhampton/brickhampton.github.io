@@ -1,4 +1,4 @@
-// The pixel art for hot and cold form on the player page: the dragon, the snowman, the thermometer and the weather
+// The pixel art for hot and cold form on the player page: the flame buddy, the snowmen and the weather
 // round the player. Everything is drawn in the player sprite's pixels (34 to the player's height, feet on row 34,
 // the player's back at the left and their face at the right, around x 8-19) and placed with the same transform as
 // the player, so it lines up with any player's look. The pets stand off to the player's left (x -27 to -6), clear of
@@ -28,70 +28,6 @@ export function art(rows, pal, x0 = 0, y0 = 0, flip = false) {
   return out;
 }
 
-/* ---------------- the dragon ---------------- */
-const DPAL = { R: '#e2492e', D: '#a32c1c', Y: '#f7c548', A: '#ff9440', a: '#c4521b', K: '#16121a', H: '#f5e6b8', W: '#ffffff' };
-// Facing right, wings up and wings down. 16 wide, 11 tall.
-const DRAGON_UP = [
-  '......a.........',
-  '.....aAa....H.H.',
-  '....aAAAa...RRRR',
-  '...aAAAAa..RRWKR',
-  '...aAAAa...RRRRRR',
-  '....aAa...RRRRDD',
-  'D...RRRRRRRRYY..',
-  'DR.RRRRRRRRYY...',
-  '.RRRRRRRRRYY....',
-  '...DD.RRRYY.....',
-  '.....D...D......',
-];
-const DRAGON_DOWN = [
-  '................',
-  '............H.H.',
-  '............RRRR',
-  '...........RRWKR',
-  '...........RRRRRR',
-  '..........RRRRDD',
-  'D...RRRRRRRRYY..',
-  'DR.RaAAAAaRYY...',
-  '.RRRRaAAAaYY....',
-  '...DD.aAAa......',
-  '.....D.aa.......',
-];
-// The baby: a big head and stubby wings. 11 wide, 8 tall.
-const BABY_UP = [
-  '...a.......',
-  '..aAa..H.H.',
-  '..aAa..RRRR',
-  '...a..RRWKR',
-  'D..RRRRRRRR',
-  '.RRRRRRRYD.',
-  '..RRRRRYY..',
-  '...D...D...',
-];
-const BABY_DOWN = [
-  '...........',
-  '.......H.H.',
-  '.......RRRR',
-  '......RRWKR',
-  'D..RRRRRRRR',
-  '.RRaAaRRYD.',
-  '..RRaAaYY..',
-  '...D.a.D...',
-];
-// A dragon, facing right, with its top-left at (x, y): both wing frames (CSS shows one at a time), a flame jet from
-// the snout: a short puff now and then, a long burst when tapped.
-export function dragon(size, x, y, flip = false) {
-  const big = size > 1, up = big ? DRAGON_UP : BABY_UP, dn = big ? DRAGON_DOWN : BABY_DOWN, w = big ? 16 : 11;
-  const mouth = big ? [16, 4] : [11, 3], mx = flip ? x - (mouth[0] - w) - 1 : x + mouth[0];
-  const fx = i => flip ? mx - i : mx + i;
-  // The flame: a cone from the mouth, yellow at the core.
-  let jet = '';
-  const FL = big ? [[0, 1, 1, '#ffe27a'], [1, 1, 2, '#ffd04a'], [2, 1, 2, '#ffb02e'], [3, 0, 3, '#ff8a1f'], [4, 0, 3, '#ff6a1a'], [5, -1, 4, '#f24a17'], [6, -1, 3, '#d63414'], [7, 0, 2, '#b72a12']] : [[0, 0, 2, '#ffd04a'], [1, 0, 2, '#ffb02e'], [2, -1, 3, '#ff7a1f'], [3, -1, 3, '#f24a17'], [4, 0, 2, '#c72f13']];
-  FL.forEach(([i, dy, h, c]) => { jet += px(fx(i), y + mouth[1] + dy, 1, h, c); });
-  const h = up.length;
-  return `<g class="fm-dragon${big ? ' big' : ''}${flip ? ' fm-l' : ''}">${hit(x - 2, y - 2, w + 4, h + 4)}<g class="fm-wu">${art(up, DPAL, x, y, flip)}</g><g class="fm-wd">${art(dn, DPAL, x, y, flip)}</g>`
-    + `<g class="fm-jet">${jet}</g></g>`;
-}
 /* ---------------- the snowman ---------------- */
 const SPAL = { W: '#f4f8ff', S: '#c6d4ea', K: '#1b1b22', O: '#f08a24', R: '#d23b2c', r: '#8f2a20', H: '#3a3a4a', h: '#d23b2c', B: '#7a5230' };
 // Size 2: two balls.
@@ -199,8 +135,8 @@ const FLAME_SMALL = [[
 ]];
 export function flameBuddy(size) {
   const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410' };
-  // The final form (3+ hot games in a row) burns hotter: a red outline and a deeper orange middle.
-  if (size > 2) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
+  // On fire (size 4) burns hotter: a red outline and a deeper orange middle.
+  if (size > 3) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
   const fr = size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length, x = size > 1 ? -18 : -17, y = 33 - h;
   // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each.
   const ey = y + (size > 1 ? 7 : 4), ex = size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
@@ -251,8 +187,7 @@ export function formLayers(raw, fm, pet) {
   let back = '', mid = '', front = '';
   const lv = fm.level, hot = lv === 'fire' || lv === 'heat', cold = lv === 'cool' || lv === 'ice';
   const kind = pet?.kind; // Steady has no pet.
-  if (kind === 'dragon') front += `<g class="fm-hover">${dragon(pet.size, pet.size > 1 ? -27 : -22, pet.size > 1 ? 6 : 10)}</g>`;
-  else if (kind === 'snowman') back += snowman(pet.size);
+  if (kind === 'snowman') back += snowman(pet.size);
   else if (kind === 'flame') back += flameBuddy(pet.size);
   // The shoe flames bob with the player's feet (.fm-bob takes the sprite's idle bob, outside the pixel scale).
   const shoes = lv === 'fire' ? `<g class="fm-bob">${wrap(flamingShoes(raw))}</g>` : '';
