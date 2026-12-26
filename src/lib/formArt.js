@@ -81,7 +81,8 @@ export function snowman(size) {
   const x = [-15, -15, -17, -20][size], y = 34 - h;
   // The nose sits beside the eyes' row, pointing right (toward the player).
   const ey = y + [1, 3, 2, 6][size], nx = x + [5, 6, 7, 8][size];
-  const nose = px(nx, ey, 2, 1, '#f08a24') + px(nx + 2, ey, 1, 1, '#d46a12');
+  // The little Cooling off snowman has a shorter carrot (2px).
+  const nose = size ? px(nx, ey, 2, 1, '#f08a24') + px(nx + 2, ey, 1, 1, '#d46a12') : px(nx, ey, 1, 1, '#f08a24') + px(nx + 1, ey, 1, 1, '#d46a12');
   return `<g class="fm-snowman s${size}" style="--fall:${33 - ey}px">${hit(x - 2, y - 2, w + 4, h + 3)}${px(x - 1, 33, w + 2, 1, '#e7eefb', .55)}${art(rows, SPAL, x, y)}<g class="fm-nose">${nose}</g></g>`;
 }
 /* ---------------- the in-between pets ---------------- */
@@ -133,30 +134,25 @@ const FLAME_SMALL = [[
   '.ROOOR.',
   '..RRR..',
 ]];
-// The flame buddy grows with the run, like the snowmen: small at 1 hot game, bigger with a white headband at 2, and
-// sunglasses too at 3. On fire (size 4) it burns red. The heat builds round it as it goes: more embers, a bigger glow
-// on the floor (leaving a scorch mark when on fire), and the flame flaring up taller now and then, more often each stage.
+// The flame buddy grows with the run, like the snowmen: small at 1 hot game, bigger with a white headband from 2. On
+// fire (size 4) it burns red. The heat builds round it as it goes: more embers, and the flame flaring up taller now
+// and then, more often each stage.
 export function flameBuddy(size) {
   const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410' };
   if (size > 3) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
   const fr = size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length, x = size > 1 ? -18 : -17, y = 33 - h;
   const ey = y + (size > 1 ? 7 : 4), ex = size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
-  // Gear: a headband across the forehead (2+), and sunglasses over the eyes (3+).
+  // A headband across the forehead (2+).
   const band = size > 1 ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
-  const shades = size > 2 ? px(x + 2, ey, 2, 2, '#16121a') + px(x + 5, ey, 2, 2, '#16121a') + px(x + 4, ey, 1, 1, '#16121a') + px(x + 2, ey, 1, 1, '#8fa3c8') + px(x + 5, ey, 1, 1, '#8fa3c8') : '';
-  // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each. Not with shades on.
-  const happy = shades ? '' : ex.map(e => px(e, ey, 1, 1, pal.Y) + px(e - 1, ey, 1, 1, pal.K) + px(e, ey - 1, 1, 1, pal.K) + px(e + 1, ey, 1, 1, pal.K)).join('');
+  // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each.
+  const happy = ex.map(e => px(e, ey, 1, 1, pal.Y) + px(e - 1, ey, 1, 1, pal.K) + px(e, ey - 1, 1, 1, pal.K) + px(e + 1, ey, 1, 1, pal.K)).join('');
   // A tongue of flame that shoots up out of the top now and then.
   const tx = x + Math.floor(w / 2), flare = px(tx, y - 4, 1, 1, pal.R) + px(tx - 1, y - 3, 2, 1, pal.R) + px(tx - 1, y - 2, 2, 1, pal.O) + px(tx - 1, y - 1, 3, 1, pal.O) + px(tx, y - 2, 1, 2, pal.Y);
   // Embers: none at first, then 2, 4 and 7.
   const EM = [[-2, 2, '#ffd04a'], [w + 1, 4, '#ff8a1f'], [1, -2, '#ffb02e'], [w - 1, -1, '#ffd04a'], [-1, 6, '#ff8a1f'], [w, 1, '#fff2b0'], [3, -4, '#ffb02e']];
   const embers = EM.slice(0, [0, 0, 2, 4, 7][size]).map(([dx, dy, c], i) => `<g class="fm-ember e${i}">${px(x + dx, y + dy, 1, 1, c)}</g>`).join('');
-  // The glow on the floor under it, wider each stage; on fire, a dark scorch mark in the middle.
-  const gw = w - 2 + 2 * (size - 1), gx = x + 1 - (size - 1);
-  const glow = `<g class="fm-fglow">${px(gx, 33, gw, 1, '#ffb347', .35)}${px(gx + 2, 33, gw - 4, 1, '#ffd88a', .75)}${size > 2 ? px(gx + 1, 34, gw - 2, 1, '#ffb347', .3) : ''}</g>`
-    + (size > 3 ? px(x + 2, 33, w - 4, 1, '#1a0d08', .55) : '');
-  return `<g class="fm-flamebud s${size}">${hit(x - 3, y - 6, w + 6, h + 8)}<g class="fm-fsh">${px(x + 1, 33, w - 2, 1, '#000', .3)}</g>${glow}`
-    + `<g class="fm-fbody"><g class="fm-flare">${flare}</g><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${band}${shades}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
+  return `<g class="fm-flamebud s${size}">${hit(x - 3, y - 6, w + 6, h + 8)}<g class="fm-fsh">${px(x + 1, 33, w - 2, 1, '#000', .3)}</g>`
+    + `<g class="fm-fbody"><g class="fm-flare">${flare}</g><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${band}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
 }
 
 /* ---------------- weather round the player ---------------- */
