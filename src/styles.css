@@ -803,7 +803,7 @@ b.pos{color:var(--green)} b.neg{color:var(--neg)}
 @keyframes tileIn{from{opacity:0;transform:translateY(8px)}}
 #p-cmp{height:36px}
 .rleg{margin:0}
-.rleg i.dash{background:none;border:1.5px dashed var(--bone);opacity:.6;box-sizing:border-box}
+.rleg i.dash{background:#8e9097}
 #p-radar svg{max-width:420px;margin:0 auto}
 .pshoot{display:flex;flex-direction:column;gap:12px}
 .mixh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--granite)}
