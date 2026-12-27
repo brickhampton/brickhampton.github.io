@@ -909,8 +909,8 @@ table.plog tbody tr:hover td:first-child{background:var(--lift)}
 .tabs button[aria-current="true"]{background:none}
 .tabs button:hover{color:var(--stone)}
 .tabs button[aria-current="true"]:hover{color:var(--bone)}
-.rv{opacity:0;transform:translateY(16px)}
-.rv.in{opacity:1;transform:none;transition:opacity .55s var(--ease-out), transform .55s var(--ease-out)}
+.rv{opacity:0;transform:translateY(10px)}
+.rv.in{opacity:1;transform:none;transition:opacity .38s var(--ease-out), transform .38s var(--ease-out)}
 .lid{transform-box:view-box;transform-origin:20px 6px;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
 button:hover .lid,button:focus-visible .lid,button:active .lid{transform:translateY(-1.6px) rotate(14deg)}
 .chips button,.more-btn,.btn,.iconbtn,.badge,.rdot{transition:background .2s, color .2s, box-shadow .2s, transform .15s var(--ease-out)}
@@ -928,10 +928,14 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 [data-av]:not([data-nopage]){transition:transform .12s var(--ease-out),box-shadow .15s}
 :is([data-scr="games"],[data-scr="game"],[data-scr="stats"]) .av-wrap[data-av]:not([data-nopage]):active{transform:scale(.9)}
 @media (hover:hover){
-  .grow-row:not(.nostats):hover,.rec:hover,.fchip:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.38)}
+  /* On a dark page hover shows as light: a step lighter and a faint outline. Only small cards lift. */
+  .grow-row:not(.nostats):hover,.rec:hover{background:#17181c;box-shadow:inset 0 0 0 1px var(--line)}
+  .fchip:hover{background:#17181c;box-shadow:inset 0 0 0 1px var(--line);transform:translateY(-1px)}
   .grow-row:not(.nostats):hover .chev{transform:translateX(3px)}
-  .lead-card:hover,.ltile:hover,.stile:hover{transform:translateY(-2px)}
-  .chips button:not([aria-pressed="true"]):hover{background:var(--lift2);color:var(--bone)}
+  .lead-card[data-op]:hover,.ltile:hover{background:#15161a}
+  .stile:hover{transform:translateY(-1px)}
+  .chips button:not([aria-pressed="true"]):hover,.chipsel:not(.on):hover{background:#25272c}
+  .chips button:not([aria-pressed="true"]):hover{color:var(--bone)}
   #g-back:hover svg,#p-back:hover svg,#g-prev:not(:disabled):hover svg{transform:translateX(-3px)}
   #g-next:not(:disabled):hover svg{transform:translateX(3px)}
   #open-settings:hover svg{transform:rotate(75deg)}
@@ -1139,9 +1143,9 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 .estate.sm{padding:22px 16px}
 .estate-art{width:110px;height:78px}
 .estate.sm .estate-art{width:84px;height:60px}
-.ea-ball{animation:eaBounce 1.6s cubic-bezier(.5,0,.5,1) infinite;transform-box:fill-box;transform-origin:50% 100%}
-.ea-shadow{animation:eaShadow 1.6s cubic-bezier(.5,0,.5,1) infinite;transform-box:fill-box;transform-origin:center}
-@keyframes eaBounce{0%,100%{transform:translateY(-10px)}50%{transform:translateY(12px) scaleY(.94)}}
+.ea-ball{animation:eaBounce 1.2s steps(6) infinite}
+.ea-shadow{animation:eaShadow 1.2s steps(6) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes eaBounce{0%,100%{transform:translateY(-12px)}50%{transform:translateY(16px)}}
 @keyframes eaShadow{0%,100%{transform:scaleX(.7);opacity:.2}50%{transform:scaleX(1);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.ea-ball,.ea-shadow,.sk{animation:none!important}}
 
@@ -1838,3 +1842,28 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 .legend i{width:8px;height:8px;border-radius:50%}
 .sd-ring{transition:stroke .15s}
 .sdot:hover .sd-ring,.sdot:focus-visible .sd-ring{stroke:#4f7cff}
+/* Drill-in morphs (View Transitions): the names the new screen's parts take. Older browsers keep the plain fade. */
+#s-game .jersey .big{view-transition-name:g-pts}
+#s-game .jersey .vs{view-transition-name:g-opp}
+#s-game .jersey .badge{view-transition-name:g-res}
+#s-player .pstage .phop{view-transition-name:p-av}
+::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
+::view-transition-old(p-av),::view-transition-new(p-av){image-rendering:pixelated}
+::view-transition-old(g-pts),::view-transition-new(g-pts),::view-transition-old(g-opp),::view-transition-new(g-opp){height:100%;width:auto}
+/* Sheets leave with a short reverse of their entrance. On iPhone they dock to the bottom edge with a grab handle. */
+.panel .grab{display:none}
+.sheet.closing{animation:fadeOut .2s ease-in forwards;pointer-events:none}
+.sheet.closing .panel{animation:panelOut .2s ease-in forwards}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes panelOut{to{transform:translateY(16px) scale(.98);opacity:0}}
+@media (max-width:600px){
+  .sheet{place-items:end center;padding:0;padding-top:max(40px,env(safe-area-inset-top,0px))}
+  .sheet > .panel{width:100%;max-height:100%;border-radius:var(--r-lg) var(--r-lg) 0 0;padding-top:28px;padding-bottom:max(24px,env(safe-area-inset-bottom,0px));transition:transform .3s cubic-bezier(.32,.72,0,1);touch-action:pan-y}
+  .sheet .panel{animation:sheetUp .36s cubic-bezier(.32,.72,0,1)}
+  .sheet.closing .panel{animation:sheetDown .22s ease-in forwards}
+  .panel .grab{display:block;position:absolute;top:9px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:#3a3c42}
+}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.sheet.closing,.sheet.closing .panel{animation-duration:.01s}}

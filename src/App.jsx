@@ -47,7 +47,10 @@ function reveal(root) {
   };
   const on = () => { if (!raf) raf = requestAnimationFrame(check); };
   root.addEventListener('scroll', on, { passive: true });
-  revealOff = () => { root.removeEventListener('scroll', on); pending.forEach(el => el.classList.add('in')); pending = []; revealOff = null; };
+  // A window that grows without scrolling (resizing on a PC, iPad Split View) shows what came into view too.
+  const ro = window.ResizeObserver ? new ResizeObserver(on) : null;
+  ro?.observe(root);
+  revealOff = () => { root.removeEventListener('scroll', on); ro?.disconnect(); pending.forEach(el => el.classList.add('in')); pending = []; revealOff = null; };
 }
 
 // As you scroll down Home, the photo fades and drifts back; past halfway, the Games tab lights up.
@@ -140,10 +143,13 @@ export default function App() {
       el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchmove', tm, { passive: true }); el.addEventListener('touchend', te, { passive: true });
       return () => { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); };
     });
+    // The app bar's hairline appears only once the page has scrolled.
+    const scrolled = e => { const el = e.target; if (el.classList?.contains('screen') && !el.hidden) $('#app')?.toggleAttribute('data-scrolled', el.scrollTop > 4); };
+    document.addEventListener('scroll', scrolled, { capture: true, passive: true });
     let raf = 0;
     const gs = $('#s-games'), onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; homeFade(); }); };
     gs.addEventListener('scroll', onScroll, { passive: true });
-    return () => { removeEventListener('popstate', pop); removeEventListener('online', again); document.removeEventListener('visibilitychange', again); removeEventListener('click', avClick, true); removeEventListener('pointerdown', tap, true); clearInterval(idle); removeEventListener('resize', rz); offs.forEach(f => f()); gs.removeEventListener('scroll', onScroll); };
+    return () => { removeEventListener('popstate', pop); removeEventListener('online', again); document.removeEventListener('visibilitychange', again); removeEventListener('click', avClick, true); removeEventListener('pointerdown', tap, true); clearInterval(idle); removeEventListener('resize', rz); offs.forEach(f => f()); gs.removeEventListener('scroll', onScroll); document.removeEventListener('scroll', scrolled, { capture: true }); };
   }, []);
 
   // Which tab is lit: Home (top of Games) lights none.
@@ -151,16 +157,21 @@ export default function App() {
   useLayoutEffect(() => { document.body.dataset.scr = bodyScr; moveTabInd(); }, [bodyScr, s.ready]);
 
   // Arriving at a screen: restore its scroll position, then fade it in.
-  const first = useRef(true);
+  const first = useRef(true), was = useRef(null);
   useLayoutEffect(() => {
     if (!s.ready) return;
     const el = $('#s-' + scr); if (!el) return;
     const d = S.slide;
+    // Switching tabs slides the page a little in tab order (paging between games slides further).
+    const TAB = { games: 0, game: 0, stats: 1, player: 2 }, from = was.current; was.current = scr;
+    const tabDir = !d && from in TAB && scr in TAB && TAB[from] !== TAB[scr] ? Math.sign(TAB[scr] - TAB[from]) : 0;
     el.scrollTop = d || S.navTop ? 0 : scr === 'games' ? Math.max(POS[posKey(scr)] || 0, heroH()) : POS[posKey(scr)] || 0;
+    $('#app')?.toggleAttribute('data-scrolled', el.scrollTop > 4);
     homeFade(); moveTabInd();
     if (!reduced) {
       const wrap = el.querySelector(':scope > .wrap') || el.firstElementChild;
-      if (!(first.current && scr === 'games')) wrap?.animate(d ? [{ opacity: 0, transform: `translateX(${d * 48}px)` }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: d ? 260 : 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      const from0 = d ? `translateX(${d * 48}px)` : tabDir ? `translateX(${tabDir * 24}px)` : 'translateY(8px)';
+      if (!(first.current && scr === 'games') && !S.vt) wrap?.animate([{ opacity: 0, transform: from0 }, { opacity: 1, transform: 'none' }], { duration: d || tabDir ? 260 : 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
       reveal(el);
     }
     first.current = false;

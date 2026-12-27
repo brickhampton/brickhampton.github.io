@@ -374,7 +374,7 @@ export function Player() {
       <button className="btn ghost" id="p-back" onClick={backTo}><Back />Back</button>
       <span className="grow" />
       <div className="p-strip" role="list" aria-label="Players">{strip.map(x => (
-        <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope })}><Avatar id={x} /></button>))}
+        <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope, slide: strip.indexOf(x) > strip.indexOf(id) ? 1 : -1 })}><Avatar id={x} /></button>))}
         {S.subPages && <button role="listitem" className="p-subs" id="p-subs" aria-current={!starter} aria-label={starter ? 'Subs' : `Subs (now showing ${p.name})`} title="Subs" onClick={() => openSubs(id)}>{starter ? <Dots /> : <Avatar id={id} />}</button>}</div>
     </div>
 

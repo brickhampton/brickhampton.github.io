@@ -102,9 +102,14 @@ export const TrophyGold = () => (
     <path d="M9.2 5.2v3.6" stroke="#fff6d6" strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
   </svg>
 );
+// The empty-state ball is pixel art like the players' ball: drawn on a 10-pixel grid, bouncing in steps.
+const BALL_PX = ['..oooooo..', '.oooddooo.', 'ooodoodooo', 'oodoooodoo', 'dddddddddd', 'oodoooodoo', 'ooodoodooo', '.oooddooo.', '..oooooo..'];
+const BALL_COL = { o: '#ee6018', d: '#7a2a08' };
 export const BallArt = () => (
-  <svg className="estate-art" viewBox="0 0 120 84" aria-hidden="true"><ellipse className="ea-shadow" cx="60" cy="76" rx="20" ry="4" fill="#000" opacity=".35" />
-    <g className="ea-ball"><circle cx="60" cy="40" r="22" fill="#ee6018" /><path d="M38 40h44M60 18v44M44.5 24.5q11 15.5 0 31M75.5 24.5q-11 15.5 0 31" stroke="#2a1206" strokeWidth="2" fill="none" /></g></svg>
+  <svg className="estate-art" viewBox="0 0 120 84" aria-hidden="true" shapeRendering="crispEdges">
+    <g className="ea-shadow"><rect x="44" y="74" width="32" height="4" fill="#000" opacity=".35" /></g>
+    <g className="ea-ball">{BALL_PX.flatMap((row, y) => [...row].map((c, x) => c === '.' ? null : <rect key={x + '-' + y} x={40 + x * 4} y={20 + y * 4} width="4" height="4" fill={BALL_COL[c]} />))}</g>
+  </svg>
 );
 // Game video: a plain play arrow. VideoOff marks a game with no link, shown only in Admin mode.
 export const VideoPlay = p => <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...p}><path d="M7 4.5v15c0 .8.9 1.3 1.6.8l11-7.5a1 1 0 0 0 0-1.6l-11-7.5C7.9 3.2 7 3.7 7 4.5Z" fill="currentColor" /></svg>;
