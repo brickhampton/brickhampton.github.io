@@ -16,6 +16,8 @@ export const Download = p => <Line size={20} sw={2.2} {...p}><path d="M12 4v11M7
 export const Dice = p => <Line size={20} sw={2} {...p}><rect x="4" y="4" width="16" height="16" rx="3.5" /><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" /><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" /><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" /><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" /></Line>;
 export const X = p => <Line sw={2.2} {...p}><path d="M6 6l12 12M18 6 6 18" /></Line>;
 export const Lock = ({ size = 22 }) => <Line size={size}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></Line>;
+// A solid padlock standing open. The shackle's long leg runs down behind the body, so CSS can drop it shut.
+export const Padlock = () => <Line size={18} className="padlock"><path className="shackle" d="M8 15V7a4 4 0 0 1 8 0v4" /><rect x="4" y="11" width="16" height="10" rx="2.5" fill="currentColor" /></Line>;
 export const Shield = () => <Line size={14} sw={2.4}><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z" /><path d="m9 12 2 2 4-4" /></Line>;
 export const Plus = () => <Line sw={2.6}><path d="M12 5v14M5 12h14" /></Line>;
 export const Gear = () => (

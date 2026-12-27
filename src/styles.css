@@ -2183,3 +2183,33 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .spick .chipsel select,.ctrl .chipsel select{font-size:13px}
 /* On one line, the heading lines up with the middle of the pills beside it (Stats too). */
 @media (min-width:701px){.sec > .phead > h3{margin:0}}
+
+/* Settings in Admin mode: the status and the Lock button sit level with the title. Lock is the same white pill as
+   Unlock with PIN. Tapped, its open padlock snaps shut, one ring pulses out, and it fades with the Admin sections. */
+.settings .ghead{align-items:center;min-height:42px}
+.adm-ctl{display:flex;align-items:center;gap:14px}
+.adm-ctl .admin-on{line-height:1}
+#lock{position:relative;height:40px;padding:0 16px 0 13px;gap:7px;font-weight:600}
+@media (hover:hover){#lock:hover{background:#fff}}
+#lock i{display:inline-block;font-style:normal;max-width:0;overflow:hidden;vertical-align:bottom;opacity:0}
+.padlock{overflow:visible;transform-origin:50% 70%}
+.padlock .shackle{transform:translateY(-3.5px)}
+.adm-ctl.locked .admin-on{animation:admOut .2s var(--ease-in) both}
+.adm-ctl.locked #lock{pointer-events:none;animation:lockPress .3s .13s var(--ease-out),admOut .28s .85s var(--ease-in) forwards}
+.adm-ctl.locked #lock::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:lockPulse .6s .2s var(--ease-out) both}
+.adm-ctl.locked #lock i{animation:lockWord .24s .2s var(--ease-out) forwards}
+.adm-ctl.locked .shackle{animation:shackle .2s linear forwards}
+.adm-ctl.locked .padlock{animation:lockNudge .26s .16s var(--ease-out)}
+@keyframes shackle{0%{transform:translateY(-3.5px)}45%{transform:translateY(-5px);animation-timing-function:cubic-bezier(.6,0,1,.6)}100%{transform:none}}
+@keyframes lockNudge{35%{transform:translateY(1.5px) scale(1.08,.92)}}
+@keyframes lockPress{35%{transform:scale(.96)}}
+@keyframes lockPulse{0%{box-shadow:0 0 0 0 rgba(180,198,255,.75)}100%{box-shadow:0 0 0 14px rgba(180,198,255,0)}}
+@keyframes lockWord{to{max-width:1.4em;opacity:1}}
+@keyframes admOut{to{opacity:0}}
+.adm-grid.adm-out{animation:admOut .4s .6s var(--ease-in) both}
+/* The hint folds away as it fades, so this device's settings glide up instead of jumping. */
+.hint.top.adm-out{overflow:hidden;animation:hintOut .4s .7s var(--ease-out) both}
+@keyframes hintOut{from{max-height:3em}to{max-height:0;margin-top:-22px;opacity:0}}
+.adm-in{animation:admIn var(--t-base) var(--ease-out)}
+@keyframes admIn{from{opacity:0;transform:translateY(6px)}}
+@media (max-width:600px){.settings .ghead{gap:10px 0}.adm-ctl{gap:12px}}
