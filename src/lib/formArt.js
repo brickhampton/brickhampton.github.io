@@ -145,9 +145,9 @@ const HOT_BODY = [
   'ROYKYYKYOR',
   'ROYYYYYYOR',
   'ROOYYYYOOR',
-  '.BBbBBBBB.',
-  '..ROOOBb..',
-  '...RRRBb..',
+  'BBbBBBBBBB',
+  '.ROOOOBbR.',
+  '..RRRRBb..',
 ];
 const FLAME_HOT = [[
   '....R.....',
