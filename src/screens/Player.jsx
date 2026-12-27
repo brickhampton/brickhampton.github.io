@@ -362,7 +362,7 @@ export function Player() {
 
   const shootSec = <div className="sec"><h3>Shooting</h3>
         <div className="card pshoot">
-          <div className="mixh"><span>Where the points come from</span><b className="num">{a.s.pts} PTS</b></div>
+          <div className="mixh"><span>Points breakdown</span><b className="num">{a.s.pts} PTS</b></div>
           <div className="mix">{mix.map(([l, v, c]) => v ? <span key={l} style={{ flex: v, background: c }} title={`${l} ${v} points`} /> : null)}</div>
           <div className="legend">{mix.map(([l, v, c]) => <span key={l}><i style={{ background: c }} />{l} <b className="num">{Math.round(v / pt * 100)}%</b></span>)}</div>
           <div className="shoot two-col">
