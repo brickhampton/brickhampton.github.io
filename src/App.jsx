@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { S, useStore, boot, set, retry } from './lib/store.js';
 import { allGames, statPlayers } from './lib/core.js';
 import { go, fromHash, peekHash, openTab, openPlayer, POS, posKey } from './lib/nav.js';
+import { holdPlace, settle } from './lib/keepPlace.js';
 import { reduced } from './lib/charts.js';
 import { Gear, Shield, Plus } from './components/icons.jsx';
 import { Skeleton, EmptyState } from './components/ui.jsx';
@@ -66,17 +67,14 @@ function homeFade() {
 function swipeTo(scr, dir) {
   const inner = $('#s-' + scr).firstElementChild;
   let target = null;
-  if (scr === 'game') { const games = allGames(), i = games.findIndex(g => g.id === S.gameId); target = games[i + dir] ? () => go('game', { gameId: games[i + dir].id, slide: dir }) : null; }
+  if (scr === 'game') { const games = allGames(), i = games.findIndex(g => g.id === S.gameId); target = games[i + dir] ? () => go('game', { gameId: games[i + dir].id }) : null; }
   else {
     const strip = statPlayers().filter(x => allGames().some(g => g.rows[x])), i = strip.indexOf(S.playerId);
     // A sub's page doesn't swipe: subs aren't in the starters' order.
-    if (strip.length > 1 && i >= 0) { const nx = strip[(i + dir + strip.length) % strip.length]; target = () => go('player', { playerId: nx, pScope: S.pScope, slide: dir }); }
+    if (strip.length > 1 && i >= 0) { const nx = strip[(i + dir + strip.length) % strip.length]; target = () => go('player', { playerId: nx, pScope: S.pScope }); }
   }
   if (!target) { if (!reduced) inner.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 18}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
-  if (reduced) return target();
-  const out = inner.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 48}px)`, opacity: 0 }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
-  // Cancel the held frame once the next page is in, or the new page stays invisible (the old iPhone blank-screen bug).
-  out.finished.then(target).catch(() => {}).finally(() => out.cancel());
+  target();
 }
 
 const Section = ({ id, cls, show, children }) => (
@@ -137,25 +135,23 @@ export default function App() {
     // Decided while the finger is still moving: iOS cancels the touch (no touchend) once it starts scrolling.
     let sx = 0, sy = 0, ok = false;
     const skip = el => el.closest('.tbl-wrap, .chart, select, input, .chips, .p-strip, .tog, .sheet');
-    const offs = ['game', 'player'].map(name => {
-      const el = $('#s-' + name);
-      const ts = e => { const t = e.touches[0]; ok = e.touches.length === 1 && !skip(e.target); sx = t.clientX; sy = t.clientY; };
-      const tm = e => {
-        if (!ok) return; const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-        if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { ok = false; return; }
-        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) { ok = false; swipeTo(name, dx < 0 ? 1 : -1); }
-      };
-      const te = () => { ok = false; };
-      el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchmove', tm, { passive: true }); el.addEventListener('touchend', te, { passive: true });
-      return () => { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); };
-    });
+    // On the document, because while a page dissolves into the next one touches land there and not on the page.
+    const onPage = t => ['game', 'player'].includes(S.screen) && ($('#s-' + S.screen).contains(t) || (S.vt && t === document.documentElement));
+    const ts = e => { const t = e.touches[0]; ok = e.touches.length === 1 && onPage(e.target) && !skip(e.target); sx = t.clientX; sy = t.clientY; };
+    const tm = e => {
+      if (!ok) return; const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { ok = false; return; }
+      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) { ok = false; swipeTo(S.screen, dx < 0 ? 1 : -1); }
+    };
+    const te = () => { ok = false; };
+    document.addEventListener('touchstart', ts, { passive: true }); document.addEventListener('touchmove', tm, { passive: true }); document.addEventListener('touchend', te, { passive: true });
     // The app bar's hairline appears only once the page has scrolled.
     const scrolled = e => { const el = e.target; if (el.classList?.contains('screen') && !el.hidden) $('#app')?.toggleAttribute('data-scrolled', el.scrollTop > 4); };
     document.addEventListener('scroll', scrolled, { capture: true, passive: true });
     let raf = 0;
     const gs = $('#s-games'), onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; homeFade(); }); };
     gs.addEventListener('scroll', onScroll, { passive: true });
-    return () => { removeEventListener('popstate', pop); removeEventListener('online', again); document.removeEventListener('visibilitychange', again); removeEventListener('click', avClick, true); removeEventListener('pointerdown', tap, true); clearInterval(idle); removeEventListener('resize', rz); offs.forEach(f => f()); gs.removeEventListener('scroll', onScroll); document.removeEventListener('scroll', scrolled, { capture: true }); };
+    return () => { removeEventListener('popstate', pop); removeEventListener('online', again); document.removeEventListener('visibilitychange', again); removeEventListener('click', avClick, true); removeEventListener('pointerdown', tap, true); clearInterval(idle); removeEventListener('resize', rz); document.removeEventListener('touchstart', ts); document.removeEventListener('touchmove', tm); document.removeEventListener('touchend', te); gs.removeEventListener('scroll', onScroll); document.removeEventListener('scroll', scrolled, { capture: true }); };
   }, []);
 
   // Which tab is lit: Home (top of Games) lights none.
@@ -167,16 +163,23 @@ export default function App() {
   useLayoutEffect(() => {
     if (!s.ready) return;
     const el = $('#s-' + scr); if (!el) return;
-    const d = S.slide;
-    // Switching tabs slides the page a little in tab order (paging between games slides further).
+    if (S.paged) {
+      // From one player or game to another: same place on the page, and a soft dissolve with nothing moving.
+      revealOff?.(); holdPlace(el, S.paged); settle(el);
+      $('#app')?.toggleAttribute('data-scrolled', el.scrollTop > 4);
+      // Browsers without view transitions fade the new page up from half; the pinned row stays put.
+      if (!reduced && !S.vt) for (const c of el.firstElementChild.children) if (!c.matches('.gnav, .gbar-pin')) c.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+      return;
+    }
+    // Switching tabs slides the page a little in tab order.
     const TAB = { games: 0, game: 0, stats: 1, player: 2 }, from = was.current; was.current = scr;
-    const tabDir = !d && from in TAB && scr in TAB && TAB[from] !== TAB[scr] ? Math.sign(TAB[scr] - TAB[from]) : 0;
-    el.scrollTop = d || S.navTop ? 0 : scr === 'games' ? Math.max(POS[posKey(scr)] || 0, heroH()) : POS[posKey(scr)] || 0;
+    const tabDir = from in TAB && scr in TAB && TAB[from] !== TAB[scr] ? Math.sign(TAB[scr] - TAB[from]) : 0;
+    el.scrollTop = S.navTop ? 0 : scr === 'games' ? Math.max(POS[posKey(scr)] || 0, heroH()) : POS[posKey(scr)] || 0;
     $('#app')?.toggleAttribute('data-scrolled', el.scrollTop > 4);
     homeFade(); moveTabInd();
     if (!reduced) {
       const wrap = el.querySelector(':scope > .wrap') || el.firstElementChild;
-      const from0 = d ? `translateX(${d * 48}px)` : tabDir ? `translateX(${tabDir * 24}px)` : 'translateY(8px)';
+      const from0 = tabDir ? `translateX(${tabDir * 24}px)` : 'translateY(8px)';
       if (!(first.current && scr === 'games') && !S.vt) wrap?.animate([{ opacity: 0, transform: from0 }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
       reveal(el);
     }

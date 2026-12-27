@@ -376,7 +376,7 @@ export function Player() {
   const openGame = gid => go('game', { gameId: gid });
   const pStat = S.pStat in P_STATS || S.pStat in P_MORE ? S.pStat : 'per';
 
-  const shootSec = <div className="sec"><h3>Shooting</h3>
+  const shootSec = <div className="sec" data-sec="shooting"><h3>Shooting</h3>
         <div className="card pshoot">
           <div className="mixh"><span>Points breakdown</span><b className="num">{a.s.pts} PTS</b></div>
           <div className="mix">{mix.map(([l, v, c]) => v ? <span key={l} style={{ flex: v, background: c }} title={`${l} ${v} points`} /> : null)}</div>
@@ -388,18 +388,18 @@ export function Player() {
             <ShootBar k="ts" label="TS%" m={`${a.s.tsa.toFixed(1)} TSA`} a={a.s.tsa} v={a.s.ts} />
           </div>
         </div></div>;
-  const highsSec = <div className="sec"><h3 className="h-ico">{scope === 'ALL' ? 'Career highs' : scope + ' highs'}<MedalGold /></h3><div className="recs one" id="p-highs">
+  const highsSec = <div className="sec" data-sec="highs"><h3 className="h-ico">{scope === 'ALL' ? 'Career highs' : scope + ' highs'}<MedalGold /></h3><div className="recs one" id="p-highs">
         {highs.map(({ k, l, b }) => <button key={k} className="rec" data-g={b.g.id} onClick={() => openGame(b.g.id)}><span className="rk">{P_STATS[k] || (k === 'm3' ? '3PM' : 'FTM')}</span><span><div className="rl">{l}</div><div className="rg">vs {b.g.opp}, {b.g.season} Game {b.g.no}</div></span><b className={`num${k === 'per' && b.s.per > 0 ? ' great' : ''}`}>{k === 'per' ? perTxt(b.s.per) : b.s[k]}</b></button>)}
       </div></div>;
 
   const pStrip = () => <div className="p-strip" role="list" aria-label="Players">{strip.map(x => (
-        <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope, slide: strip.indexOf(x) > strip.indexOf(id) ? 1 : -1 })}><Avatar id={x} /></button>))}
+        <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope })}><Avatar id={x} /></button>))}
         {S.subPages && <button role="listitem" className="p-subs" id="p-subs" aria-current={!starter} aria-label={starter ? 'Subs' : `Subs (now showing ${p.name})`} title="Subs" onClick={() => openSubs(id)}>{starter ? <Dots /> : <Avatar id={id} />}</button>}</div>;
 
   return <>
     <div className="gnav">
       <button className="btn ghost" id="p-back" aria-label="Back" title="Back" onClick={backTo}><Back /></button>
-      <PinName key={id} name={p.name} />
+      <PinName name={p.name} />
       {pStrip()}
     </div>
 
@@ -410,7 +410,7 @@ export function Player() {
       <div className="pid"><h1 className="page pname">{p.name}</h1>{starter ? null : <p className="psub"><span className="num">{mine.length} game{mine.length > 1 ? 's' : ''}</span><span>Last played {lastG.season} Game {lastG.no}</span></p>}<Badges id={id} key={id} /></div>
     </div>
 
-    {starter && last5.length ? <div className="sec"><h3>Recent form</h3>
+    {starter && last5.length ? <div className="sec" data-sec="form"><h3>Recent form</h3>
       <div className="form">{last5.slice().reverse().map(g => {
         const s = calc(g.rows[id]);
         return <button key={g.id} className="fchip" data-g={g.id} title={`${g.opp}, ${g.season} Game ${g.no}`} onClick={() => openGame(g.id)}><span className="fo">{g.opp}<em>{g.season} Game {g.no}</em></span><PerPill v={s.per} /><span className="fs num">{s.pts} PTS<i> · {s.reb} REB · {s.ast} AST</i></span></button>;
@@ -418,7 +418,7 @@ export function Player() {
       <p className="fnote">Averaging <b className="num">{perTxt(formPer, true)}</b> PER over the last {last5.length}, <span className={Math.abs(formD) < .5 ? '' : formD > 0 ? 'up' : 'down'}>{Math.abs(formD) < .5 ? 'in line with' : `${perTxt(formD, true).replace('+', '')} ${formD > 0 ? 'above' : 'below'}`}</span> their career average.</p>
     </div> : null}
 
-    <div className="sec">
+    <div className="sec" data-sec="stats">
       <div className="phead"><h3>{scope === 'ALL' ? 'Career' : scopeName}</h3>
         <span className="grow" />
         <div className={`tog${totals ? ' r' : ''}`} id="p-mode" role="group" aria-label="Averages or totals">
@@ -429,23 +429,23 @@ export function Player() {
     </div>
 
     {starter ? <><div className="two">
-      <div className="sec"><h3>Skill shape</h3>
+      <div className="sec" data-sec="shape"><h3>Skill shape</h3>
         <div className="card"><div className="ctrl"><div className="legend rleg"><span><i style={{ background: '#4f7cff' }} />{p.name}</span><span><i className="dash" />{pcmp === 'team' ? 'Team average' : P(pcmp).name}</span></div>
           <span className="grow" /><select id="p-cmp" aria-label="Compare with" value={pcmp} onChange={e => set({ pCmp: e.target.value })}><option value="team">vs team average</option>{peers.filter(x => x.id !== id).map(x => <option key={x.id} value={x.id}>vs {P(x.id).name}</option>)}</select></div>
           <Chart id="p-radar" draw={w => drawRadar(w, a, peers, pcmp)} deps={[id, scope, pcmp, games]} /></div></div>
       {shootSec}
     </div>
 
-    <div className="sec"><h3>{scope === 'ALL' ? 'Season by season' : 'Season performance'}</h3>
+    <div className="sec" data-sec="trend"><h3>{scope === 'ALL' ? 'Season by season' : 'Season performance'}</h3>
       <div className="card"><div className="ctrl"><StatChips id="p-stat" main={P_STATS} more={P_MORE} value={pStat} onPick={k => set({ pStat: k })} /></div>
         <Chart id="p-trend" draw={w => drawTrend(w, games, { k: pStat, ids: [id], season: scope, single: true })} deps={[id, scope, pStat, games]} /></div></div>
 
     <div className="two">
-      <div className="sec"><h3>Season vs season</h3><SeasonCmp id={id} seasonsPlayed={seasonsPlayed} /></div>
+      <div className="sec" data-sec="seasons"><h3>Season vs season</h3><SeasonCmp id={id} seasonsPlayed={seasonsPlayed} /></div>
       {highsSec}
     </div></> : <div className="two">{shootSec}{highsSec}</div>}
 
-    <div className="sec"><h3>Game log</h3>
+    <div className="sec" data-sec="log"><h3>Game log</h3>
       <div className="tbl-wrap"><table className="plog"><thead><tr><th>Game</th><th className="c">Result</th><th className="c">PER</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>FG</th><th>3FG</th><th>FT</th><th>TS%</th></tr></thead><tbody>
         {shown.map(({ g, s }) => (
           <tr key={g.id} data-g={g.id} tabIndex={0} onClick={() => openGame(g.id)} onKeyDown={e => e.key === 'Enter' && openGame(g.id)}>

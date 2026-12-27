@@ -1891,6 +1891,9 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 ::view-transition-old(p-av){animation-duration:.08s}
 ::view-transition-old(p-av),::view-transition-new(p-av){image-rendering:pixelated}
 ::view-transition-old(g-opp),::view-transition-new(g-opp){height:100%;width:auto}
+/* From one player or game to the next: the page stays where it is and dissolves into the new one, nothing else moves. */
+.paging #s-game .jersey .vs,.paging #s-player .pstage .phop{view-transition-name:none}
+.paging::view-transition-old(root),.paging::view-transition-new(root){animation-duration:.26s;animation-delay:0s;animation-timing-function:ease-in-out}
 /* Sheets leave with a short reverse of their entrance. On iPhone they dock to the bottom edge with a grab handle. */
 .panel .grab{display:none}
 .sheet.closing{animation:fadeOut var(--t-fast) var(--ease-in) forwards;pointer-events:none}

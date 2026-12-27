@@ -1,6 +1,7 @@
 import { flushSync } from 'react-dom';
 import { S, set } from './store.js';
 import { rec } from './record.js';
+import { notePlace } from './keepPlace.js';
 import { P, allGames, statPlayers, hasPage } from './core.js';
 
 // Screens keep their scroll position, so switching tabs or going back never jumps to the top.
@@ -34,21 +35,38 @@ function morphFrom(screen) {
   return null;
 }
 
+let vt = null;
+// While a page dissolves the browser sends every tap to the document instead of the button under it. Finish the
+// dissolve and pass the tap on, so tapping Next quickly never misses one.
+if (typeof addEventListener === 'function') addEventListener('click', e => {
+  if (!vt || !e.isTrusted || e.target !== document.documentElement) return;
+  const { clientX: x, clientY: y } = e, pass = () => document.elementFromPoint(x, y)?.closest('button, a, [tabindex], [data-av], [data-op]')?.click();
+  vt.finished.then(pass, pass); vt.skipTransition();
+}, true);
 export function go(screen, opts = {}) {
   const was = S.screen, el = document.getElementById('s-' + was);
   if (POS_SCREENS.includes(was) && el && !el.hidden) POS[posKey(was)] = el.scrollTop;
-  const { fromHistory, slide = 0, ...rest } = opts;
+  const { fromHistory, ...rest } = opts;
+  // Straight from one player or game to another: the page keeps its place and dissolves into the next one.
+  const paging = !fromHistory && screen === was && el && !el.hidden
+    && ((screen === 'player' && opts.playerId && opts.playerId !== S.playerId) || (screen === 'game' && opts.gameId && opts.gameId !== S.gameId));
+  const paged = paging ? notePlace(el) : null;
   const apply = () => {
-    set({ ...rest, screen, navTop: !!opts.top, slide, nav: S.nav + 1, ...(screen === 'games' || screen === 'game' ? { gamesSub: screen } : {}) });
+    set({ ...rest, screen, navTop: !!opts.top, paged, nav: S.nav + 1, ...(screen === 'games' || screen === 'game' ? { gamesSub: screen } : {}) });
     const h = hashFor();
     if (!fromHistory && location.hash !== h && !(h === '#/' && !location.hash)) history.pushState(null, '', h);
   };
-  const pairs = !fromHistory && !slide && !reducedMotion && document.startViewTransition && morphFrom(screen);
-  if (pairs?.length) {
+  const can = !fromHistory && !reducedMotion && document.startViewTransition;
+  const pairs = can && (paging ? [] : morphFrom(screen));
+  if (pairs && (paging || pairs.length)) {
     pairs.forEach(([n, name]) => { n.style.viewTransitionName = name; });
-    S.vt = true;
-    const t = document.startViewTransition(() => { pairs.forEach(([n]) => { n.style.viewTransitionName = ''; }); flushSync(apply); });
-    t.finished.catch(() => {}).finally(() => { S.vt = false; });
+    S.vt = true; document.documentElement.classList.toggle('paging', !!paging);
+    const t = vt = document.startViewTransition(() => { pairs.forEach(([n]) => { n.style.viewTransitionName = ''; }); flushSync(apply); });
+    t.ready.catch(() => {}); // skipped by a quick second tap: the page still changes
+    t.finished.catch(() => {}).finally(() => {
+      if (vt !== t) return; // a quick second tap has already started the next one
+      vt = null; S.vt = false; document.documentElement.classList.remove('paging');
+    });
   } else apply();
 }
 
