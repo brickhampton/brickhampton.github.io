@@ -1668,11 +1668,12 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .fm-ember.e4{animation-delay:.3s}.fm-ember.e5{animation-delay:.85s}.fm-ember.e6{animation-delay:1.35s}
 .s3 .fm-ember{animation-duration:1.5s}
 /* The flame flares up now and then, more often the hotter it gets. */
-.fm-flare{opacity:0;animation:fmFlare 6s steps(1) infinite}
-.s2 .fm-flare{animation-duration:4s}.s3 .fm-flare{animation-duration:1.6s}
-@keyframes fmFlare{0%,14%{opacity:1}16%,100%{opacity:0}}
-.s3 .fm-flare{animation-name:fmFlare4}
-@keyframes fmFlare4{0%,22%{opacity:1}24%,100%{opacity:0}}
+.fm-flare{opacity:0;animation:fmFlare1 6s steps(1) calc(1s + var(--k)*.1s) infinite}
+.s2 .fm-flare{animation-name:fmFlare2;animation-duration:4s}.s3 .fm-flare{animation-name:fmFlare3;animation-duration:1.6s}
+/* Six frames, .1s each, played one after another (so each one's share of the cycle depends on how long the cycle is). */
+@keyframes fmFlare1{0%{opacity:1}1.6667%,100%{opacity:0}}
+@keyframes fmFlare2{0%{opacity:1}2.5%,100%{opacity:0}}
+@keyframes fmFlare3{0%{opacity:1}6.25%,100%{opacity:0}}
 @keyframes fmEmber{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(-7px)}}
 /* The lightning bolt after a breakout game: a double flash now and then, with sparks crackling round it in turn. */
 .fm-flash{opacity:0;animation:fmFlash 2.6s steps(1) infinite}

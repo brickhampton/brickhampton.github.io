@@ -1,6 +1,5 @@
 // The pixel art for hot and cold form on the player page: the flame buddy, the lightning bolt, the snowmen and
-// the weather
-// round the player. Everything is drawn in the player sprite's pixels (34 to the player's height, feet on row 34,
+// the weather round the player. Everything is drawn in the player sprite's pixels (34 to the player's height, feet on row 34,
 // the player's back at the left and their face at the right, around x 8-19) and placed with the same transform as
 // the player, so it lines up with any player's look. The pets stand off to the player's left (x -27 to -6), clear of
 // the player; the stage makes room for them (.pstage-wrap.pet). Animations live in styles.css under "Hot and cold form".
@@ -169,6 +168,15 @@ const FLAME_FIRE = [[
   '.ROOOYYOOOR',
   ...FIRE_BODY,
 ]];
+// The flare, frame by frame. The bottom two rows sit on the flame's own tip, so it always looks part of the flame.
+const FLARE = [
+  ['..R..', '.ROR.', '.ROR.'],
+  ['..R..', '.RR..', '.ROR.', '.ROR.', '.ROR.'],
+  ['.R...', '.RR..', '.ROR.', '.RYR.', '.RYR.', '.ROR.'],
+  ['...R.', '..RR.', '.ROR.', '.RYR.', '.ROR.'],
+  ['..R..', '..RR.', '.....', '..R..', '.ROR.', '.ROR.'],
+  ['...R.', '.....', '.....', '.....', '.....', '.....', '.....'],
+];
 export function flameBuddy(size) {
   const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410', H: '#f4f6fb', h: '#c9d3e6', B: '#3156d8', b: '#1f3c9c' };
   // A deeper orange at 2 hot games, halfway to On fire's red.
@@ -182,13 +190,13 @@ export function flameBuddy(size) {
   const band = size === 2 ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
   // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each.
   const happy = ex.map(e => px(e, ey, 1, 1, pal.Y) + px(e - 1, ey, 1, 1, pal.K) + px(e, ey - 1, 1, 1, pal.K) + px(e + 1, ey, 1, 1, pal.K)).join('');
-  // A tongue of flame that shoots up out of the top now and then.
-  const tx = x + Math.floor(w / 2), flare = px(tx, y - 4, 1, 1, pal.R) + px(tx - 1, y - 3, 2, 1, pal.R) + px(tx - 1, y - 2, 2, 1, pal.O) + px(tx - 1, y - 1, 3, 1, pal.O) + px(tx, y - 2, 1, 2, pal.Y);
+  // Every now and then the flame flares: a tongue licks up out of the tip, sways, breaks off and floats away.
+  const flare = FLARE.map((r, k) => `<g class="fm-flare" style="--k:${k}">${art(r, pal, x + Math.floor(w / 2) - 2, y + 2 - r.length)}</g>`).join('');
   // Embers: none at first, then 2, then 7.
   const EM = [[-2, 2, '#ffd04a'], [w + 1, 4, '#ff8a1f'], [1, -2, '#ffb02e'], [w - 1, -1, '#ffd04a'], [-1, 6, '#ff8a1f'], [w, 1, '#fff2b0'], [3, -4, '#ffb02e']];
   const embers = EM.slice(0, [0, 0, 2, 7][size]).map(([dx, dy, c], i) => `<g class="fm-ember e${i}">${px(x + dx, y + dy, 1, 1, c)}</g>`).join('');
   return `<g class="fm-flamebud s${size}">${hit(x - 3, y - 6, w + 6, h + 8)}<g class="fm-fsh">${px(x + 1, 33, w - 2, 1, '#000', .3)}</g>`
-    + `<g class="fm-fbody"><g class="fm-flare">${flare}</g><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${band}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
+    + `<g class="fm-fbody"><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${flare}${band}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
 }
 
 // A breakout game: a little lightning bolt with eyes, flashing now and then with sparks crackling round it. Tapped, it
