@@ -134,9 +134,36 @@ const FLAME_SMALL = [[
   '.ROOOR.',
   '..RRR..',
 ]];
-// The flame buddy grows with the run, like the snowmen: small at 1 hot game, bigger with a white headband at 2, red
-// at 3, and bigger still with a scarf and its arms up when on fire (size 4). More embers, and the flame flares up taller now and then,
+// The flame buddy grows with the run, like the snowmen: small at 1 hot game, bigger with a white headband at 2, bigger
+// again, red and with a blue scarf at 3, and bigger still with its arms up when on fire (size 4). More embers, and the flame flares up taller now and then,
 // more often each stage.
+// 3 hot games in a row: between the big one and the On fire one in size, with a headband and the team's blue scarf.
+const HOT_BODY = [
+  '.ROOYYYOR.',
+  '.ROYYYYOOR',
+  'HHHHHHHHhH',
+  'ROYKYYKYOR',
+  'ROYYYYYYOR',
+  'ROOYYYYOOR',
+  '.BBbBBBBB.',
+  '..ROOOBb..',
+  '...RRRBb..',
+];
+const FLAME_HOT = [[
+  '....R.....',
+  '...RO.R...',
+  '...ROROR..',
+  '..ROOOOR..',
+  '..ROOYOOR.',
+  ...HOT_BODY,
+], [
+  '..R.......',
+  '..RR..R...',
+  '...RORR...',
+  '..ROOOOR..',
+  '..ROOYOOR.',
+  ...HOT_BODY,
+]];
 // On fire: the flame buddy one size up, dressed to match the biggest snowman: headband, a scarf in the team's blue,
 // and little flame arms up. Only the tips flicker between the two frames.
 const FIRE_BODY = [
@@ -172,11 +199,11 @@ export function flameBuddy(size) {
   const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410', H: '#f4f6fb', h: '#c9d3e6', B: '#3156d8', b: '#1f3c9c' };
   // From 3 hot games in a row it burns red.
   if (size > 2) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
-  const fire = size > 3, fr = fire ? FLAME_FIRE : size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length;
+  const fire = size > 3, fr = fire ? FLAME_FIRE : size > 2 ? FLAME_HOT : size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length;
   const x = fire ? -21 : size > 1 ? -18 : -17, y = 33 - h;
-  const ey = y + (fire ? 9 : size > 1 ? 7 : 4), ex = fire ? [x + 5, x + 9] : size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
-  // A headband across the forehead (2+).
-  const band = size > 1 && !fire ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
+  const ey = y + (fire ? 9 : size > 2 ? 8 : size > 1 ? 7 : 4), ex = fire ? [x + 5, x + 9] : size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
+  // A headband across the forehead at 2 (the bigger ones have it drawn in).
+  const band = size === 2 ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
   // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each.
   const happy = ex.map(e => px(e, ey, 1, 1, pal.Y) + px(e - 1, ey, 1, 1, pal.K) + px(e, ey - 1, 1, 1, pal.K) + px(e + 1, ey, 1, 1, pal.K)).join('');
   // A tongue of flame that shoots up out of the top now and then.
