@@ -1823,3 +1823,18 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 .gbar .pager .btn:not(:disabled):hover{background:rgba(255,255,255,.09)}
 .gbar .pager i{width:1px;height:16px;background:#35373d}
 @media (prefers-reduced-motion:reduce){.gbar{transition:none}}
+/* Head to head and Season vs season: thin trackless bars; only the winner keeps its colour. */
+.h2h-row{padding:7px 0;border-top:1px solid var(--hair)}
+.h2h-row:first-of-type{border-top:0}
+.h2h-row .tr{height:6px;background:none;border-radius:3px}
+.h2h-row .tr div{border-radius:3px}
+.h2h-row .tr div.lose{opacity:1;background:#3a3c42!important}
+.h2h-row .v{color:var(--granite)}
+.h2h-row .v.win{color:var(--bone)}
+.h2h-row .lab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.h2h-row .lab i{font-style:normal;color:var(--granite)}
+/* Charts: tooltips on the raised grey with no border; scatter rings light up blue on hover; legend dots. */
+.tip{background:var(--lift2);border:0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.legend i{width:8px;height:8px;border-radius:50%}
+.sd-ring{transition:stroke .15s}
+.sdot:hover .sd-ring,.sdot:focus-visible .sd-ring{stroke:#4f7cff}

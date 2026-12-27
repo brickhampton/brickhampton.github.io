@@ -35,8 +35,10 @@ function niceMax(v) { if (v <= 0) return 1; const e = Math.pow(10, Math.floor(Ma
 export function showTip(wrap, html, x, y) {
   let tip = wrap.querySelector('.tip'); if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; wrap.appendChild(tip); }
   tip.innerHTML = html; tip.hidden = false;
-  const w = wrap.clientWidth, tw = tip.offsetWidth;
-  tip.style.left = Math.max(0, Math.min(w - tw, x + 14)) + 'px'; tip.style.top = Math.max(0, y - 10) + 'px';
+  // Centred above the point it describes; flipped below when there's no room above.
+  const w = wrap.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.max(0, Math.min(w - tw, x - tw / 2)) + 'px';
+  tip.style.top = (y - th - 14 >= 0 ? y - th - 14 : y + 18) + 'px';
 }
 export const hideTip = wrap => { const t = wrap.querySelector('.tip'); if (t) t.hidden = true; };
 
@@ -73,7 +75,7 @@ const drawIn = (p, duration) => {
 export function drawGameTrend(wrap, g, games, stat) {
   const list = games.filter(x => x.season === g.season);
   const k = stat in GT_STATS || moreFor(list).some(([m]) => m === stat) ? stat : 'pts', LBL = { ...GT_STATS, ...GT_MORE };
-  const vals = list.map(x => teamVal(x, k)), c = statCol(k, '#3987e5');
+  const vals = list.map(x => teamVal(x, k)), c = statCol(k, '#4f7cff');
   const cur = list.findIndex(x => x.id === g.id);
   const W = Math.max(320, Math.round(wrap.clientWidth) || 800), H = W < 560 ? 220 : 260, ml = W < 560 ? 16 : 36, mr = 16, mt = 30, mb = 30;
   const max = Math.max(...vals), min = Math.min(...vals);
@@ -95,9 +97,9 @@ export function drawGameTrend(wrap, g, games, stat) {
     <path d="${area}" fill="url(#gtfill)"/>
     <path d="${line}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" class="gline"/>`;
   svg += `<circle cx="${x(cur)}" cy="${y(vals[cur])}" r="11" fill="${c}" opacity=".22"/><circle cx="${x(cur)}" cy="${y(vals[cur])}" r="6.5" fill="#eeeeee" stroke="${c}" stroke-width="3"/>
-    <text x="${Math.min(W - mr - 4, Math.max(ml + 4, x(cur)))}" y="${y(vals[cur]) - 16}" text-anchor="${cur === 0 ? 'start' : cur === list.length - 1 ? 'end' : 'middle'}" font-size="14" font-weight="600" fill="#eeeeee" font-family="Geist, sans-serif" stroke="#1a1b1f" stroke-width="4" paint-order="stroke">${fmt(vals[cur])}</text>`;
+    <text x="${Math.min(W - mr - 4, Math.max(ml + 4, x(cur)))}" y="${y(vals[cur]) - 16}" text-anchor="${cur === 0 ? 'start' : cur === list.length - 1 ? 'end' : 'middle'}" font-size="14" font-weight="600" fill="#eeeeee" font-family="Geist, sans-serif" stroke="#0e0f12" stroke-width="4" paint-order="stroke">${fmt(vals[cur])}</text>`;
   list.forEach((gg, i) => { if (i % every === 0 || i === cur || i === list.length - 1) svg += `<text x="${x(i)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="${i === cur ? '#eeeeee' : '#8b8e96'}" font-family="Geist Mono, monospace">G${gg.no}</text>`; });
-  svg += `<line class="gxh" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="#8b8e96" stroke-dasharray="3 3" opacity="0"/><circle class="ghd" r="5" fill="${c}" stroke="#1a1b1f" stroke-width="2" opacity="0" pointer-events="none"/><rect x="${ml - step / 2}" y="0" width="${W - ml - mr + step}" height="${H}" fill="transparent" class="hit"/></svg>`;
+  svg += `<line class="gxh" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="#8b8e96" stroke-dasharray="3 3" opacity="0"/><circle class="ghd" r="5" fill="${c}" stroke="#0e0f12" stroke-width="2" opacity="0" pointer-events="none"/><rect x="${ml - step / 2}" y="0" width="${W - ml - mr + step}" height="${H}" fill="transparent" class="hit"/></svg>`;
   wrap.innerHTML = svg;
   drawIn(wrap.querySelector('.gline'), 650);
   const svgEl = wrap.querySelector('svg'), xh = wrap.querySelector('.gxh'), hd = wrap.querySelector('.ghd'), hit = wrap.querySelector('.hit');
@@ -164,10 +166,10 @@ export function drawTrend(wrap, games, { k, ids, season, single: one = false }) 
       const rv = s.vals.filter(real), avg = rv.reduce((a, v) => a + v, 0) / rv.length, full = smooth(pts);
       svg += `<defs><linearGradient id="parea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
       svg += `<path d="${full} L${pts[pts.length - 1][0].toFixed(1)} ${y(Math.max(loN, 0))} L${pts[0][0].toFixed(1)} ${y(Math.max(loN, 0))}Z" fill="url(#parea)" class="parea"/>`;
-      svg += `<line x1="${ml}" x2="${W - mr}" y1="${y(avg)}" y2="${y(avg)}" stroke="#b7bac1" stroke-dasharray="4 4" opacity=".6"/><rect x="${ml + 4}" y="${y(avg) - 21}" width="${(String(fmt(avg)).length + 4) * 7 + 12}" height="17" rx="8.5" fill="#23252a"/><text x="${ml + 10}" y="${y(avg) - 9}" font-size="11" fill="#eeeeee" font-family="Geist Mono, monospace">AVG ${fmt(avg)}</text>`;
+      svg += `<line x1="${ml}" x2="${W - mr}" y1="${y(avg)}" y2="${y(avg)}" stroke="#b7bac1" stroke-dasharray="4 4" opacity=".6"/><rect x="${ml + 4}" y="${y(avg) - 21}" width="${(String(fmt(avg)).length + 4) * 7 + 12}" height="17" rx="8.5" fill="#1a1b1f"/><text x="${ml + 10}" y="${y(avg) - 9}" font-size="11" fill="#eeeeee" font-family="Geist Mono, monospace">AVG ${fmt(avg)}</text>`;
     }
     if (solid) svg += `<path d="${solid}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class="tline"/>`;
-    s.vals.forEach((v, i) => { if (real(v)) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="${one ? 4.5 : 4}" fill="${c}" stroke="#1a1b1f" stroke-width="2"/>`; });
+    s.vals.forEach((v, i) => { if (real(v)) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="${one ? 4.5 : 4}" fill="${c}" stroke="#0e0f12" stroke-width="2"/>`; });
     const li = s.vals.map((v, i) => real(v) ? i : -1).filter(i => i >= 0).pop();
     if (li !== undefined && !one) ends.push({ id: s.id, c, yy: y(s.vals[li]), xx: x(li) });
   });
@@ -184,8 +186,8 @@ export function drawTrend(wrap, games, { k, ids, season, single: one = false }) 
     xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('opacity', 1);
     const opp = xs[i].g ? ` vs ${esc(xs[i].g.opp)}` : '';
     showTip(wrap, `<div class="tt">${xs[i].g ? 'Game ' + xs[i].g.no : xs[i].label}${opp}</div>` +
-      series.map(s => `<div class="tr"><span><i style="background:${one ? statCol(k, SLOT_COL[0]) : SLOT_COL[ids.indexOf(s.id)]}"></i>${one ? ({ ...P_STATS, ...P_MORE })[k] || k : esc(P(s.id).name)}</span><b class="num">${s.vals[i] === null ? 'DNP' : Number.isNaN(s.vals[i]) ? 'No attempts' : fmt(s.vals[i])}</b></div>`).join(''),
-      x(i) * r.width / W, (ev.clientY - r.top));
+      series.slice().sort((a, b) => (Number.isFinite(b.vals[i]) ? b.vals[i] : -1e9) - (Number.isFinite(a.vals[i]) ? a.vals[i] : -1e9)).map(s => `<div class="tr"><span><i style="background:${one ? statCol(k, SLOT_COL[0]) : SLOT_COL[ids.indexOf(s.id)]}"></i>${one ? ({ ...P_STATS, ...P_MORE })[k] || k : esc(P(s.id).name)}</span><b class="num">${s.vals[i] === null ? 'DNP' : Number.isNaN(s.vals[i]) ? 'No attempts' : fmt(s.vals[i])}</b></div>`).join(''),
+      x(i) * r.width / W, Math.min(...series.map(s => Number.isFinite(s.vals[i]) ? y(s.vals[i]) : H - mb)) * r.height / H);
   };
   const hit = wrap.querySelector('.hit');
   hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
@@ -231,31 +233,31 @@ function barChart(wrap, data, { label, avg, legend = '', fmt = f1, fill = false 
   }
   const ml = avg === undefined ? 30 : 46, mr = 6, mt = 22, mb = 26;
   const top = Math.max(...data.map(d => d.v), 1e-6) * 1.08, tick = niceMax(top / 4), hi = Math.ceil(top / tick) * tick, y = v => H - mb - (H - mt - mb) * v / hi;
-  const bw = (W - ml - mr) / data.length, w = Math.max(4, Math.min(34, bw * .62)), r = Math.min(w / 2, 8);
+  const bw = (W - ml - mr) / data.length, w = Math.max(4, Math.min(34, bw * .62)), r = Math.min(w / 2, 3);
   const many = data.length > 10, last = data.length - 1;
   const every = many ? Math.ceil(data.length / 9) : 1;
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><defs>`;
   const cols = [...new Set(data.map(d => d.col || '#4f7cff'))];
-  cols.forEach((c, i) => svg += `<linearGradient id="bg${i}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".28"/></linearGradient>`);
+  cols.forEach((c, i) => svg += `<linearGradient id="bg${i}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".85"/></linearGradient>`);
   svg += `</defs>`;
   for (let v = tick; v <= hi + 1e-9; v += tick) {
     svg += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="#26282d"/>`;
-    if (avg === undefined || Math.abs(y(v) - y(avg)) > 26) svg += `<text x="${ml - 8}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#696b72" font-family="Geist Mono, monospace">${fmt === f1 || !String(fmt(v)).includes('%') ? +v.toFixed(1) : fmt(v)}</text>`;
+    if (avg === undefined || Math.abs(y(v) - y(avg)) > 26) svg += `<text x="${ml - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6b6e75" font-family="Geist Mono, monospace">${fmt === f1 || !String(fmt(v)).includes('%') ? +v.toFixed(1) : fmt(v)}</text>`;
   }
   svg += `<line x1="${ml}" x2="${W - mr}" y1="${H - mb}" y2="${H - mb}" stroke="#383a40"/>`;
   data.forEach((d, i) => {
     const cx = ml + bw * (i + .5), x0 = cx - w / 2, y0 = y(d.v), h = H - mb - y0, rr = Math.min(r, h);
     const fillUrl = `url(#bg${cols.indexOf(d.col || '#4f7cff')})`;
     svg += `<path class="bar" d="M${x0} ${H - mb} V${y0 + rr} A${rr} ${rr} 0 0 1 ${x0 + rr} ${y0} H${x0 + w - rr} A${rr} ${rr} 0 0 1 ${x0 + w} ${y0 + rr} V${H - mb}Z" fill="${fillUrl}" data-tip="${esc(d.tip)}"/>`;
-    if (!many || i === last) svg += `<text x="${cx}" y="${y0 - 7}" text-anchor="middle" font-size="${i === last ? 13 : 11}" font-weight="${i === last ? 600 : 400}" fill="${i === last ? '#eeeeee' : '#b7bac1'}" font-family="Geist, sans-serif" stroke="#1a1b1f" stroke-width="4" paint-order="stroke">${d.txt}</text>`;
-    if ((i % every === 0 && last - i >= every) || i === last) svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="${i === last ? '#eeeeee' : '#8b8e96'}" font-family="Geist Mono, monospace">${d.label}</text>`;
+    if (!many || i === last) svg += `<text x="${cx}" y="${y0 - 7}" text-anchor="middle" font-size="${i === last ? 13 : 11}" font-weight="${i === last ? 600 : 400}" fill="${i === last ? '#eeeeee' : '#b7bac1'}" font-family="Geist, sans-serif" stroke="#0e0f12" stroke-width="4" paint-order="stroke">${d.txt}</text>`;
+    if ((i % every === 0 && last - i >= every) || i === last) svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${i === last ? '#eeeeee' : '#8b8e96'}" font-family="Geist Mono, monospace">${d.label}</text>`;
   });
   if (avg !== undefined) svg += `<line x1="${ml}" x2="${W - mr}" y1="${y(avg)}" y2="${y(avg)}" stroke="#b7bac1" stroke-width="1" stroke-dasharray="4 4" opacity=".7" pointer-events="none"/>
-    <rect x="0" y="${y(avg) - 9}" width="${ml - 4}" height="18" rx="9" fill="#23252a"/><text x="${(ml - 4) / 2}" y="${y(avg) + 4}" text-anchor="middle" font-size="10.5" fill="#eeeeee" font-family="Geist Mono, monospace">${fmt(avg)}</text>
-    <text x="${(ml - 4) / 2}" y="${y(avg) - 13}" text-anchor="middle" font-size="9" fill="#8b8e96" font-family="Geist, sans-serif" letter-spacing=".04em">AVG</text>`;
+    <rect x="0" y="${y(avg) - 9}" width="${ml - 4}" height="18" rx="9" fill="#1a1b1f"/><text x="${(ml - 4) / 2}" y="${y(avg) + 4}" text-anchor="middle" font-size="11" fill="#eeeeee" font-family="Geist Mono, monospace">${fmt(avg)}</text>
+    <text x="${(ml - 4) / 2}" y="${y(avg) - 13}" text-anchor="middle" font-size="11" fill="#8b8e96" font-family="Geist, sans-serif" letter-spacing=".04em">AVG</text>`;
   wrap.innerHTML = legend + svg + '</svg>';
   wrap.querySelectorAll('.bar').forEach(el => {
-    const show = ev => { const rc = wrap.getBoundingClientRect(); wrap.querySelectorAll('.bar').forEach(b => b.style.opacity = b === el ? 1 : .55); showTip(wrap, el.dataset.tip, ev.clientX - rc.left, ev.clientY - rc.top); };
+    const show = () => { const rc = wrap.getBoundingClientRect(), b = el.getBoundingClientRect(); wrap.querySelectorAll('.bar').forEach(x => x.style.opacity = x === el ? 1 : .55); showTip(wrap, el.dataset.tip, b.left + b.width / 2 - rc.left, b.top - rc.top); };
     el.addEventListener('pointermove', show); el.addEventListener('pointerdown', show);
     el.addEventListener('pointerleave', () => { wrap.querySelectorAll('.bar').forEach(b => b.style.opacity = ''); hideTip(wrap); });
   });
@@ -274,7 +276,7 @@ export function drawScatter(wrap, list, openPlayer) {
   const mx = xs.reduce((t, v) => t + v, 0) / xs.length, my = ys.reduce((t, v) => t + v, 0) / ys.length;
   const xStep = (x1 - x0) > 12 ? 4 : 2, yStep = (y1 - y0) > .3 ? .1 : .05;
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Shots a game against true shooting"><defs><clipPath id="sclip"><circle r="${R}"/></clipPath>
-    <radialGradient id="qglow" cx="1" cy="0" r="1"><stop offset="0" stop-color="#3969e6" stop-opacity=".16"/><stop offset="1" stop-color="#3969e6" stop-opacity="0"/></radialGradient></defs>`;
+    <radialGradient id="qglow" cx="1" cy="0" r="1"><stop offset="0" stop-color="#4f7cff" stop-opacity=".16"/><stop offset="1" stop-color="#4f7cff" stop-opacity="0"/></radialGradient></defs>`;
   svg += `<rect x="${X(mx)}" y="${mt}" width="${W - mr - X(mx)}" height="${Y(my) - mt}" fill="url(#qglow)"/><line x1="${ml}" x2="${W - mr}" y1="${mt}" y2="${mt}" stroke="#26282d"/>`;
   for (let v = Math.ceil(y0 / yStep) * yStep; v <= y1 + 1e-9; v += yStep) svg += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#26282d"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="${narrow ? 10 : 11}" fill="#8b8e96" font-family="Geist Mono, monospace">${Math.round(v * 100)}%</text>`;
   for (let v = Math.ceil(x0 / xStep) * xStep; v <= x1 + 1e-9; v += xStep) svg += `<text x="${X(v)}" y="${H - mb + 18}" text-anchor="middle" font-size="${narrow ? 10 : 11}" fill="#8b8e96" font-family="Geist Mono, monospace">${v}</text>`;
@@ -309,12 +311,12 @@ export function drawScatter(wrap, list, openPlayer) {
       .filter(([x, y]) => y < H - mb + 6 && y > mt - 2 && x - bw / 2 > ml - 4 && x + bw / 2 < W - 2);
     const [lx, ly] = (spots.length ? spots : [[cx, cy + R + 15]]).map(sp => [sp, clash(sp[0], sp[1], bw, i)]).reduce((a, b) => b[1] < a[1] ? b : a)[0];
     labels.push({ x: lx, y: ly, w: bw });
-    labelSvg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="${TH}" fill="#d2d4d9" font-family="Geist, sans-serif" paint-order="stroke" stroke="#1a1b1f" stroke-width="3" pointer-events="none">${esc(name)}</text>`;
+    labelSvg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="${TH}" fill="#d2d4d9" font-family="Geist, sans-serif" paint-order="stroke" stroke="#0e0f12" stroke-width="3" pointer-events="none">${esc(name)}</text>`;
   });
   pts.forEach((p, i) => {
     const cx = pos[i].x, cy = pos[i].y, pl = P(p.id);
     svg += `<g class="sdot" data-av="${p.id}" data-i="${i}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(pl.name)}: ${f1(p.x)} shots a game, ${pctTxt(p.y)} true shooting">
-      <g class="sd-in"><circle r="${R + 2.5}" fill="#1a1b1f" stroke="${SLOT_COL[statPlayers().indexOf(p.id)] || '#8b8e96'}" stroke-width="2"/><circle r="${R}" fill="#23252a"/>
+      <g class="sd-in"><circle class="sd-ring" r="${R + 2.5}" fill="#0e0f12" stroke="#45474d" stroke-width="2"/><circle r="${R}" fill="#1a1b1f"/>
       <g clip-path="url(#sclip)"><svg x="${-R}" y="${-R * .86}" width="${2 * R}" height="${2 * R}" viewBox="0 0 100 100">${figure(pl)}</svg></g></g></g>`;
   });
   wrap.innerHTML = svg + labelSvg + '</svg>';
@@ -341,11 +343,11 @@ export function drawRadar(wrap, a, peers, cmp) {
   const mine = AX.map(([k]) => v(a, k) / max[k]), theirs = AX.map(([k]) => other[k] / max[k]);
   const fmt = (k, x) => k === 'ts' ? Math.round(x * 100) + '%' : f1(x);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Radar of ${AX.map(([, l]) => l).join(', ')}"><defs><radialGradient id="rfill" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#4f7cff" stop-opacity=".55"/><stop offset="1" stop-color="#4f7cff" stop-opacity=".18"/></radialGradient></defs>`;
-  [.25, .5, .75, 1].forEach(f => svg += `<polygon points="${poly(AX.map(() => f))}" fill="${f === 1 ? '#18191c' : 'none'}" stroke="#2e3035" stroke-width="1"/>`);
-  AX.forEach((_, i) => { const [x, y] = pt(i, 1); svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#2e3035"/>`; });
-  svg += `<polygon points="${poly(theirs)}" fill="none" stroke="#eeeeee" stroke-width="1.4" stroke-dasharray="4 4" opacity=".55"/>`;
-  svg += `<g class="rshape"><polygon points="${poly(mine)}" fill="url(#rfill)" stroke="#4f7cff" stroke-width="2.2" stroke-linejoin="round"/>
-    ${mine.map((f, i) => { const [x, y] = pt(i, Math.max(.04, Math.min(1, f))); return `<circle cx="${x}" cy="${y}" r="4" fill="#4f7cff" stroke="#1a1b1f" stroke-width="2"/>`; }).join('')}</g>`;
+  [.5, 1].forEach(f => svg += `<polygon points="${poly(AX.map(() => f))}" fill="none" stroke="#2a2c31" stroke-width="1"/>`);
+  AX.forEach((_, i) => { const [x, y] = pt(i, 1); svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#2a2c31"/>`; });
+  svg += `<polygon points="${poly(theirs)}" fill="rgba(201,203,209,.08)" stroke="#8e9097" stroke-width="1" stroke-linejoin="round"/>`;
+  svg += `<g class="rshape"><polygon points="${poly(mine)}" fill="rgba(79,124,255,.22)" stroke="#4f7cff" stroke-width="2" stroke-linejoin="round"/>
+    ${mine.map((f, i) => { const [x, y] = pt(i, Math.max(.04, Math.min(1, f))); return `<circle cx="${x}" cy="${y}" r="3.5" fill="#0e0f12" stroke="#4f7cff" stroke-width="2"/>`; }).join('')}</g>`;
   AX.forEach(([k, l], i) => {
     const [x, y] = pt(i, 1.24), anchor = Math.abs(x - cx) < 8 ? 'middle' : x > cx ? 'start' : 'end';
     svg += `<text x="${x}" y="${y - 3}" text-anchor="${anchor}" font-size="11" fill="#8b8e96" font-family="Geist Mono, monospace" letter-spacing=".04em">${l}</text>

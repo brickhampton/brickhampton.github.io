@@ -78,10 +78,14 @@ export function H2HRows({ A1, B1, rowsDef }) {
   return rowsDef.map(([k, l, fmt]) => {
     const va = v(A1, k) ?? 0, vb = v(B1, k) ?? 0, m = Math.max(Math.abs(va), Math.abs(vb)) || 1;
     const aWin = k === 'to' ? va < vb : va > vb, bWin = k === 'to' ? vb < va : vb > va;
+    // Games played is a plain count, not a contest: no bars.
+    if (k === 'gp') return (
+      <div className="h2h-row plain" key={k}><span className="v l num">{fmt(va)}</span><span /><span className="lab">{l}</span><span /><span className="v r num">{fmt(vb)}</span></div>
+    );
     return (
       <div className="h2h-row" key={k}><span className={`v l num ${aWin ? 'win' : ''}`}>{fmt(va)}</span>
         <div className="tr l"><div className={aWin ? '' : 'lose'} style={{ width: `${Math.max(0, va) / m * 100}%`, background: SLOT_COL[0] }} /></div>
-        <span className="lab">{l}</span>
+        <span className="lab">{l}{k === 'to' ? <i title="Fewer is better"> ↓</i> : null}</span>
         <div className="tr"><div className={bWin ? '' : 'lose'} style={{ width: `${Math.max(0, vb) / m * 100}%`, background: SC_B }} /></div>
         <span className={`v r num ${bWin ? 'win' : ''}`}>{fmt(vb)}</span></div>
     );
