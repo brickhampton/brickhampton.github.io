@@ -2002,3 +2002,9 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 .rseg button{min-width:44px;height:40px;font-size:14px;border-radius:10px}
 .rseg{gap:6px}
 @media (max-width:600px){.rrow .rseg button{min-width:48px;height:42px}.rrow .go{grid-area:edit}}
+
+/* Games: the page title and season filters stay pinned at the top while the list scrolls under them. */
+#games > .ghead{position:sticky;top:0;z-index:6;padding-block:12px;margin-block:-12px 0;isolation:isolate}
+#games > .ghead::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
+  background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--hair)}
+@media (min-width:1100px){#games .sp{top:96px}}
