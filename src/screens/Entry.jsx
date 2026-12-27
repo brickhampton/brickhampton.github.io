@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { reload } from '../lib/store.js';
-import { P, calc, sumRows, perTxt, fmtDate, esc, lastNo } from '../lib/core.js';
+import { P, calc, sumRows, fmtDate, esc, lastNo } from '../lib/core.js';
 import { sfx } from '../lib/sfx.js';
 import { rec, change, countsFor, livePts, KEYPAD, A, saveGame, clearRecording, savedCopy } from '../lib/record.js';
 import { reduced } from '../lib/charts.js';
@@ -378,7 +378,7 @@ function EndGame() {
 }
 
 /* ================= The recording screen ================= */
-const lineOf = s => <><span>{s.pts} <i>PTS</i></span><span>{s.reb} <i>REB</i></span><span>{s.ast} <i>AST</i></span><span>{perTxt(s.per)} <i>PER</i></span></>;
+const lineOf = s => <><span>{s.pts} <i>PTS</i></span><span>{s.reb} <i>REB</i></span><span>{s.ast} <i>AST</i></span></>;
 
 export function Entry() {
   const R = rec();
@@ -409,16 +409,15 @@ export function Entry() {
   useEffect(() => () => clearTimeout(toastT.current), []);
   if (!R) return null;
 
-  // Tapping the player who is already picked keeps them picked, so "tap player, tap action" works
-  // for back-to-back actions by the same player (a missed free throw, then a made one).
+  // Tapping the player who is already picked lets them go again, the same as tapping an empty part of the screen.
   const select = id => {
-    if (rec().sel === id) return;
-    sfx('select');
-    change(r => { r.sel = id; });
-    stage.current?.placeActor(id, true);
-    caption(P(id).name, 'On court', '', true);
+    const off = rec().sel === id;
+    sfx(off ? 'close' : 'select');
+    change(r => { r.sel = off ? null : id; });
+    stage.current?.placeActor(rec().sel, true);
+    if (off) caption('Ready', 'Select a player, then an action', '', true); else caption(P(id).name, 'On court', '', true);
   };
-  const deselect = () => { if (!rec().sel) return; select(rec().sel); };
+  const deselect = () => { if (rec().sel) select(rec().sel); };
   const hideToast = () => { clearTimeout(toastT.current); setToast(t => t && { ...t, show: false }); };
   const record = (k, ev) => {
     const btn = ev.currentTarget, r = btn.getBoundingClientRect(), rip = document.createElement('span');
@@ -538,6 +537,7 @@ export function Entry() {
         </div>
       </div>
       <div className="logbar pad-x">
+        <span className="pbp-h">Play by play</span>
         <button className="undo" id="undo" disabled={!R.events.length} onClick={undo}><UndoIcon />Undo</button>
         <div className="log" id="log">{log.length ? log.map((e, i) => (
           <button key={e.id} className={`chip${i === 0 ? ' new' : ''}${confirm === e.id ? ' confirm' : ''}`} data-id={e.id}
