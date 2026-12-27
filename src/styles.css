@@ -1676,12 +1676,10 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 @keyframes fmShock{0%,8%{opacity:.75}4%,14%,100%{opacity:0}}
 .fm-strike{opacity:0;animation:fmStrike 12s steps(1) 1.5s infinite}.fm-strike.z1{animation-delay:7.5s}
 @keyframes fmStrike{0%{opacity:.5}2%{opacity:.25}4%,100%{opacity:0}}
-/* The electric crowd: camera flashes in the stands and a current along the rail. */
+/* The electric crowd: camera flashes in the stands. */
 .ec-flash{opacity:0;animation:ecFlash 2.6s steps(1) infinite}
 @keyframes ecFlash{0%{opacity:.6}6%{opacity:.3}11%,100%{opacity:0}}
 .ec-wash{opacity:0;animation:fmStrike 6s steps(1) 1.5s infinite}
-.ec-rail{opacity:.45;stroke-dasharray:44 220;animation:ecRail 2.6s steps(40) infinite}
-@keyframes ecRail{from{stroke-dashoffset:264}to{stroke-dashoffset:0}}
 .f-react .fm-zap{animation-duration:.5s}.f-react .fm-flash{animation-duration:.7s}
 /* The one-line reason when the pet's tapped, over the player's head. */
 .pfloat.fmwhy{top:-12%;flex-direction:column;gap:1px;font-size:12px;font-weight:500;white-space:nowrap;width:max-content;max-width:min(300px,86vw);text-align:center;padding:6px 12px;border-radius:12px;background:rgba(20,24,38,.92);border:1px solid var(--lift2);color:var(--bone);animation-duration:3.4s;z-index:3}
@@ -1690,4 +1688,4 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .pfloat.fmwhy.hot{border-color:rgba(255,138,40,.6)}.pfloat.fmwhy.hot b{color:#ffc58f}
 .pfloat.fmwhy.zap{border-color:rgba(255,217,59,.55)}.pfloat.fmwhy.zap b{color:#ffe88a}
 .pfloat.fmwhy.cold{border-color:rgba(127,196,255,.55)}.pfloat.fmwhy.cold b{color:#bfe0ff}
-@media (prefers-reduced-motion:reduce){[class^="fm-"],[class*=" fm-"],.ec-flash,.ec-rail,.ec-wash,.fmglow,.f-ice .phop>.pfig:first-child{animation:none!important}.fm-wd,.fm-ff.f1{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){[class^="fm-"],[class*=" fm-"],.ec-flash,.ec-wash,.fmglow,.f-ice .phop>.pfig:first-child{animation:none!important}.fm-wd,.fm-ff.f1{visibility:hidden}}

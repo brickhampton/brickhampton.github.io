@@ -9,7 +9,7 @@ const X0 = -700, X1 = 1300, W = X1 - X0, FX = 130, FY = 226, TOP = 160;
 export const COURT_VIEW = `${X0} 0 ${W} 320`;
 
 // hype: the crowd bounces (when the player's heating up). electric: most of them are jumping, a few camera flashes go off
-// in the stands and a current runs along the rail (after a breakout game).
+// in the stands (after a breakout game).
 export function playerCourt({ hype = false, electric = false } = {}) {
   const rx = 92, ry = 24, ring = (k, o) => `<ellipse cx="${FX}" cy="${FY}" rx="${rx * k}" ry="${ry * k}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width="1.6"/>`;
   const defs = `<linearGradient id="pc-floor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#151a2a" stop-opacity="0"/><stop offset=".25" stop-color="#151a2a"/><stop offset="1" stop-color="#0c0e15"/></linearGradient>
@@ -31,7 +31,7 @@ export function playerCourt({ hype = false, electric = false } = {}) {
   return `<defs>${defs}</defs><g mask="url(#pc-mask)">${stands}${floor}</g>`;
 }
 
-// The electric crowd's extras: little camera flashes in gold and white, and pulses running out along the rail.
+// The electric crowd's extras: little camera flashes in gold and white.
 function sparkle() {
   let out = '';
   for (let i = 0; i < 26; i++) {
@@ -40,7 +40,5 @@ function sparkle() {
   }
   // The stands light up gold with each lightning strike behind the player.
   out += `<rect class="ec-wash" x="${X0}" y="40" width="${W}" height="${TOP - 40}" fill="url(#pc-wash)"/>`;
-  let d = `M${FX} ${TOP - 9}`, e = d;
-  for (let i = 1; i <= 80; i++) { const y = TOP - 9 + (i % 2 ? -4 : 2); d += `L${FX + i * 7} ${y}`; e += `L${FX - i * 7} ${y}`; }
-  return out + [d, e].map(p => `<path class="ec-rail" d="${p}" fill="none" stroke="#ffe27a" stroke-width="2"/>`).join('');
+  return out;
 }
