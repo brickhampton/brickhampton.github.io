@@ -54,7 +54,7 @@ function VideoBtn({ g }) {
   return null;
 }
 
-// iPad and desktop: once the score scrolls away, a slim bar keeps the game and Previous/Next in view.
+// Once the score scrolls away, a slim bar keeps the game, a back arrow and Previous/Next in view (all screen sizes).
 // The left and right arrow keys also step through games on a keyboard.
 function GameBar({ g, pts, prev, next, heroRef }) {
   const [on, setOn] = useState(false);
@@ -75,10 +75,11 @@ function GameBar({ g, pts, prev, next, heroRef }) {
     return () => removeEventListener('keydown', key);
   }, [prev, next]);
   return (
-    <div className="gbar-pin" aria-hidden={!on}><div className={`gbar${on ? ' on' : ''}`}>
+    <div className="gbar-pin" aria-hidden={!on}><div className={`gbar${on ? ' on' : ''}`} inert={on ? undefined : ''}>
+      <button className="gbar-back" aria-label="All games" onClick={() => go('games', { gSeason: g.season })}><Back /></button>
       <b className="num">{pts}</b><span className="o">vs {g.opp}</span><span className="w">{g.season} G{g.no}</span><span className={`badge ${g.result}`}>{RES[g.result]}</span>
       <span className="grow" />
-      <div className="pager" inert={on ? undefined : ''}>
+      <div className="pager">
         <button className="btn" aria-label="Previous game" disabled={!prev} onClick={() => prev && go('game', { gameId: prev.id, slide: -1 })}><Back /></button>
         <i aria-hidden="true" />
         <button className="btn" aria-label="Next game" disabled={!next} onClick={() => next && go('game', { gameId: next.id, slide: 1 })}><Fwd /></button>

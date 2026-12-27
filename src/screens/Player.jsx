@@ -295,7 +295,7 @@ export function Player() {
   const mine = games.filter(g => g.rows[id]);
   const backTo = () => S.pFrom === 'game' && S.gameId ? go('game') : go(S.pFrom && S.pFrom !== 'player' ? S.pFrom : 'stats');
   if (!mine.length) return <>
-    <div className="gnav"><button className="btn ghost" id="p-back" onClick={backTo}><Back />Back</button></div>
+    <div className="gnav"><button className="btn ghost" id="p-back" aria-label="Back" title="Back" onClick={backTo}><Back /></button></div>
     <h1 className="page pname">{p.name}</h1>
     <EmptyState title="No games yet" text={`${p.name}'s stats, charts and milestones appear here after their first game.`} />
   </>;
@@ -418,7 +418,7 @@ export function Player() {
   return <>
     <PhoneBar key={'pb' + id} name={p.name} back={backTo}>{pStrip(true)}</PhoneBar>
     <div className="gnav">
-      <button className="btn ghost" id="p-back" onClick={backTo}><Back />Back</button>
+      <button className="btn ghost" id="p-back" aria-label="Back" title="Back" onClick={backTo}><Back /></button>
       <PinName key={id} name={p.name} />
       {pStrip()}
     </div>
