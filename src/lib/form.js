@@ -56,7 +56,7 @@ export function playerForm(id, games = allGames()) {
 }
 
 // Which pet stands beside the player, if any: a living flame when heating up (bigger with each hot game in a row, up
-// to 3) and a redder one with embers when on fire, a little plain snowman when cooling off, or a bigger snowman when ice cold (hat, scarf and arms
+// to 3) and a bigger one with a scarf and its arms up when on fire, a little plain snowman when cooling off, or a bigger snowman when ice cold (hat, scarf and arms
 // after 3 cold games in a row). Steady has no pet.
 export function petOf(fm) {
   if (fm.level === 'fire') return { kind: 'flame', size: 4 };

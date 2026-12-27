@@ -86,8 +86,8 @@ export function snowman(size) {
   return `<g class="fm-snowman s${size}" style="--fall:${33 - ey}px">${hit(x - 2, y - 2, w + 4, h + 3)}${px(x - 1, 33, w + 2, 1, '#e7eefb', .55)}${art(rows, SPAL, x, y)}<g class="fm-nose">${nose}</g></g>`;
 }
 /* ---------------- the in-between pets ---------------- */
-// Heating up: a little living flame with eyes, bouncing beside the player. It's bigger after 2 hot games in a row and
-// throws off embers after 3. Two flicker frames for the tips; tapped, it jumps and flares.
+// Hot form: a little living flame with eyes, bouncing beside the player. Two flicker frames for the tips; tapped, it
+// jumps and flares. How it grows is with flameBuddy, below.
 const FLAME_BIG = [[
   '....R....',
   '...RO.R..',
@@ -135,51 +135,48 @@ const FLAME_SMALL = [[
   '..RRR..',
 ]];
 // The flame buddy grows with the run, like the snowmen: small at 1 hot game, bigger with a white headband at 2, red
-// at 3, and at full size in a jersey when on fire (size 4). More embers, and the flame flares up taller now and then,
+// at 3, and bigger still with a scarf and its arms up when on fire (size 4). More embers, and the flame flares up taller now and then,
 // more often each stage.
-// On fire: the flame buddy at full size and fully kitted out, as dressed up as the biggest snowman: a team jersey
-// (number 1), a headband, wristbands, both arms up in celebration and a big grin, burning red with a white-hot core.
-const MEGA_BODY = [
-  '....ROOYOOR....',
-  '...ROOYYYOOR...',
-  '..ROOYYWYYOOR..',
-  '.HHHHHHHHHHHHH.',
-  'OROOYKYYYKYOORO',
-  'H.ROYYYYYYYOR.H',
-  'R.ROKYYYYYKOR.R',
-  'RRROYKKKKKYORRR',
-  '.RBBBYYYYYBBBR.',
-  '.RBBBBYYYBBBBR.',
-  '..BBBBWWBBBBB..',
-  '..BBBBBWBBBBB..',
-  '..BbBBBWBBBbB..',
-  '..ROOOOOOOOOR..',
-  '...RRRRRRRRR...',
+// On fire: the flame buddy one size up, dressed to match the biggest snowman: headband, a scarf in the team's blue,
+// and little flame arms up. Only the tips flicker between the two frames.
+const FIRE_BODY = [
+  'R..ROOYYYYOOR.R',
+  'O.HHHHHHHHHhH.O',
+  'ROROYKYYYKYOROR',
+  '.RROYYYYYYYORR.',
+  '..ROOYYYYYOOR..',
+  '...BBbBBBBBB...',
+  '....ROOOOBb....',
+  '.....RRRRBb....',
 ];
-const FLAME_MEGA = [[
+const FLAME_FIRE = [[
   '.......R.......',
-  '......RO...R...',
-  '...R..ROR..RO..',
-  '...RR.ROOR.ROR.',
-  '....RROOOORRR..',
-  ...MEGA_BODY,
+  '......RO.R.....',
+  '......ROROR....',
+  '....R.ROOOR....',
+  '....RROOOOOR...',
+  '....ROOOYOOR...',
+  '...ROOOYYOOOR..',
+  ...FIRE_BODY,
 ], [
-  '........R......',
-  '...R...RO......',
-  '..RR..ROR..R...',
-  '.ROR..ROOR.RR..',
-  '..RRRROOOORR...',
-  ...MEGA_BODY,
+  '......R........',
+  '......RR..R....',
+  '.....ROR.RR....',
+  '.....ROOROR....',
+  '....ROOOOOR....',
+  '....ROOYOOOR...',
+  '...ROOOYYOOOR..',
+  ...FIRE_BODY,
 ]];
 export function flameBuddy(size) {
-  const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410', W: '#fff6d8', H: '#f4f6fb', B: '#3156d8', b: '#1f3c9c' };
+  const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410', H: '#f4f6fb', h: '#c9d3e6', B: '#3156d8', b: '#1f3c9c' };
   // From 3 hot games in a row it burns red.
   if (size > 2) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
-  const mega = size > 3, fr = mega ? FLAME_MEGA : size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length;
-  const x = mega ? -22 : size > 1 ? -18 : -17, y = 33 - h;
-  const ey = y + (mega ? 9 : size > 1 ? 7 : 4), ex = mega ? [x + 5, x + 9] : size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
+  const fire = size > 3, fr = fire ? FLAME_FIRE : size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length;
+  const x = fire ? -21 : size > 1 ? -18 : -17, y = 33 - h;
+  const ey = y + (fire ? 9 : size > 1 ? 7 : 4), ex = fire ? [x + 5, x + 9] : size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
   // A headband across the forehead (2+).
-  const band = size > 1 && !mega ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
+  const band = size > 1 && !fire ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
   // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each.
   const happy = ex.map(e => px(e, ey, 1, 1, pal.Y) + px(e - 1, ey, 1, 1, pal.K) + px(e, ey - 1, 1, 1, pal.K) + px(e + 1, ey, 1, 1, pal.K)).join('');
   // A tongue of flame that shoots up out of the top now and then.
@@ -187,7 +184,7 @@ export function flameBuddy(size) {
   // Embers: none at first, then 2, then 7.
   const EM = [[-2, 2, '#ffd04a'], [w + 1, 4, '#ff8a1f'], [1, -2, '#ffb02e'], [w - 1, -1, '#ffd04a'], [-1, 6, '#ff8a1f'], [w, 1, '#fff2b0'], [3, -4, '#ffb02e']];
   const embers = EM.slice(0, [0, 0, 2, 7, 7][size]).map(([dx, dy, c], i) => `<g class="fm-ember e${i}">${px(x + dx, y + dy, 1, 1, c)}</g>`).join('');
-  return `<g class="fm-flamebud s${size}">${hit(x - 3, y - 6, w + 6, h + 8)}<g class="fm-fsh">${px(x + 1, 33, w - 2, 1, '#000', .3)}</g>`
+  return `<g class="fm-flamebud s${size}">${hit(x - 3, y - 6, w + 6, h + 8)}<g class="fm-fsh">${px(x + (fire ? 3 : 1), 33, w - (fire ? 6 : 2), 1, '#000', .3)}</g>`
     + `<g class="fm-fbody"><g class="fm-flare">${flare}</g><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${band}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
 }
 
