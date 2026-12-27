@@ -358,13 +358,22 @@ function EndGame() {
         <button className="btn danger" id="confirm-discard" onClick={() => { clearRecording(); lock(); closeSheet(); go('games'); }}><Trash lid={false} />Discard game</button></div>
     </>;
   }
+  const rows = R.playing.map(id => ({ id, s: calc(countsFor(id, R.events)) }));
+  const t = sumRows(R.playing.map(id => countsFor(id, R.events)));
+  const top = rows.slice().sort((a, b) => b.s.pts - a.s.pts)[0];
   return <>
-    <h2>End game</h2><p className="sheet-sub">Brickhampton scored {livePts()} against {R.game.opp}. How did it go?</p>
-    <div className="seg" id="res">{[['W', 'Win'], ['L', 'Loss'], ['D', 'Draw']].map(([k, l]) => <button key={k} data-r={k} aria-pressed={result === k} onClick={() => pick(k)}>{l}</button>)}</div>
+    <h2>End game</h2><p className="sheet-sub">vs {R.game.opp}, {R.game.season} Game {R.game.no}</p>
+    {R.events.length ? <div className="recap">
+      <div className="recap-pts"><b className="num">{livePts()}</b><span>points</span></div>
+      <div className="recap-line num"><span><i>FG</i>{t.fgm}-{t.fga}</span><span><i>3FG</i>{t.m3}-{t.a3}</span><span><i>FT</i>{t.ftm}-{t.fta}</span><span><i>REB</i>{t.reb}</span><span><i>AST</i>{t.ast}</span><span><i>TO</i>{t.to}</span></div>
+      {top?.s.pts > 0 && <div className="recap-top"><Avatar id={top.id} /><span><i>Top scorer</i>{P(top.id).name} <b className="num">{top.s.pts}</b></span></div>}
+    </div> : <p className="recap-warn">No stats recorded yet. Saving now keeps the result only, with no box score.</p>}
+    <h4 className="recap-q">How did it go?</h4>
+    <div className="seg res3" id="res">{[['W', 'Win'], ['L', 'Loss'], ['D', 'Draw']].map(([k, l]) => <button key={k} data-r={k} aria-pressed={result === k} onClick={() => pick(k)}>{l}</button>)}</div>
     {err && <p className="ferr">{err}</p>}
-    <div className="actions end-actions"><button className="iconbtn danger" id="discard" type="button" aria-label="Discard this game" title="Discard this game" onClick={() => setStep('discard')}><Trash /></button>
-      <span className="grow" /><button className="btn ghost" id="keep" onClick={closeSheet}>Keep recording</button>
-      <button className="btn primary" id="save" disabled={!result || busy} onClick={save}>{busy ? 'Saving…' : 'Save game'}</button></div>
+    <button className="btn primary wide-save" id="save" disabled={!result || busy} onClick={save}>{busy ? 'Saving…' : 'Save game'}</button>
+    <div className="recap-foot"><button className="btn link" id="keep" onClick={closeSheet}>Keep recording</button>
+      <button className="btn link danger-link" id="discard" type="button" onClick={() => setStep('discard')}><Trash />Discard game</button></div>
   </>;
 }
 
@@ -460,7 +469,7 @@ export function Entry() {
         <div className="meta"><span className="t" id="e-title">vs {R.game.opp}</span><span className="s" id="e-sub">{R.game.season}, Game {R.game.no}, {fmtDate(R.game.date)}</span></div>
         <span className="grow" />
         <div className="score"><span className="lbl">Our points</span><span className="v num" id="e-score" ref={score}>0</span></div>
-        <button className="btn ghost" id="open-box" onClick={() => openSheet(<><h2>Box score</h2><p className="sheet-sub">vs {R.game.opp}</p><BoxScore rows={rows.map(r => ({ ...r, num: R.nums?.[r.id] }))} /><div className="actions"><button className="btn primary" id="close" onClick={closeSheet}>Back to recording</button></div></>)}>Box<span className="nl">&nbsp;score</span></button>
+        <button className="btn ghost" id="open-box" onClick={() => openSheet(<><h2>Box score</h2><p className="sheet-sub">vs {R.game.opp}</p><BoxScore live rows={rows.map(r => ({ ...r, num: R.nums?.[r.id] }))} /><div className="actions"><button className="btn primary" id="close" onClick={closeSheet}>Back to recording</button></div></>)}>Box<span className="nl">&nbsp;score</span></button>
         <button className="btn primary" id="end" onClick={() => openSheet(<EndGame />)}>End<span className="nl">&nbsp;game</span></button>
       </div>
       <div className="lstrip pad-x" id="lstrip" aria-label="Team so far">{items.map(([k, l, v]) => <span key={k + String(v)} className={`ls-${k}${prev[k] !== undefined && prev[k] !== String(v) ? ' bump' : ''}`}><i>{l}</i><b className="num">{v}</b></span>)}</div>

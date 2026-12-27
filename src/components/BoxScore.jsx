@@ -20,10 +20,11 @@ const BOXCOLS = [
 // With the Settings option on, REB becomes OREB and DREB in games that recorded them.
 const SPLITCOLS = BOXCOLS.flatMap(c => c.k === 'reb' ? [{ k: 'oreb', l: 'OREB', hi: true }, { k: 'dreb', l: 'DREB', hi: true }] : [c]);
 
-export function BoxScore({ rows }) {
+// live: while recording, only the counting stats (no percentages, TSA/TS% or game-best boxes).
+export function BoxScore({ rows, live }) {
   const t = sumRows(rows.map(r => r.c));
   const split = rebSplit() && rows.length > 0 && rows.every(r => r.s.split);
-  const COLS = split ? SPLITCOLS : BOXCOLS;
+  const COLS = (split ? SPLITCOLS : BOXCOLS).filter(c => !live || !(c.pct || c.k === 'tsa'));
   if (split) for (const k of ['oreb', 'dreb']) t[k] = rows.reduce((a, r) => a + r.s[k], 0);
   const max = k => Math.max(...rows.map(r => r.s[k]));
   const val = (col, s) => col.v ? col.v(s) : col.pct ? col.pct[1](s) : s[col.k];
@@ -31,8 +32,8 @@ export function BoxScore({ rows }) {
     if (col.k === 'per') return <td key={col.k} className="c">{total ? <span className="per p-tot">{perTxt(s.per)}</span> : <PerPill v={s.per} />}</td>;
     if (col.cell) return <td key={col.k}>{col.cell(s)}</td>;
     if (col.pct) { const [tk, f, att] = col.pct, v = f(s); return <td key={col.k} className={tier(tk, v, att(s)) || undefined}>{pctTxt(v)}</td>; }
-    if (col.low) { const tos = rows.map(r => r.s.to), lo = !total && new Set(tos).size > 1 && s.to === Math.min(...tos); return <td key={col.k}><span className={`n${lo ? ' hi' : ''}`}>{s.to}</span></td>; }
-    const v = s[col.k], top = col.hi && !total && rows.length > 1 && v > 0 && v === max(col.k);
+    if (col.low) { const tos = rows.map(r => r.s.to), lo = !live && !total && new Set(tos).size > 1 && s.to === Math.min(...tos); return <td key={col.k}><span className={`n${lo ? ' hi' : ''}`}>{s.to}</span></td>; }
+    const v = s[col.k], top = !live && col.hi && !total && rows.length > 1 && v > 0 && v === max(col.k);
     return <td key={col.k}><span className={`n${top ? ' hi' : ''}`}>{v}</span></td>;
   };
   // No sort means the playing order.
@@ -47,11 +48,11 @@ export function BoxScore({ rows }) {
   const arrow = k => sk === k ? <span className="arr">{dir < 0 ? '▼' : '▲'}</span> : null;
   const aria = k => sk === k ? (dir < 0 ? 'descending' : 'ascending') : undefined;
   return (
-    <div className="box">
-      <div className="legend"><span><b style={{ color: 'var(--green)', fontWeight: 500 }}>52%</b>Good shooting</span>
+    <div className={`box${live ? ' live' : ''}`}>
+      {!live && <div className="legend"><span><b style={{ color: 'var(--green)', fontWeight: 500 }}>52%</b>Good shooting</span>
         <span><b style={{ color: 'var(--neg)', fontWeight: 500 }}>21%</b>Poor shooting</span>
         <span><i style={{ background: 'var(--royal-soft)', boxShadow: 'inset 0 0 0 1px rgba(120,150,255,.6)' }} />Game best</span>
-        <span><span className="per p-great" style={{ minWidth: 0, padding: '1px 6px' }}>+15</span>PER 15 or more</span></div>
+        <span><span className="per p-great" style={{ minWidth: 0, padding: '1px 6px' }}>+15</span>PER 15 or more</span></div>}
       <div className="tbl-wrap"><table>
         <thead><tr>
           <th className="sortable" data-bk="name" aria-sort={aria('name')} onClick={() => setSort('box', 'name')}>Player{arrow('name')}</th>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { S, set, useStore } from '../lib/store.js';
 import { allGames, seasonList, seasonName, teamPts, fmtDate, RES, P, calc } from '../lib/core.js';
 import { isAdmin, lock, changePin, adminEdit, loadHistory } from '../lib/admin.js';
-import { Lock, Shield, Pencil, X } from '../components/icons.jsx';
+import { Lock, Shield, X, SmallChev } from '../components/icons.jsx';
 import { openSheet, closeSheet, useSave, errText } from '../components/Sheet.jsx';
 import { PinSheet } from '../components/PinSheet.jsx';
 import { Avatar } from '../components/Avatar.jsx';
@@ -157,6 +157,13 @@ function useDragSort(refs, onDrop, deps) {
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+// On iPhone each section's description is a short one-liner.
+const Hint = ({ long, short }) => <p className="hint"><span className="h-long">{long}</span><span className="h-short">{short}</span></p>;
+
+// A whole row opens its editor (with a chevron to show it), except taps on the controls inside it.
+const rowTap = fn => ({ className: 'tap', onClick: e => { if (!e.target.closest('button:not(.go), .dgrip, input, select')) fn(); } });
+const Go = ({ label, onClick, ...rest }) => <button className="go" aria-label={label} onClick={e => { e.stopPropagation(); onClick(); }} {...rest}><SmallChev /></button>;
+
 function Admin() {
   const s = useStore();
   const [open, setOpen] = useState({ subs: false, opps: false });
@@ -169,8 +176,11 @@ function Admin() {
   // Seasons
   const seasons = seasonList().map(({ code }) => {
     const n = all.filter(g => g.season === code).length;
-    return <div className="arow" key={code}><b className="code">{code}</b><span className="nm">{seasonName(code)}</span><span className="meta">{n} game{n === 1 ? '' : 's'}</span>
-      {code === s.current ? <span className="tag cur">Current</span> : <button className="btn ghost sm" data-cur={code} onClick={() => { set({ gSeason: code, sSeason: code, aRes: code }); edit('set_current_season', { p_code: code }); }}>Make current</button>}
+    const makeCur = () => { if (code === s.current) return; set({ gSeason: code, sSeason: code, aRes: code }); edit('set_current_season', { p_code: code }); };
+    return <div className={`arow${code === s.current ? '' : ' tap'}`} key={code} data-cur={code === s.current ? undefined : code} role={code === s.current ? undefined : 'button'} tabIndex={code === s.current ? undefined : 0}
+      aria-label={code === s.current ? undefined : `Make ${code} the current season`} onClick={e => { if (!e.target.closest('button')) makeCur(); }} onKeyDown={e => { if (e.key === 'Enter') makeCur(); }}>
+      <b className="code">{code}</b><span className="nm">{seasonName(code)}</span><span className="meta">{n} game{n === 1 ? '' : 's'}</span>
+      {code === s.current && <span className="tag cur">Current</span>}
       {!n && code !== s.current && <button className="iconbtn sm" data-rm-season={code} aria-label={`Remove ${code}`} onClick={() => edit('remove_season', { p_code: code })}><X width="16" height="16" /></button>}</div>;
   });
 
@@ -182,8 +192,8 @@ function Admin() {
   const lastIn = id => Math.max(0, ...all.filter(g => g.rows[id]).map(g => +new Date(g.date)));
   // Subs: newest first (just-added ones with no games on top), then by their latest game.
   const subs = s.subs.map((p, i) => ({ p, i, t: gp(p.id) ? lastIn(p.id) : Infinity })).sort((a, b) => b.t - a.t || a.i - b.i).map(x => x.p);
-  const prow = (p, role) => <div className="arow" key={p.id}><button className="av-btn" data-avatar={p.id} aria-label={`Edit ${p.name}'s avatar`} onClick={() => openSheet(<AvatarSheet id={p.id} />, { wide: true })}><Avatar id={p.id} num={role === 'sub' ? '' : undefined} /></button><span className="nm">{p.name}</span><span className="meta">{role === 'starter' ? '#' + p.num : gp(p.id) + ' GP'}</span>
-    <button className="iconbtn sm" data-player={p.id} aria-label={`Edit ${p.name}`} onClick={() => openSheet(<PlayerSheet id={p.id} />)}><Pencil width="16" height="16" /></button></div>;
+  const prow = (p, role) => <div {...rowTap(() => openSheet(<PlayerSheet id={p.id} />))} key={p.id} className="arow tap"><button className="av-btn" data-avatar={p.id} aria-label={`Edit ${p.name}'s avatar`} onClick={() => openSheet(<AvatarSheet id={p.id} />, { wide: true })}><Avatar id={p.id} num={role === 'sub' ? '' : undefined} /></button><span className="nm">{p.name}</span><span className="meta">{role === 'starter' ? '#' + p.num : gp(p.id) + ' GP'}</span>
+    <Go data-player={p.id} label={`Edit ${p.name}`} onClick={() => openSheet(<PlayerSheet id={p.id} />)} /></div>;
 
   // Opponents: the current season's list (its order when recording), then every other team by most recent game.
   const oc = {}; all.forEach(g => { oc[g.opp] = (oc[g.opp] || 0) + 1; });
@@ -191,8 +201,8 @@ function Admin() {
   const curTeams = (s.opps[s.current] || []).slice();
   const lastVs = o => Math.max(0, ...all.filter(g => g.opp === o).map(g => +new Date(g.date)));
   const others = Object.keys(oc).filter(o => !curTeams.includes(o)).sort((a, b) => lastVs(b) - lastVs(a) || a.localeCompare(b));
-  const orow = o => <div className="arow drow" data-key={o} key={o}><span className="dgrip" aria-hidden="true"><Grip /></span><span className="nm">{o}</span><span className="meta">{oc[o]} game{oc[o] === 1 ? '' : 's'}</span>
-    <button className="iconbtn sm" data-opp={o} aria-label={`Rename ${o}`} onClick={() => openSheet(<OppSheet name={o} existing={Object.keys(oc)} />)}><Pencil width="16" height="16" /></button></div>;
+  const orow = o => <div {...rowTap(() => openSheet(<OppSheet name={o} existing={Object.keys(oc)} />))} className="arow drow tap" data-key={o} key={o}><span className="dgrip" aria-hidden="true"><Grip /></span><span className="nm">{o}</span><span className="meta">{oc[o]} game{oc[o] === 1 ? '' : 's'}</span>
+    <Go data-opp={o} label={`Rename ${o}`} onClick={() => openSheet(<OppSheet name={o} existing={Object.keys(oc)} />)} /></div>;
   const shownOthers = open.opps ? others : others.slice(0, 5);
   useDragSort([cur, oth], ([keys], key) => {
     if (keys.join('|') === curTeams.join('|')) return;
@@ -204,32 +214,34 @@ function Admin() {
   return <>
     <div className="ghead"><div><h1 className="page">Settings</h1></div><span className="grow" />
       <span className="admin-on"><Shield />Admin mode on</span><button className="btn ghost sm" id="lock" onClick={lock}><Lock size={16} />Lock</button></div>
-    <p className="hint top">Locks after 15 minutes idle. To edit a game, tap <b>Edit game</b> on it, or the pencil in Results</p>
+    <p className="hint top">Locks after 15 minutes idle. To edit a game, tap <b>Edit game</b> on it, or its row in Results</p>
     {err && <p className="ferr" id="a-err">{err}</p>}
-    <div className="card setgroup"><SoundCard /><RebCard /><ShotCard /><SubPagesCard onErr={setErr} /></div>
+    <div className="sec set-sec"><h3>This device</h3><div className="card setgroup"><SoundCard /><RebCard /><ShotCard /></div></div>
+    <h2 className="set-h">Team admin</h2>
     <div className="adm-grid">
-      <div className="sec"><h3>Seasons</h3><p className="hint">New games go here, and Games and Stats open on it</p>
+      <div className="sec wide"><div className="card setgroup"><SubPagesCard onErr={setErr} /></div></div>
+      <div className="sec"><h3>Seasons</h3><Hint long="New games go here, and Games and Stats open on it. Tap a season to make it current" short="Tap one to make it current" />
         <div className="card alist" id="a-seasons">{seasons}
           <div className="arow"><button className="btn sm" id="a-add-season" onClick={() => edit('add_season', {})}>+ Add {nextSeasonCode()} ({seasonName(nextSeasonCode())})</button></div></div></div>
-      <div className="sec"><h3>Change history</h3><p className="hint">Every Admin edit, newest first</p>
-        <div className="card" id="a-hist">{h.length ? <ul className="hist">{h.map((x, i) => <li key={i}><span>{x.text}</span><em>{ago(x.at)}</em></li>)}</ul> : <div className="hempty">No changes yet.</div>}
-          <div className="btnrow"><button className="btn ghost sm" id="a-undo" disabled={!h.length} onClick={() => edit('undo_last', {})}><UndoIc />Undo last change</button></div></div></div>
-      <div className="sec wide"><h3>Results</h3><p className="hint">Tap W, L or D. Dash means unknown. Add no-stats games at the bottom</p>
+      <div className="sec"><h3>Change history</h3><Hint long="Every Admin edit, newest first" short="Newest first" />
+        <div className="card" id="a-hist">{h.length ? <><ul className="hist">{h.map((x, i) => <li key={i}><span>{x.text}</span><em>{ago(x.at)}</em></li>)}</ul>
+          <div className="btnrow"><button className="btn ghost sm" id="a-undo" onClick={() => edit('undo_last', {})}><UndoIc />Undo last change</button></div></> : <div className="hempty">No changes yet.</div>}</div></div>
+      <div className="sec wide"><h3>Results</h3><Hint long="Tap W, L or D. Dash means unknown. Add no-stats games at the bottom" short="Tap W, L or D. Dash means unknown" />
         <div className="card"><SeasonPick id="a-res-chips" value={aRes} seasons={s.seasons} all={null} onPick={v => set({ aRes: v })} />
           <div className="alist" id="a-results">{rs.length ? rs.map(g => (
-            <div className="arow rrow" key={g.id}><span className="g">Game {g.no}</span><span className="nm">vs {g.opp}<em>{fmtDate(g.date, { day: 'numeric', month: 'long' })}</em></span>
+            <div {...rowTap(() => openSheet(<EditGame id={g.id} />, { wide: true }))} className="arow rrow tap" key={g.id}><span className="g">Game {g.no}</span><span className="nm">vs {g.opp}<em>{fmtDate(g.date, { day: 'numeric', month: 'long' })}</em></span>
               <span className="meta">{Object.keys(g.rows).length ? teamPts(g) + (g.oppPts != null ? '–' + g.oppPts : '') : 'no stats'}</span>
               <span className="rseg">{['W', 'L', 'D', 'U'].map(r => <button key={r} data-id={g.id} data-r={r} aria-pressed={g.result === r} aria-label={RES[r]}
                 onClick={() => g.result !== r && edit('set_result', { p_game: g.id, p_result: r })}>{r === 'U' ? '–' : r}</button>)}</span>
-              <button className="iconbtn sm" data-edit={g.id} aria-label={`Edit Game ${g.no}`} onClick={() => openSheet(<EditGame id={g.id} />, { wide: true })}><Pencil width="16" height="16" /></button></div>))
+              <Go data-edit={g.id} label={`Edit Game ${g.no}`} onClick={() => openSheet(<EditGame id={g.id} />, { wide: true })} /></div>))
             : <div className="hempty">No {aRes} games yet.</div>}
             <div className="arow"><button className="btn sm" id="a-add-game" onClick={() => openSheet(<AddGame season={aRes} />, { wide: true })}>+ Add a game</button></div></div></div></div>
-      <div className="sec"><h3>Roster</h3><p className="hint">Tap an avatar to change it. Renaming to an existing player merges them</p>
+      <div className="sec"><h3>Roster</h3><Hint long="Tap an avatar to change it. Renaming to an existing player merges them" short="Tap an avatar or name to edit" />
         <div className="card alist" id="a-roster"><div className="sub-h">Starters</div>{s.roster.map(p => prow(p, 'starter'))}
           <div className="sub-h">Subs</div>{(open.subs ? subs : subs.slice(0, 5)).map(p => prow(p, 'sub'))}
           {subs.length > 5 && <div className="arow amore"><MoreBtn data-amore="subs" open={open.subs} n={subs.length} noun="subs" onClick={() => setOpen(o => ({ ...o, subs: !o.subs }))} /></div>}
           <div className="arow"><button className="btn sm" id="a-add-player" onClick={() => openSheet(<PlayerSheet id={null} />)}>+ Add player</button></div></div></div>
-      <div className="sec"><h3>Opponents</h3><p className="hint">Drag to reorder, or between sections to add or remove from this season. Renaming to an existing team merges them</p>
+      <div className="sec"><h3>Opponents</h3><Hint long="Drag to reorder, or between sections to add or remove from this season. Renaming to an existing team merges them" short="Drag to reorder, tap to rename" />
         <div className="card alist" id="a-opps"><div className="sub-h">This season ({s.current})</div>
           <div className="dlist" id="a-opps-cur" ref={cur}>{curTeams.map(orow)}{!curTeams.length && <div className="hempty">No teams in {s.current} yet. Drag one up here or add a team.</div>}</div>
           <div className="sub-h">Other teams</div>
@@ -264,7 +276,7 @@ function SoundCard() {
     setSound(v); setOn(v); if (v) sfx('select'); };
   return <div className="card admin-lock sound-card"><div className="lock-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M11 5 6 9H3v6h3l5 4z" />{on ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 5 6m0-6-5 6" />}</svg></div>
-    <div><h3>Sound</h3><p className="hint">Sound effects for taps, players, and recording, on this device</p></div>
+    <div><h3>Sound</h3><Hint long="Sound effects for taps, players, and recording, on this device" short="Taps, players and recording sounds" /></div>
     <div className={`tog${on ? '' : ' r'}`} id="sound" role="group" aria-label="Sound on or off">
       <button data-s="on" aria-pressed={on} onClick={() => pick(true)}>On</button>
       <button data-s="off" aria-pressed={!on} onClick={() => pick(false)}>Off</button></div></div>;
@@ -277,7 +289,7 @@ function RebCard() {
     setRebSplit(v); setOn(v); sfx('select'); };
   return <div className="card admin-lock sound-card"><div className="lock-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="2" y="5.6" width="20" height="11" rx="2" /><path d="M9 16.6v-5h6v5" /><ellipse cx="12" cy="18.4" rx="4.25" ry="1.8" /></svg></div>
-    <div><h3>Rebounds in box scores</h3><p className="hint">Show total REB or OREB/DREB split, in games that recorded them, on this device</p></div>
+    <div><h3>Rebounds in box scores</h3><Hint long="Show total REB or OREB/DREB split, in games that recorded them, on this device" short="Total REB or OREB/DREB split" /></div>
     <div className={`tog${on ? ' r' : ''}`} id="reb-split" role="group" aria-label="Rebounds as total or split">
       <button data-s="total" aria-pressed={!on} onClick={() => pick(false)}>Total</button>
       <button data-s="split" aria-pressed={on} onClick={() => pick(true)}>Split</button></div></div>;
@@ -290,7 +302,7 @@ function ShotCard() {
     setShotDetail(v); setOn(v); sfx('select'); };
   return <div className="card admin-lock sound-card"><div className="lock-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg></div>
-    <div><h3>Compact shooting stats</h3><p className="hint">Show combined shooting stats or full shooting stats (made, attempts, and shot %), on this device</p></div>
+    <div><h3>Compact shooting stats</h3><Hint long="Show combined shooting stats or full shooting stats (made, attempts, and shot %), on this device" short="Combined or full shooting stats" /></div>
     <div className={`tog${on ? ' r' : ''}`} id="shot-detail" role="group" aria-label="Shooting stats compact or detailed">
       <button data-s="compact" aria-pressed={!on} onClick={() => pick(false)}>Compact</button>
       <button data-s="detailed" aria-pressed={on} onClick={() => pick(true)}>Detailed</button></div></div>;
@@ -307,7 +319,7 @@ function SubPagesCard({ onErr }) {
   };
   return <div className="card admin-lock sound-card"><div className="lock-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" /></svg></div>
-    <div><h3>Additional player pages</h3><p className="hint">Player pages for subs, for everyone who opens the site</p></div>
+    <div><h3>Additional player pages</h3><Hint long="Player pages for subs, for everyone who opens the site" short="Pages for subs, for everyone" /></div>
     <div className={`tog${on ? '' : ' r'}`} id="sub-pages" role="group" aria-label="Additional player pages on or off">
       <button data-s="on" aria-pressed={on} onClick={() => pick(true)}>On</button>
       <button data-s="off" aria-pressed={!on} onClick={() => pick(false)}>Off</button></div></div>;
@@ -335,7 +347,8 @@ export function Settings() {
   useStore();
   if (!isAdmin()) return <>
     <div className="ghead"><div><h1 className="page">Settings</h1></div></div>
-    <div className="card setgroup"><SoundCard /><RebCard /><ShotCard /></div>
+    <div className="sec set-sec"><h3>This device</h3><div className="card setgroup"><SoundCard /><RebCard /><ShotCard /></div></div>
+    <h2 className="set-h">Team admin</h2>
     <div className="card admin-lock"><div className="lock-ic"><Lock /></div>
       <div><h3>Admin mode</h3><p className="hint">Record games, edit past games, players and opponents</p></div>
       <button className="btn primary pill" id="unlock" onClick={() => openSheet(<PinSheet />)}>Unlock with PIN</button></div>
