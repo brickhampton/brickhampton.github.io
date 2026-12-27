@@ -55,29 +55,36 @@ function SubList({ current }) {
 const openSubs = current => openSheet(<SubList current={current} />, { cls: 'subs' });
 
 
-// One stat box. When Averages/Totals changes what it shows, it flips over to its new face.
+// One stat box. When Averages/Totals changes what it shows, it turns over like a card: the old face on the front,
+// the new one on the back, in one continuous turn, so there is no pause or jump halfway.
 function StatTile({ face, delay }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(face);
-  const flipping = useRef(false);
+  const card = useRef(null);
+  const [front, setFront] = useState(face);
+  const [back, setBack] = useState(null);
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (face.key === shown.key) return;
-    if (reduced || !el) { setShown(face); return; }
-    el.getAnimations().forEach(x => x.cancel());
-    flipping.current = true;
-    el.animate([{ transform: 'perspective(700px) rotateY(0deg)' }, { transform: 'perspective(700px) rotateY(90deg)' }], { duration: 170, delay, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
-      .onfinish = () => setShown(face);
+    if (face.key === (back || front).key) return;
+    if (reduced || !card.current) { setFront(face); setBack(null); return; }
+    if (back) setFront(back); // changed again mid-turn: settle on the face it was turning to, then turn again
+    setBack(face);
   }, [face.key]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!flipping.current || !el) return;
-    flipping.current = false;
+    const el = card.current;
+    if (!back || !el) return;
     el.getAnimations().forEach(x => x.cancel());
-    el.animate([{ transform: 'perspective(700px) rotateY(-90deg)' }, { transform: 'perspective(700px) rotateY(0deg)' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1.15)', fill: 'forwards' })
-      .onfinish = e => e.target.cancel();
-  }, [shown]);
-  return <div ref={ref} className={`stile${shown.lead ? ' lead' : ''}`}>{shown.body}</div>;
+    const to = back;
+    el.animate([
+      { transform: 'rotateY(0deg) scale(1)' },
+      { transform: 'rotateY(90deg) scale(1.04)', offset: .5 },
+      { transform: 'rotateY(180deg) scale(1)' },
+    ], { duration: 560, delay, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'both' })
+      .onfinish = () => { setFront(to); setBack(null); };
+  }, [back]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The new face is now on the front: drop the turn before the screen paints, so nothing flickers.
+  useLayoutEffect(() => { if (!back) card.current?.getAnimations().forEach(x => x.cancel()); }, [front]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="sflip"><div className="sflip-card" ref={card}>
+    <div className={`stile${front.lead ? ' lead' : ''}`}>{front.body}</div>
+    {back && <div className={`stile back${back.lead ? ' lead' : ''}`} aria-hidden="true">{back.body}</div>}
+  </div></div>;
 }
 
 function Badges({ id }) {

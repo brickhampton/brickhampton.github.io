@@ -933,7 +933,7 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
   .fchip:hover{background:#17181c;box-shadow:inset 0 0 0 1px var(--line);transform:translateY(-1px)}
   .grow-row:not(.nostats):hover .chev{transform:translateX(3px)}
   .lead-card[data-op]:hover,.ltile:hover{background:#15161a}
-  .stile:hover{transform:translateY(-1px)}
+  .sflip:hover{transform:translateY(-1px)}
   .chips button:not([aria-pressed="true"]):hover,.chipsel:not(.on):hover{background:#25272c}
   .chips button:not([aria-pressed="true"]):hover{color:var(--bone)}
   #g-back:hover svg,#p-back:hover svg,#g-prev:not(:disabled):hover svg{transform:translateX(-3px)}
@@ -2013,3 +2013,11 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 #s-game .jersey::before{content:"";position:absolute;top:0;bottom:-1px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
   border-bottom:1px solid var(--hair);background:radial-gradient(80% 80% at 16% 50%,rgba(47,91,255,.26),rgba(47,91,255,.05) 60%,transparent 85%)}
 @media (min-width:768px){#s-game .jersey::before{background:radial-gradient(70% 85% at 18% 50%,rgba(47,91,255,.26),rgba(47,91,255,.05) 60%,transparent 88%)}}
+
+/* Player stat boxes turn over like cards when Averages/Totals changes. */
+.sflip{perspective:900px;display:grid;min-width:0}
+.sflip-card{display:grid;transform-style:preserve-3d;will-change:transform;min-width:0}
+.sflip-card > .stile{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.sflip-card > .stile.back{transform:rotateY(180deg);animation:none}
+.sflip:nth-child(n+7) .stile{animation-delay:.06s}
+.sflip{transition:transform .22s var(--ease-out)}
