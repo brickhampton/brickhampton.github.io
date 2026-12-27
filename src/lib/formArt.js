@@ -194,33 +194,32 @@ export function flameBuddy(size) {
 // A breakout game: a little lightning bolt with eyes, flashing now and then with sparks crackling round it. Tapped, it
 // jumps and crackles faster.
 const BOLT = [
-  '...LYY',
-  '..LYY.',
-  '.LYYG.',
-  'LYKYKY',
-  '..GYYG',
-  '..YYG.',
-  '..YG..',
-  '.YG...',
+  '....LYYY.',
+  '...LYYY..',
+  '..LYYYG..',
+  '.LYYYYYYY',
+  '.YYKYYKYG',
+  '.GGGYYYG.',
+  '...YYYG..',
+  '...YYG...',
+  '..YYG....',
+  '..YG.....',
 ];
 const VOLT = { Y: '#ffd93b', L: '#fff4b0', G: '#d9971a', K: '#2a1c10' };
 const zapAt = (pts, k, cls) => `<g class="${cls} z${k}">${pts.map(([x, y], i) => px(x, y, 1, 1, i % 3 ? VOLT.L : VOLT.Y)).join('')}</g>`;
 export function boltBuddy() {
-  const x = -17, y = 23;
-  const zaps = [[[7, 0], [8, 1], [7, 2]], [[-2, 2], [-3, 3], [-2, 4]], [[6, 6], [7, 7], [6, 8]]].map((z, i) => zapAt(z.map(([a, b]) => [x + a, y + b]), i, 'fm-zap')).join('');
-  return `<g class="fm-boltbud">${hit(x - 4, y - 4, 16, 16)}<g class="fm-fsh">${px(x + 1, 33, 4, 1, '#000', .3)}</g>`
+  const x = -18, y = 21;
+  const zaps = [[[9, 0], [10, 1], [9, 2]], [[-1, 2], [-2, 3], [-1, 4]], [[8, 7], [9, 8], [8, 9]]].map((z, i) => zapAt(z.map(([a, b]) => [x + a, y + b]), i, 'fm-zap')).join('');
+  return `<g class="fm-boltbud">${hit(x - 4, y - 4, 16, 16)}<g class="fm-fsh">${px(x + 1, 33, 6, 1, '#000', .3)}</g>`
     + `<g class="fm-fbody">${art(BOLT, VOLT, x, y)}<g class="fm-flash">${art(BOLT, { ...VOLT, Y: VOLT.L }, x, y)}</g>${zaps}</g></g>`;
 }
 // Static shocks snapping round the player's outline, one after another (they move with the player).
 export function shocks(raw) {
   const { hy, bx, fx } = formGeom(raw);
   return [
-    [[bx - 2, hy + 1], [bx - 3, hy + 2], [bx - 2, hy + 3], [bx - 3, hy + 4], [bx - 4, hy + 5]],
-    [[fx + 5, 26], [fx + 6, 27], [fx + 5, 28], [fx + 6, 29], [fx + 5, 30]],
-    [[fx + 3, hy - 2], [fx + 4, hy - 1], [fx + 3, hy], [fx + 4, hy + 1], [fx + 5, hy + 2]],
-    [[bx - 3, 27], [bx - 4, 28], [bx - 3, 29], [bx - 4, 30], [bx - 3, 31]],
-    [[bx + 3, hy - 3], [bx + 4, hy - 4], [bx + 5, hy - 3], [bx + 6, hy - 4], [bx + 7, hy - 3]],
-    [[bx + 3, 30], [bx + 4, 29], [bx + 5, 30], [bx + 6, 29], [bx + 7, 30]],
+    [[bx - 2, hy + 1], [bx - 3, hy + 2], [bx - 2, hy + 3], [bx - 3, hy + 4]],
+    [[fx + 5, 27], [fx + 6, 28], [fx + 5, 29], [fx + 6, 30]],
+    [[bx - 3, 28], [bx - 4, 29], [bx - 3, 30], [bx - 4, 31]],
   ].map((z, i) => zapAt(z, i, 'fm-shock')).join('');
 }
 // Lightning striking the floor behind the player, first on one side, then the other.
