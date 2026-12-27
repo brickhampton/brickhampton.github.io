@@ -2134,3 +2134,22 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
   .gbar .pager{height:36px}
   .gbar .pager .btn{width:34px}
 }
+
+/* Page nav pills (player and game pages) match the filter pills: 36px tall, 14px text.
+   The player page Back is a round arrow, and on phones its faces sit on the same row. */
+.gnav .btn{height:36px;font-size:14px}
+.gnav .btn.ghost{padding:0 14px 0 10px}
+.gnav .pager{height:36px}
+.gnav .pager .btn{height:30px}
+.gnav .pager #g-prev{padding:0 12px 0 10px}
+.gnav .pager #g-next{padding:0 10px 0 12px}
+.gnav .pager i{height:16px}
+.gnav #p-back{width:36px;padding:0;justify-content:center}
+.p-strip .av-wrap,.p-strip .p-subs{width:36px;height:36px}
+@media (max-width:600px){.gnav .pager #g-prev,.gnav .pager #g-next{width:34px}}
+@media (max-width:700px){
+  .gnav:has(#p-back){flex-wrap:nowrap}
+  .gnav .p-strip{order:0;width:auto;flex:1;min-width:0;gap:4px;padding:2px}
+  .gnav .p-strip>:first-child{margin-left:auto}
+  .gnav .p-strip .av-wrap,.gnav .p-strip .p-subs{width:30px;height:30px}
+}
