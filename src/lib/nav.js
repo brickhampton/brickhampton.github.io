@@ -46,13 +46,13 @@ if (typeof addEventListener === 'function') addEventListener('click', e => {
 export function go(screen, opts = {}) {
   const was = S.screen, el = document.getElementById('s-' + was);
   if (POS_SCREENS.includes(was) && el && !el.hidden) POS[posKey(was)] = el.scrollTop;
-  const { fromHistory, ...rest } = opts;
+  const { fromHistory, nudge = 0, ...rest } = opts; // nudge: a swipe's direction, 1 for the next page and -1 for the one before
   // Straight from one player or game to another: the page keeps its place and dissolves into the next one.
   const paging = !fromHistory && screen === was && el && !el.hidden
     && ((screen === 'player' && opts.playerId && opts.playerId !== S.playerId) || (screen === 'game' && opts.gameId && opts.gameId !== S.gameId));
   const paged = paging ? notePlace(el) : null;
   const apply = () => {
-    set({ ...rest, screen, navTop: !!opts.top, paged, nav: S.nav + 1, ...(screen === 'games' || screen === 'game' ? { gamesSub: screen } : {}) });
+    set({ ...rest, screen, navTop: !!opts.top, paged, nudge, nav: S.nav + 1, ...(screen === 'games' || screen === 'game' ? { gamesSub: screen } : {}) });
     const h = hashFor();
     if (!fromHistory && location.hash !== h && !(h === '#/' && !location.hash)) history.pushState(null, '', h);
   };
@@ -60,12 +60,16 @@ export function go(screen, opts = {}) {
   const pairs = can && (paging ? [] : morphFrom(screen));
   if (pairs && (paging || pairs.length)) {
     pairs.forEach(([n, name]) => { n.style.viewTransitionName = name; });
-    S.vt = true; document.documentElement.classList.toggle('paging', !!paging);
+    S.vt = true; 
+    // A swipe drifts the page a little the way the finger went. The pinned rows stay still, so they're kept apart from the page.
+    const root = document.documentElement, cl = root.classList;
+    cl.toggle('paging', !!paging); cl.toggle('nudge', !!(paging && nudge)); cl.toggle('at-top', !!paging && el.scrollTop <= 4);
+    root.style.setProperty('--nudge', nudge);
     const t = vt = document.startViewTransition(() => { pairs.forEach(([n]) => { n.style.viewTransitionName = ''; }); flushSync(apply); });
     t.ready.catch(() => {}); // skipped by a quick second tap: the page still changes
     t.finished.catch(() => {}).finally(() => {
       if (vt !== t) return; // a quick second tap has already started the next one
-      vt = null; S.vt = false; document.documentElement.classList.remove('paging');
+      vt = null; S.vt = false; cl.remove('paging', 'nudge', 'at-top');
     });
   } else apply();
 }

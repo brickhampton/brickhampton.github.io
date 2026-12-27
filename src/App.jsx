@@ -67,11 +67,11 @@ function homeFade() {
 function swipeTo(scr, dir) {
   const inner = $('#s-' + scr).firstElementChild;
   let target = null;
-  if (scr === 'game') { const games = allGames(), i = games.findIndex(g => g.id === S.gameId); target = games[i + dir] ? () => go('game', { gameId: games[i + dir].id }) : null; }
+  if (scr === 'game') { const games = allGames(), i = games.findIndex(g => g.id === S.gameId); target = games[i + dir] ? () => go('game', { gameId: games[i + dir].id, nudge: dir }) : null; }
   else {
     const strip = statPlayers().filter(x => allGames().some(g => g.rows[x])), i = strip.indexOf(S.playerId);
     // A sub's page doesn't swipe: subs aren't in the starters' order.
-    if (strip.length > 1 && i >= 0) { const nx = strip[(i + dir + strip.length) % strip.length]; target = () => go('player', { playerId: nx, pScope: S.pScope }); }
+    if (strip.length > 1 && i >= 0) { const nx = strip[(i + dir + strip.length) % strip.length]; target = () => go('player', { playerId: nx, pScope: S.pScope, nudge: dir }); }
   }
   if (!target) { if (!reduced) inner.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 18}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
   target();
@@ -164,11 +164,11 @@ export default function App() {
     if (!s.ready) return;
     const el = $('#s-' + scr); if (!el) return;
     if (S.paged) {
-      // From one player or game to another: same place on the page, and a soft dissolve with nothing moving.
+      // From one player or game to another: same place on the page, and a soft dissolve (a swipe drifts it a little too).
       revealOff?.(); holdPlace(el, S.paged); settle(el);
       $('#app')?.toggleAttribute('data-scrolled', el.scrollTop > 4);
       // Browsers without view transitions fade the new page up from half; the pinned row stays put.
-      if (!reduced && !S.vt) for (const c of el.firstElementChild.children) if (!c.matches('.gnav, .gbar-pin')) c.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+      if (!reduced && !S.vt) for (const c of el.firstElementChild.children) if (!c.matches('.gnav, .gbar-pin')) c.animate([{ opacity: .4, transform: `translateX(${S.nudge * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
       return;
     }
     // Switching tabs slides the page a little in tab order.
