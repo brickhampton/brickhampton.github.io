@@ -409,16 +409,15 @@ export function Entry() {
   useEffect(() => () => clearTimeout(toastT.current), []);
   if (!R) return null;
 
-  // Tapping the player who is already picked keeps them picked, so "tap player, tap action" works
-  // for back-to-back actions by the same player (a missed free throw, then a made one).
+  // Tapping the player who is already picked lets them go again, the same as tapping an empty part of the screen.
   const select = id => {
-    if (rec().sel === id) return;
-    sfx('select');
-    change(r => { r.sel = id; });
-    stage.current?.placeActor(id, true);
-    caption(P(id).name, 'On court', '', true);
+    const off = rec().sel === id;
+    sfx(off ? 'close' : 'select');
+    change(r => { r.sel = off ? null : id; });
+    stage.current?.placeActor(rec().sel, true);
+    if (off) caption('Ready', 'Select a player, then an action', '', true); else caption(P(id).name, 'On court', '', true);
   };
-  const deselect = () => { if (!rec().sel) return; select(rec().sel); };
+  const deselect = () => { if (rec().sel) select(rec().sel); };
   const hideToast = () => { clearTimeout(toastT.current); setToast(t => t && { ...t, show: false }); };
   const record = (k, ev) => {
     const btn = ev.currentTarget, r = btn.getBoundingClientRect(), rip = document.createElement('span');
