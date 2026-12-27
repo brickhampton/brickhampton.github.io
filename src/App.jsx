@@ -168,7 +168,10 @@ export default function App() {
       revealOff?.(); holdPlace(el, S.paged); settle(el);
       $('#app')?.toggleAttribute('data-scrolled', el.scrollTop > 4);
       // Browsers without view transitions fade the new page up from half; the pinned row stays put.
-      if (!reduced && !S.vt) for (const c of el.firstElementChild.children) if (!c.matches('.gnav, .gbar-pin')) c.animate([{ opacity: .4, transform: `translateX(${S.nudge * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
+      if (!reduced && !S.vt) for (const c of el.firstElementChild.children) if (!c.matches('.gnav, .gbar-pin')) {
+        c.animate([{ opacity: .4 }, { opacity: 1 }], { duration: S.nudge ? 340 : 240, easing: 'ease-out' });
+        if (S.nudge) c.animate([{ transform: `translateX(${S.nudge * 8}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+      }
       return;
     }
     // Switching tabs slides the page a little in tab order.

@@ -1894,16 +1894,19 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 /* From one player or game to the next: the page stays where it is and dissolves into the new one, nothing else moves. */
 .paging #s-game .jersey .vs,.paging #s-player .pstage .phop{view-transition-name:none}
 .paging::view-transition-old(root),.paging::view-transition-new(root){animation-duration:.26s;animation-delay:0s;animation-timing-function:ease-in-out}
-/* A swipe also drifts the page 14px the way the finger went; the pinned rows under the tabs stay still. */
+/* A swipe also lets the new page drift in from 8px the way the finger went. Only the new page moves, and most of the move
+   happens while it's still faint, so it glides to a stop and the two never slide against each other. The pinned rows stay still. */
 .nudge #s-player .gnav{view-transition-name:p-nav}
 .nudge #s-game .gbar.on{view-transition-name:g-bar}
 .nudge.at-top #s-game .gnav{view-transition-name:g-nav}
 .nudge::view-transition-image-pair(root){isolation:isolate}
-.nudge::view-transition-old(root),.nudge::view-transition-new(root){mix-blend-mode:plus-lighter;animation:nudgeOut .28s cubic-bezier(.3,0,.2,1) both}
-.nudge::view-transition-new(root){animation-name:nudgeIn}
-.nudge::view-transition-group(p-nav),.nudge::view-transition-group(g-bar),.nudge::view-transition-group(g-nav){animation-duration:.28s}
-@keyframes nudgeOut{to{opacity:0;transform:translateX(calc(var(--nudge) * -14px))}}
-@keyframes nudgeIn{from{opacity:0;transform:translateX(calc(var(--nudge) * 14px))}}
+.nudge::view-transition-old(root),.nudge::view-transition-new(root){mix-blend-mode:plus-lighter;animation:nudgeOut .36s ease-in-out both}
+.nudge::view-transition-new(root){animation:nudgeIn .36s ease-in-out both,nudgeDrift .52s cubic-bezier(.16,1,.3,1) both}
+.nudge::view-transition-old(p-nav),.nudge::view-transition-new(p-nav),.nudge::view-transition-old(g-bar),.nudge::view-transition-new(g-bar),
+.nudge::view-transition-old(g-nav),.nudge::view-transition-new(g-nav){animation-duration:.36s;animation-timing-function:ease-in-out}
+@keyframes nudgeOut{to{opacity:0}}
+@keyframes nudgeIn{from{opacity:0}}
+@keyframes nudgeDrift{from{transform:translateX(calc(var(--nudge) * 8px))}}
 /* Sheets leave with a short reverse of their entrance. On iPhone they dock to the bottom edge with a grab handle. */
 .panel .grab{display:none}
 .sheet.closing{animation:fadeOut var(--t-fast) var(--ease-in) forwards;pointer-events:none}
