@@ -14,13 +14,15 @@ export const ACTIONS = [
   { k: '3X', key: '3PT', sub: 'Missed', cls: 'miss', label: '3PT missed' },
   { k: 'FM', key: 'FT', sub: 'Made', cls: 'make', label: 'Free throw made', pts: 1 },
   { k: 'FX', key: 'FT', sub: 'Missed', cls: 'miss', label: 'Free throw missed' },
-  { k: 'OR', key: 'OREB', sub: 'Offensive rebound', cls: 'other', label: 'Offensive rebound' },
-  { k: 'DR', key: 'DREB', sub: 'Defensive rebound', cls: 'other', label: 'Defensive rebound' },
+  { k: 'OR', key: 'OREB', sub: 'Off. rebound', cls: 'other', label: 'Offensive rebound' },
+  { k: 'DR', key: 'DREB', sub: 'Def. rebound', cls: 'other', label: 'Defensive rebound' },
   { k: 'AS', key: 'AST', sub: 'Assist', cls: 'other', label: 'Assist' },
   { k: 'ST', key: 'STL', sub: 'Steal', cls: 'other', label: 'Steal' },
   { k: 'BK', key: 'BLK', sub: 'Block', cls: 'other', label: 'Block' },
   { k: 'TO', key: 'TO', sub: 'Turnover', cls: 'other to', label: 'Turnover' },
 ];
+// The keypad: made shots on the left, misses beside them, then the other stats as their own block.
+export const KEYPAD = ['2M', '2X', 'OR', 'DR', '3M', '3X', 'AS', 'ST', 'FM', 'FX', 'BK', 'TO'];
 export const A = Object.fromEntries(ACTIONS.map(a => [a.k, a]));
 
 export const todayIso = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };

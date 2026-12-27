@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { reload } from '../lib/store.js';
 import { P, calc, sumRows, perTxt, fmtDate, esc, lastNo } from '../lib/core.js';
 import { sfx } from '../lib/sfx.js';
-import { rec, change, countsFor, livePts, ACTIONS, A, saveGame, clearRecording, savedCopy } from '../lib/record.js';
+import { rec, change, countsFor, livePts, KEYPAD, A, saveGame, clearRecording, savedCopy } from '../lib/record.js';
 import { reduced } from '../lib/charts.js';
 import { go } from '../lib/nav.js';
 import { Avatar, figure } from '../components/Avatar.jsx';
@@ -450,6 +450,7 @@ export function Entry() {
   const sc = R.sel ? countsFor(R.sel, R.events) : null;
   const cnt = k => !sc ? '' : k[0] === '2' ? `${sc.m2}-${sc.a2}` : k[0] === '3' ? `${sc.m3}-${sc.a3}` : k[0] === 'F' ? `${sc.ftm}-${sc.fta}` : sc[{ OR: 'oreb', DR: 'dreb', AS: 'ast', ST: 'stl', BK: 'blk', TO: 'to' }[k]];
   const numOf = id => R.nums?.[id] ?? P(id).num;
+  let run = 0; const runAt = {}; R.events.forEach(e => { run += A[e.a].pts || 0; runAt[e.id] = run; });
   const log = R.events.slice().reverse().slice(0, 30);
 
   return (
@@ -518,10 +519,13 @@ export function Entry() {
                 <UndoIcon size={15} /><span>Undo</span><em>{A[toast.ev.a].label}</em><i className="tbar" /></button>
             )}
           </div>
-          <div className="keys" id="keys">{ACTIONS.map(a => (
-            <button key={a.k} className={`key ${a.cls}`} data-k={a.k} aria-label={a.label} onClick={e => record(a.k, e)}>
-              <span className="cnt num" data-cnt={a.k}>{cnt(a.k)}</span><span className="k">{a.key}</span><span className="sub"><span className="dot" />{a.sub}</span>
-            </button>))}</div>
+          <div className="kpad">
+            <div className="khead" id="khead">{R.sel ? <><b>{P(R.sel).name} #{numOf(R.sel)}</b><span>Counts on keys are his so far</span></> : <span>Pick a player, then an action</span>}</div>
+            <div className={`keys${R.sel ? '' : ' nosel'}`} id="keys">{KEYPAD.map((k, i) => { const a = A[k]; return (
+              <button key={k} className={`key ${a.cls} kc${i % 4}`} data-k={k} aria-label={a.label} onClick={e => record(k, e)}>
+                <span className="cnt num" data-cnt={k}>{cnt(k)}</span><span className="k">{a.key}</span><span className="sub">{a.sub}</span>
+              </button>); })}</div>
+          </div>
         </div>
       </div>
       <div className="logbar pad-x">
@@ -529,7 +533,7 @@ export function Entry() {
         <div className="log" id="log">{log.length ? log.map((e, i) => (
           <button key={e.id} className={`chip${i === 0 ? ' new' : ''}${confirm === e.id ? ' confirm' : ''}`} data-id={e.id}
             onClick={ev => { if (confirm === e.id) { setConfirm(null); if (ev.target.closest('.del')) remove(e.id, 'Deleted'); } else setConfirm(e.id); }}>
-            {confirm === e.id ? <><span className="del">Delete</span><b>{P(e.pid).name} {A[e.a].label}</b></> : <><b>{P(e.pid).name}</b>{A[e.a].label}</>}</button>))
+            {confirm === e.id ? <><span className="del">Delete</span><b>{P(e.pid).name} {A[e.a].label}</b></> : <><b>{P(e.pid).name}</b><span className="la">{A[e.a].label}</span></>}{A[e.a].pts ? <span className="rs num">{runAt[e.id]}</span> : null}</button>))
           : <span className="empty">Actions you record show up here. Tap one, then Delete, to remove it.</span>}</div>
       </div>
     </div>
