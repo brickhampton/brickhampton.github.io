@@ -18,6 +18,7 @@ img{max-width:100%}
   --royal-deep:#1c3896; --royal-soft:var(--royal-tint);
   /* Radii: tags and inline pills, inner tiles and inputs, cards, sheets; pills use 999px. */
   --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:20px;
+  --gx:20px;
   --cond:"Barlow Condensed", "Geist", system-ui, sans-serif;
   --good-bg:rgba(160,202,146,.14); --poor-bg:rgba(227,130,111,.14);
   --sans:"Geist", Inter, system-ui, -apple-system, sans-serif;
@@ -38,7 +39,7 @@ body{font-variant-numeric:tabular-nums}
 
 #app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
 .screen{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.pad-x{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.pad-x{padding-left:max(var(--gx),env(safe-area-inset-left,0px));padding-right:max(var(--gx),env(safe-area-inset-right,0px))}
 .wrap{max-width:1100px;margin:0 auto;width:100%;box-sizing:border-box}
 
 /* app bar */
@@ -1229,7 +1230,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 }
 @media (max-width:380px){.lead-card .lv{font-size:28px}.appbar{gap:4px}.appbar .wordmark{font-size:14px}.tabs button{padding:0 6px;font-size:13px}#new-game{padding:0 12px}}
 /* Home: the team photo fills the first screen of Games and fades away as you scroll into the list */
-.ghero{position:relative;overflow:hidden;margin-left:calc(-1 * max(20px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(20px,env(safe-area-inset-right,0px)))}
+.ghero{position:relative;overflow:hidden;margin-left:calc(-1 * max(var(--gx),env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(var(--gx),env(safe-area-inset-right,0px)))}
 .hstage{position:absolute;inset:0;transform-origin:50% 40%;will-change:opacity,transform;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
 .hscene{display:block;position:absolute;top:0;left:0;width:100%;height:100%}
 /* Enough room below the photo to scroll it fully away, even with a short list. */
@@ -1706,7 +1707,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .sec .hint{font-size:13px}
 .sec-head h3{margin-bottom:0}
 /* Game hero: the scoreboard. */
-.jersey{margin-inline:calc(-1 * max(20px,env(safe-area-inset-left,0px)));padding:22px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--hair);
+.jersey{margin-inline:calc(-1 * max(var(--gx),env(safe-area-inset-left,0px)));padding:22px max(var(--gx),env(safe-area-inset-left,0px));border-bottom:1px solid var(--hair);
   background:radial-gradient(90% 80% at 12% 50%,rgba(47,91,255,.26),rgba(47,91,255,.05) 60%,transparent 85%)}
 .jersey .team{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a9b6ff;margin-bottom:6px}
 .jersey .big{font-family:var(--cond);font-weight:700;font-size:92px;letter-spacing:-.01em;line-height:.82;font-variant-numeric:tabular-nums}
@@ -1775,3 +1776,50 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 .tog{padding:3px;background:var(--lift2);box-shadow:none}
 .tog::before{box-shadow:none}
 .tog button{height:26px;padding:0 14px;font-size:13px}
+/* Desktop games list: a sticky season panel fills the empty right half. Hidden below 1100px. */
+.glist{display:block}
+.sp{display:none}
+@media (min-width:1100px){
+  .glist{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+  .sp{display:flex;flex-direction:column;gap:12px;position:sticky;top:20px;margin-top:8px}
+  .glist .season-h .srec{display:none}
+}
+.sp-card{background:var(--lift);border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--hair);padding:16px 18px}
+.sp-k{display:flex;justify-content:space-between;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--granite);margin-bottom:10px}
+.sp-k span{font-weight:500;letter-spacing:0;text-transform:none}
+.sp-rec{font-family:var(--cond);font-weight:700;font-size:56px;line-height:.9}
+.sp-form{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.sp-form i,.sp-cols i{background:var(--mid)}
+.sp-form i{width:14px;height:14px;border-radius:3px}
+.sp-form i.W,.sp-cols i.W{background:var(--royal-400)} .sp-form i.D,.sp-cols i.D{background:var(--draw)}
+.sp-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--hair);font-size:12px;color:var(--granite)}
+.sp-nums b{display:block;font-family:var(--cond);font-weight:600;font-size:24px;color:var(--bone);line-height:1.05}
+.sp-cols{display:flex;align-items:flex-end;gap:3px;height:72px}
+.sp-cols i{flex:1;border-radius:2px 2px 0 0;min-width:0}
+.sp-lead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:8px 0;text-align:left;border-top:1px solid var(--hair)}
+.sp-k + .sp-lead{border-top:0;padding-top:2px}
+.sp-lead .av-wrap{width:30px;height:30px}
+.sp-lead b{display:block;font-size:14px;font-weight:500}
+.sp-lead i{font-style:normal;font-size:12px;color:var(--granite)}
+.sp-lead em{font-style:normal;font-family:var(--cond);font-weight:600;font-size:24px}
+.sp-lead em.pos{color:var(--green)}
+@media (hover:hover){.sp-lead:hover b{color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--stroke)}}
+/* iPad and up: wider page margins than the phone's 20px. */
+@media (min-width:768px){:root{--gx:32px}}
+@media (min-width:1000px){:root{--gx:40px}}
+/* iPad and desktop: the slim game bar that slides in once the score has scrolled away. */
+.gbar-pin{position:sticky;top:0;height:0;z-index:30;display:none}
+@media (min-width:768px){.gbar-pin{display:block}}
+.gbar{display:flex;align-items:center;gap:12px;height:56px;width:100vw;margin-left:calc(50% - 50vw);padding-inline:calc(50vw - 50%);box-sizing:border-box;
+  background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--hair);
+  transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform .28s var(--ease-out),opacity .2s}
+.gbar.on{transform:none;opacity:1;pointer-events:auto}
+.gbar b{font-family:var(--cond);font-weight:700;font-size:30px;line-height:1}
+.gbar .o{font-family:var(--cond);font-weight:600;font-size:20px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gbar .w{font-size:13px;color:var(--granite);white-space:nowrap}
+.gbar .badge{height:24px;font-size:11px;padding:0 9px}
+.gbar .pager{display:inline-flex;align-items:center;height:36px;border-radius:999px;background:var(--lift2);padding:0 3px;flex:none}
+.gbar .pager .btn{height:30px;width:40px;padding:0;justify-content:center;border-radius:999px;background:none}
+.gbar .pager .btn:not(:disabled):hover{background:rgba(255,255,255,.09)}
+.gbar .pager i{width:1px;height:16px;background:#35373d}
+@media (prefers-reduced-motion:reduce){.gbar{transition:none}}

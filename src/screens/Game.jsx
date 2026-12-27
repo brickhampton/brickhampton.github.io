@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { S, set } from '../lib/store.js';
 import { allGames, calc, sumRows, ratio, pctTxt, perTxt, tier, f1, fmtDate, RES, P, numIn, perfTags, teamFeat, hasPage } from '../lib/core.js';
 import { go } from '../lib/nav.js';
@@ -53,7 +54,41 @@ function VideoBtn({ g }) {
   return null;
 }
 
+// iPad and desktop: once the score scrolls away, a slim bar keeps the game and Previous/Next in view.
+// The left and right arrow keys also step through games on a keyboard.
+function GameBar({ g, pts, prev, next, heroRef }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const hero = heroRef.current, root = document.getElementById('s-game');
+    if (!hero || !root || !window.IntersectionObserver) return;
+    const io = new IntersectionObserver(([e]) => setOn(!e.isIntersecting && e.boundingClientRect.top < 0), { root, threshold: 0 });
+    io.observe(hero);
+    return () => io.disconnect();
+  }, [heroRef]);
+  useEffect(() => {
+    const key = e => {
+      if (S.screen !== 'game' || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.sheet') || e.target.closest?.('input, select, textarea, [contenteditable]')) return;
+      const to = e.key === 'ArrowLeft' ? prev : e.key === 'ArrowRight' ? next : null;
+      if (to) { e.preventDefault(); go('game', { gameId: to.id, slide: e.key === 'ArrowLeft' ? -1 : 1 }); }
+    };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, [prev, next]);
+  return (
+    <div className="gbar-pin" aria-hidden={!on}><div className={`gbar${on ? ' on' : ''}`}>
+      <b className="num">{pts}</b><span className="o">vs {g.opp}</span><span className="w">{g.season} G{g.no}</span><span className={`badge ${g.result}`}>{RES[g.result]}</span>
+      <span className="grow" />
+      <div className="pager" inert={on ? undefined : ''}>
+        <button className="btn" aria-label="Previous game" disabled={!prev} onClick={() => prev && go('game', { gameId: prev.id, slide: -1 })}><Back /></button>
+        <i aria-hidden="true" />
+        <button className="btn" aria-label="Next game" disabled={!next} onClick={() => next && go('game', { gameId: next.id, slide: 1 })}><Fwd /></button>
+      </div>
+    </div></div>
+  );
+}
+
 export function Game() {
+  const heroRef = useRef(null);
   const games = allGames();
   let i = games.findIndex(g => g.id === S.gameId);
   if (i < 0) i = games.length - 1;
@@ -84,12 +119,13 @@ export function Game() {
       {isAdmin() && <button className="btn admin-edit" id="g-edit" onClick={() => openSheet(<EditGame id={g.id} />, { wide: true })}><Pencil width="16" height="16" />Edit game</button>}
       <span className="grow" />
       <div className="pager">
-        <button className="btn" id="g-prev" aria-label="Previous game" disabled={!prev} onClick={() => prev && go('game', { gameId: prev.id })}><Back /><span className="nl">Previous</span></button>
+        <button className="btn" id="g-prev" aria-label="Previous game" disabled={!prev} onClick={() => prev && go('game', { gameId: prev.id, slide: -1 })}><Back /><span className="nl">Previous</span></button>
         <i aria-hidden="true" />
-        <button className="btn" id="g-next" aria-label="Next game" disabled={!next} onClick={() => next && go('game', { gameId: next.id })}><span className="nl">Next</span><Fwd /></button>
+        <button className="btn" id="g-next" aria-label="Next game" disabled={!next} onClick={() => next && go('game', { gameId: next.id, slide: 1 })}><span className="nl">Next</span><Fwd /></button>
       </div>
     </div>
-    <div className="jersey">
+    <GameBar g={g} pts={t.pts} prev={prev} next={next} heroRef={heroRef} />
+    <div className="jersey" ref={heroRef}>
       <div><div className="team">Brickhampton</div><div className="big num">{t.pts}<small>points</small></div></div>
       <div className="who"><span className="vs">vs {g.opp}</span><span className="when">{g.season}, Game {g.no}, {fmtDate(g.date)}{g.oppPts != null ? ` · Final score ${t.pts}–${g.oppPts}` : ''}</span></div>
       <div className="jres"><VideoBtn g={g} />{feat ? <span className={`tfeat ${feat[0]}`}>{BIC[feat[1]]}{feat[2]}</span> : null}<span className={`badge ${g.result}`}>{RES[g.result]}</span></div>
