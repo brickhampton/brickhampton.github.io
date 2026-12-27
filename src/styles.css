@@ -2008,3 +2008,10 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 #games > .ghead::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
   background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--hair)}
 @media (min-width:1100px){#games .sp{top:96px}}
+
+/* Game header: the blue wash and its hairline run the full width of the screen, past the page margins. */
+#s-game{overflow-x:hidden}
+#s-game .jersey{background:none;border-bottom-color:transparent;isolation:isolate}
+#s-game .jersey::before{content:"";position:absolute;top:0;bottom:-1px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
+  border-bottom:1px solid var(--hair);background:radial-gradient(80% 80% at 16% 50%,rgba(47,91,255,.26),rgba(47,91,255,.05) 60%,transparent 85%)}
+@media (min-width:768px){#s-game .jersey::before{background:radial-gradient(70% 85% at 18% 50%,rgba(47,91,255,.26),rgba(47,91,255,.05) 60%,transparent 88%)}}
