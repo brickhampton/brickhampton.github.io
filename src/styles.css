@@ -1894,6 +1894,16 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 /* From one player or game to the next: the page stays where it is and dissolves into the new one, nothing else moves. */
 .paging #s-game .jersey .vs,.paging #s-player .pstage .phop{view-transition-name:none}
 .paging::view-transition-old(root),.paging::view-transition-new(root){animation-duration:.26s;animation-delay:0s;animation-timing-function:ease-in-out}
+/* A swipe also drifts the page 14px the way the finger went; the pinned rows under the tabs stay still. */
+.nudge #s-player .gnav{view-transition-name:p-nav}
+.nudge #s-game .gbar.on{view-transition-name:g-bar}
+.nudge.at-top #s-game .gnav{view-transition-name:g-nav}
+.nudge::view-transition-image-pair(root){isolation:isolate}
+.nudge::view-transition-old(root),.nudge::view-transition-new(root){mix-blend-mode:plus-lighter;animation:nudgeOut .28s cubic-bezier(.3,0,.2,1) both}
+.nudge::view-transition-new(root){animation-name:nudgeIn}
+.nudge::view-transition-group(p-nav),.nudge::view-transition-group(g-bar),.nudge::view-transition-group(g-nav){animation-duration:.28s}
+@keyframes nudgeOut{to{opacity:0;transform:translateX(calc(var(--nudge) * -14px))}}
+@keyframes nudgeIn{from{opacity:0;transform:translateX(calc(var(--nudge) * 14px))}}
 /* Sheets leave with a short reverse of their entrance. On iPhone they dock to the bottom edge with a grab handle. */
 .panel .grab{display:none}
 .sheet.closing{animation:fadeOut var(--t-fast) var(--ease-in) forwards;pointer-events:none}
@@ -2105,9 +2115,8 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 /* iPhone: the same pinned row as iPad (round back arrow, small faces); the name slides in between them
    once the big name has scrolled past. Less space above the row and between it and the hero. */
 @media (max-width:700px){
-  #s-player .gnav{padding-block:8px;margin-block:-8px 0}
   #s-player .gnav .gnav-name{flex:0 1 auto;min-width:64px;max-width:40%;font-size:19px;padding-left:2px}
-  .player > .gnav + .phero{margin-top:-20px}
+  .player > .gnav + .phero{margin-top:-28px}
 }
 
 /* Game page slim bar: now on phones too, with a small round back arrow like the player page bar. */
@@ -2116,27 +2125,38 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .gbar-back svg{width:18px;height:18px}
 @media (hover:hover){.gbar-back:hover{background:#25272c}}
 @media (max-width:767px){
-  .gbar{height:52px;gap:8px}
+  .gbar{gap:8px}
   .gbar b.num{display:none}
   .gbar .o{font-size:18px;flex:0 1 auto}
   .gbar .w{font-size:12px}
   .gbar .badge{height:22px;font-size:10px;padding:0 8px}
-  .gbar .pager{height:36px}
-  .gbar .pager .btn{width:34px}
+  .gbar .pager .btn{width:36px}
 }
 
-/* Page nav pills (player and game pages) match the filter pills: 36px tall, 14px text.
-   The player page Back is a round arrow, and on phones its faces sit on the same row. */
-.gnav .btn{height:36px;font-size:14px}
-.gnav .btn.ghost{padding:0 14px 0 10px}
-.gnav .pager{height:36px}
-.gnav .pager .btn{height:30px}
-.gnav .pager #g-prev{padding:0 12px 0 10px}
-.gnav .pager #g-next{padding:0 10px 0 12px}
-.gnav .pager i{height:16px}
-.gnav #p-back{width:36px;padding:0;justify-content:center}
-.p-strip .av-wrap,.p-strip .p-subs{width:36px;height:36px}
-@media (max-width:600px){.gnav .pager #g-prev,.gnav .pager #g-next{width:34px}}
+/* One look for the controls under the tabs on every page: each bar is 56px tall, at the top of the page and when pinned,
+   and every pill in it is a filter pill (32px, 13px text, soft grey). The player page Back is a round arrow, and on
+   phones its faces sit on the same row. */
+:root{--bar:56px;--pill:32px}
+#games > .ghead,#stats > .ghead,#s-player .gnav,#s-game .gnav{height:var(--bar);padding-block:0;margin-block:-12px 0;align-items:center;flex-wrap:nowrap;box-sizing:border-box}
+/* These two pages start 4px higher than Games and Stats, so their row sits 4px lower to line up. */
+#s-player .gnav,#s-game .gnav{margin-top:-8px}
+#s-game .gnav{margin-bottom:-16px}
+.gbar{height:var(--bar)}
+.gnav .btn,.gnav .btn.ghost{height:var(--pill);padding:0 13px;font-size:13px;font-weight:400}
+.gnav .btn.ghost,.gnav .pager .btn,.gbar .pager .btn,.gbar-back{color:var(--stone)}
+.gnav .btn.ghost{padding-left:9px;box-shadow:none}
+.gnav .btn svg,.gbar .btn svg,.gbar-back svg{width:16px;height:16px}
+.gnav .pager,.gbar .pager{height:var(--pill);box-shadow:none}
+.gnav .pager .btn,.gbar .pager .btn{height:26px;position:relative}
+.gnav .pager i,.gbar .pager i{height:14px}
+.gnav .pager #g-prev{padding:0 11px 0 8px}
+.gnav .pager #g-next{padding:0 8px 0 11px}
+.gnav #p-back,.gbar-back{width:var(--pill);height:var(--pill);padding:0;justify-content:center;position:relative}
+/* Small to look at, still easy to tap: the touch area runs the height of the bar. */
+.gnav .btn::after,.gbar .btn::after,.gbar-back::after{content:"";position:absolute;inset:-12px 0}
+.gnav .btn{position:relative}
+.p-strip .av-wrap,.p-strip .p-subs{width:var(--pill);height:var(--pill)}
+@media (max-width:600px){.gnav .pager #g-prev,.gnav .pager #g-next{width:36px;padding:0}}
 @media (max-width:700px){
   .gnav:has(#p-back){flex-wrap:nowrap}
   .gnav .p-strip{order:0;width:auto;flex:1;min-width:0;gap:4px;padding:2px}
