@@ -2166,3 +2166,8 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 
 /* Game page: the slim bar's holder adds no extra gap under the nav row, so the score sits closer to All games. */
 @media (max-width:767px){.summary > .gbar-pin{margin-bottom:-30px}.summary > .jersey{padding-top:14px}}
+
+/* Player page: the season pills sit on the right, like the ones on Games and Stats. */
+.pscope{justify-content:flex-end}
+/* "More" is the same text size as the pills beside it. */
+.spick .chipsel select,.ctrl .chipsel select{font-size:13px}
