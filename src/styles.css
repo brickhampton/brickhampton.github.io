@@ -1855,7 +1855,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .gbar-pin{position:sticky;top:0;height:0;z-index:30;display:none}
 @media (min-width:768px){.gbar-pin{display:block}}
 .gbar{display:flex;align-items:center;gap:12px;height:56px;width:100vw;margin-left:calc(50% - 50vw);padding-inline:calc(50vw - 50%);box-sizing:border-box;
-  background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--hair);
+  background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--hair);
   transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform var(--t-base) var(--ease-out),opacity var(--t-fast)}
 .gbar.on{transform:none;opacity:1;pointer-events:auto}
 .gbar b{font-family:var(--cond);font-weight:700;font-size:30px;line-height:1}
@@ -2068,8 +2068,8 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 @media (max-width:600px){.rrow .rseg button{min-width:48px;height:42px}.rrow .go{grid-area:edit}}
 
 /* Games: the page title and season filters stay pinned at the top while the list scrolls under them. */
-#games > .ghead{position:sticky;top:0;z-index:6;padding-block:12px;margin-block:-12px 0;isolation:isolate}
-#games > .ghead::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
+#games > .ghead,#stats > .ghead{position:sticky;top:0;z-index:6;padding-block:12px;margin-block:-12px 0;isolation:isolate}
+#games > .ghead::before,#stats > .ghead::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
   background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--hair)}
 @media (min-width:1100px){#games .sp{top:96px}}
 
@@ -2119,3 +2119,18 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
   .pbar .p-strip .p-subs svg{width:16px}
 }
 @media (max-width:700px) and (prefers-reduced-motion:reduce){.pbar{transition:none}}
+
+/* Game page slim bar: now on phones too, with a small round back arrow like the player page bar. */
+@media (max-width:767px){.gbar-pin{display:block}}
+.gbar-back{flex:none;width:36px;height:36px;border-radius:999px;display:grid;place-items:center;background:var(--lift2);color:var(--bone);padding:0}
+.gbar-back svg{width:18px;height:18px}
+@media (hover:hover){.gbar-back:hover{background:#25272c}}
+@media (max-width:767px){
+  .gbar{height:52px;gap:8px}
+  .gbar b.num{display:none}
+  .gbar .o{font-size:18px;flex:0 1 auto}
+  .gbar .w{font-size:12px}
+  .gbar .badge{height:22px;font-size:10px;padding:0 8px}
+  .gbar .pager{height:36px}
+  .gbar .pager .btn{width:34px}
+}
