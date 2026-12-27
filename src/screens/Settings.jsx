@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { S, set, useStore } from '../lib/store.js';
 import { allGames, seasonList, seasonName, teamPts, fmtDate, RES, P, calc } from '../lib/core.js';
 import { isAdmin, lock, changePin, adminEdit, loadHistory } from '../lib/admin.js';
-import { Lock, Shield, X, SmallChev } from '../components/icons.jsx';
+import { Lock, Padlock, Shield, X, SmallChev } from '../components/icons.jsx';
 import { openSheet, closeSheet, useSave, errText } from '../components/Sheet.jsx';
 import { PinSheet } from '../components/PinSheet.jsx';
 import { Avatar } from '../components/Avatar.jsx';
@@ -164,7 +164,7 @@ const Hint = ({ long, short }) => <p className="hint"><span className="h-long">{
 const rowTap = fn => ({ className: 'tap', onClick: e => { if (!e.target.closest('button:not(.go), .dgrip, input, select')) fn(); } });
 const Go = ({ label, onClick, ...rest }) => <button className="go" aria-label={label} onClick={e => { e.stopPropagation(); onClick(); }} {...rest}><SmallChev /></button>;
 
-function Admin() {
+function Admin({ leaving, onLock }) {
   const s = useStore();
   const [open, setOpen] = useState({ subs: false, opps: false });
   const [err, setErr] = useState('');
@@ -213,12 +213,13 @@ function Admin() {
   const h = s.aHist || [];
   return <>
     <div className="ghead"><div><h1 className="page">Settings</h1></div><span className="grow" />
-      <span className="admin-on"><Shield />Admin mode on</span><button className="btn ghost sm" id="lock" onClick={lock}><Lock size={16} />Lock</button></div>
-    <p className="hint top">Locks after 15 minutes idle. To edit a game, tap <b>Edit game</b> on it, or its row in Results</p>
+      <div className={`adm-ctl${leaving ? ' locked' : ''}`}><span className="admin-on"><Shield />Admin mode on</span>
+        <button className="btn primary pill" id="lock" aria-label={leaving ? 'Locked' : 'Lock Admin mode'} aria-disabled={leaving} onClick={leaving ? undefined : onLock}><Padlock /><span aria-hidden="true">Lock<i>ed</i></span></button></div></div>
+    <p className={`hint top${leaving ? ' adm-out' : ''}`}>Locks after 15 minutes idle. To edit a game, tap <b>Edit game</b> on it, or its row in Results</p>
     {err && <p className="ferr" id="a-err">{err}</p>}
     <div className="sec set-sec"><h3>This device</h3><div className="card setgroup"><SoundCard /><RebCard /><ShotCard /></div></div>
-    <h2 className="set-h">Team admin</h2>
-    <div className="adm-grid">
+    <h2 className="set-h">Admin</h2>
+    <div className={`adm-grid${leaving ? ' adm-out' : ''}`} inert={leaving}>
       <div className="sec wide"><div className="card setgroup"><SubPagesCard onErr={setErr} /></div></div>
       <div className="sec"><h3>Seasons</h3><Hint long="New games go here, and Games and Stats open on it. Tap a season to make it current" short="Tap one to make it current" />
         <div className="card alist" id="a-seasons">{seasons}
@@ -342,16 +343,27 @@ function SupporterCard({ onErr }) {
     </div></div>;
 }
 
+// How long the Lock button's animation takes (.adm-ctl.locked in styles.css): snap shut, pulse, fade.
+const LOCK_MS = 1150;
+
 // Admin mode unlocks here with the PIN.
 export function Settings() {
   useStore();
-  if (!isAdmin()) return <>
+  // Tapping Lock locks straight away. The Admin page stays up only until the padlock has snapped shut and faded out.
+  const [leaving, setLeaving] = useState(false), [left, setLeft] = useState(false);
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(() => { setLeaving(false); setLeft(true); }, LOCK_MS);
+    return () => clearTimeout(t);
+  }, [leaving]);
+  const onLock = () => { setLeaving(true); sfx('lock', 150); lock(); };
+  if (!isAdmin() && !leaving) return <>
     <div className="ghead"><div><h1 className="page">Settings</h1></div></div>
     <div className="sec set-sec"><h3>This device</h3><div className="card setgroup"><SoundCard /><RebCard /><ShotCard /></div></div>
-    <h2 className="set-h">Team admin</h2>
-    <div className="card admin-lock"><div className="lock-ic"><Lock /></div>
+    <h2 className="set-h">Admin</h2>
+    <div className={`card admin-lock${left ? ' adm-in' : ''}`}><div className="lock-ic"><Lock /></div>
       <div><h3>Admin mode</h3><p className="hint">Record games, edit past games, players and opponents</p></div>
       <button className="btn primary pill" id="unlock" onClick={() => openSheet(<PinSheet />)}>Unlock with PIN</button></div>
   </>;
-  return <Admin />;
+  return <Admin leaving={leaving} onLock={onLock} />;
 }
