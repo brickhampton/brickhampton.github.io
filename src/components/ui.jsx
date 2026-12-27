@@ -67,6 +67,8 @@ export function Chart({ id, draw, deps, className = 'chart' }) {
     io.current?.disconnect();
     if (seen.current === S.nav || !window.IntersectionObserver || !el.getAnimations) return;
     const held = el.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition));
+    // Paging from another player or game: the chart is already drawn when the page dissolves in.
+    if (S.paged) { seen.current = S.nav; held.forEach(a => a.finish()); return; }
     held.forEach(a => a.pause());
     io.current = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;

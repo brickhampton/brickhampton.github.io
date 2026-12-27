@@ -18,7 +18,7 @@ export const S = {
   // team data
   roster: [], subs: [], games: [], seasons: [], current: null, opps: {},
   // navigation
-  screen: 'games', gamesSub: 'games', gameId: null, playerId: null, pFrom: null, pScope: null, homeTop: true, navTop: true, slide: 0, nav: 0,
+  screen: 'games', gamesSub: 'games', gameId: null, playerId: null, pFrom: null, pScope: null, homeTop: true, navTop: true, paged: null, nav: 0,
   // admin mode and the open sheet
   adminToken: null, adminAt: 0, sheet: null,
   ...freshUi(),
