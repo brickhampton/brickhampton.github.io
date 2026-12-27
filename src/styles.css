@@ -1653,12 +1653,12 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .fm-ember{opacity:0;animation:fmEmber 2.2s ease-out infinite}
 .fm-ember.e1{animation-delay:.6s}.fm-ember.e2{animation-delay:1.1s}.fm-ember.e3{animation-delay:1.6s}
 .fm-ember.e4{animation-delay:.3s}.fm-ember.e5{animation-delay:.85s}.fm-ember.e6{animation-delay:1.35s}
-.s3 .fm-ember,.s4 .fm-ember{animation-duration:1.5s}
+.s3 .fm-ember{animation-duration:1.5s}
 /* The flame flares up now and then, more often the hotter it gets. */
 .fm-flare{opacity:0;animation:fmFlare 6s steps(1) infinite}
-.s2 .fm-flare{animation-duration:4s}.s3 .fm-flare{animation-duration:2.6s}.s4 .fm-flare{animation-duration:1.6s}
+.s2 .fm-flare{animation-duration:4s}.s3 .fm-flare{animation-duration:1.6s}
 @keyframes fmFlare{0%,14%{opacity:1}16%,100%{opacity:0}}
-.s4 .fm-flare{animation-name:fmFlare4}
+.s3 .fm-flare{animation-name:fmFlare4}
 @keyframes fmFlare4{0%,22%{opacity:1}24%,100%{opacity:0}}
 @keyframes fmEmber{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(-7px)}}
 /* The one-line reason when the pet's tapped, over the player's head. */

@@ -126,12 +126,16 @@ test('Hot and cold form: levels, runs and missed games', () => {
   assert.equal(playerForm('me', games([3, 3]), later).level, 'neutral');
   assert.ok(playerForm('me', games([3, 3]), later).few);
   const hot = playerForm('me', games([3, 3, 3, 3, 3, 7, 7, 8, 8]), later);
-  assert.equal(hot.level, 'fire'); assert.equal(hot.hot, 4); assert.deepEqual(petOf(hot), { kind: 'flame', size: 4 });
+  assert.equal(hot.level, 'fire'); assert.equal(hot.hot, 4); assert.deepEqual(petOf(hot), { kind: 'flame', size: 3 });
   const cold = playerForm('me', games([4, 4, 4, 4, 4, 1, 0, 0]), later);
   assert.equal(cold.level, 'ice'); assert.equal(cold.cold, 3); assert.deepEqual(petOf(cold), { kind: 'snowman', size: 3 });
   assert.equal(playerForm('me', games([4, 4, 4, 4, 4, 4]), later).level, 'neutral');
   // Steady has no pet.
   assert.equal(petOf(playerForm('me', games([4, 4, 4, 4, 4, 4]), later)), null);
+  // Heating up turns into On fire at 3 hot games in a row, even below the On fire score, until they miss a game.
+  const three = [2, 5, 6, 4, 5, 5, 4, 6, 2, 5, 5, 5], run3 = playerForm('me', games(three), later);
+  assert.ok(run3.hot >= 3 && run3.f < .75, `hot ${run3.hot} f ${run3.f}`); assert.equal(run3.level, 'fire');
+  assert.notEqual(playerForm('me', games(three, 1), later).level, 'fire');
   // Missing games fades the form back toward neutral.
   const away = playerForm('me', games([3, 3, 3, 3, 3, 7, 7, 8, 8], 6), later);
   assert.equal(away.missed, 6); assert.equal(away.level, 'neutral'); assert.match(formReason(away)[1], /Missed the last 6 games/);

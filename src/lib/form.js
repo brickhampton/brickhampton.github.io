@@ -8,7 +8,7 @@ import { allGames, calc, perTxt } from './core.js';
 // Their own average is their last 15 games up to that point (all of them until they have 15), so it follows how
 // they're playing now, and a bench player's big night counts as much as a star's. Form is the last 3 games they
 // played, weighted 50 / 30 / 20 (latest first), and fades 25% toward neutral for every team game they've missed since. Fewer than 3 games is always neutral.
-export const WINDOW = 15, MIN_GAMES = 3, HOT = .3, FIRE = .75, MISS_FADE = .75;
+export const WINDOW = 15, MIN_GAMES = 3, HOT = .3, FIRE = .75, MISS_FADE = .75, FIRE_RUN = 3;
 const WEIGHTS = [.5, .3, .2];
 // The levels from hottest to coldest, with the score each one needs.
 export const LEVELS = { fire: 'On fire', heat: 'Heating up', neutral: 'Steady', cool: 'Cooling off', ice: 'Ice cold' };
@@ -50,17 +50,18 @@ export function playerForm(id, games = allGames()) {
   if (L.length < MIN_GAMES) return { level: 'neutral', f: 0, n: L.length, hot: 0, cold: 0, missed: 0, last: L.map(l => l.s.per).reverse(), few: true };
   const { f: raw, scores, sc } = formAt(L, i);
   const lastG = L[i].g, missed = games.length - 1 - games.indexOf(lastG);
-  const f = raw * MISS_FADE ** missed, level = levelOf(f);
-  const hot = run(L, i, sc, true), cold = run(L, i, sc, false);
+  const f = raw * MISS_FADE ** missed, hot = run(L, i, sc, true), cold = run(L, i, sc, false);
+  // Heating up turns into On fire at 3 hot games in a row too, as long as they haven't missed a game since.
+  const level = levelOf(f) === 'heat' && hot >= FIRE_RUN && !missed ? 'fire' : levelOf(f);
   return { level, f, n: L.length, hot, cold, missed, latest: scores[0], last: L.slice(-3).map(l => l.s.per).reverse() };
 }
 
-// Which pet stands beside the player, if any: a living flame when heating up (bigger with each hot game in a row, up
-// to 3) and a bigger one with a scarf and its arms up when on fire, a little plain snowman when cooling off, or a bigger snowman when ice cold (hat, scarf and arms
-// after 3 cold games in a row). Steady has no pet.
+// Which pet stands beside the player, if any: a living flame when heating up (bigger after 2 hot games in a row), a
+// bigger red one with a scarf when on fire, a little plain snowman when cooling off, or a bigger snowman when ice cold
+// (hat, scarf and arms after 3 cold games in a row). Steady has no pet.
 export function petOf(fm) {
-  if (fm.level === 'fire') return { kind: 'flame', size: 4 };
-  if (fm.level === 'heat') return { kind: 'flame', size: Math.min(3, Math.max(1, fm.hot)) };
+  if (fm.level === 'fire') return { kind: 'flame', size: 3 };
+  if (fm.level === 'heat') return { kind: 'flame', size: Math.min(2, Math.max(1, fm.hot)) };
   if (fm.level === 'ice') return { kind: 'snowman', size: fm.cold >= 3 ? 3 : 2 };
   if (fm.level === 'cool') return { kind: 'snowman', size: 0 };
   return null;
