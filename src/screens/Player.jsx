@@ -254,6 +254,21 @@ const COURT_HYPE = playerCourt({ hype: true });
 // A breakout game: the whole crowd goes off.
 const COURT_ELECTRIC = playerCourt({ electric: true });
 
+// The Back / players row stays pinned at the top while the page scrolls. Once the big name has gone
+// under it, the player's name slides into the row so it's always clear whose page this is.
+function PinName({ name }) {
+  const me = useRef(null), [on, setOn] = useState(false);
+  useEffect(() => {
+    const root = document.getElementById('s-player'), nav = me.current?.parentElement, hero = root?.querySelector('.phero .pname');
+    if (!root || !nav || !hero || !window.IntersectionObserver) return;
+    const io = new IntersectionObserver(([e]) => setOn(!e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top + 4), { root, threshold: 0, rootMargin: `-${nav.offsetHeight}px 0px 0px 0px` });
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => { me.current?.parentElement.classList.toggle('stuck', on); }, [on]);
+  return <span ref={me} className={`gnav-name${on ? ' on' : ''}`} aria-hidden={!on}>{name}</span>;
+}
+
 export function Player() {
   const games = allGames();
   const id = S.playerId && hasPage(S.playerId) ? S.playerId : statPlayers()[0], p = P(id);
@@ -379,7 +394,7 @@ export function Player() {
   return <>
     <div className="gnav">
       <button className="btn ghost" id="p-back" onClick={backTo}><Back />Back</button>
-      <span className="grow" />
+      <PinName key={id} name={p.name} />
       <div className="p-strip" role="list" aria-label="Players">{strip.map(x => (
         <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope, slide: strip.indexOf(x) > strip.indexOf(id) ? 1 : -1 })}><Avatar id={x} /></button>))}
         {S.subPages && <button role="listitem" className="p-subs" id="p-subs" aria-current={!starter} aria-label={starter ? 'Subs' : `Subs (now showing ${p.name})`} title="Subs" onClick={() => openSubs(id)}>{starter ? <Dots /> : <Avatar id={id} />}</button>}</div>

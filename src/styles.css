@@ -2022,3 +2022,14 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 .sflip-card > .stile.back{transform:rotateY(180deg);animation:none}
 .sflip:nth-child(n+7) .stile{animation-delay:.06s}
 .sflip{transition:transform .22s var(--ease-out)}
+
+/* Player page: Back and the player avatars stay pinned at the top while the page scrolls under them (like Games).
+   The blurred black strip and the player's name only show once the big name has scrolled away. */
+#s-player .gnav{position:sticky;top:0;z-index:20;padding-block:8px 10px;margin-block:-8px 0;isolation:isolate}
+#s-player .gnav::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;opacity:0;transition:opacity .2s;
+  background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--hair)}
+#s-player .gnav.stuck::before{opacity:1}
+.gnav-name{flex:1;min-width:0;font-family:var(--cond);font-weight:700;font-size:24px;line-height:1;text-transform:uppercase;letter-spacing:.01em;padding-left:6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .25s var(--ease-out);pointer-events:none}
+.gnav-name.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.gnav-name,#s-player .gnav::before{transition:none}}
