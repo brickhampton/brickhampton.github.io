@@ -33,12 +33,16 @@ const TWO = [[180, 352], [420, 520]];
 const between = ([a, b]) => Math.round(a + Math.random() * (b - a));
 let blockN = 0; // blocks alternate: one hand, then both hands, then one hand...
 const twoSpot = () => between(TWO[Math.random() < .5 ? 0 : 1]);
-// The ball and hoop are drawn in the same flat pixel style as the players (3 screen units to a pixel).
-const PX = 3, BALL_D = BALL.map(([o, w], j) => `M${o} ${j}h${w}v1h${-w}z`).join('');
+// The ball and hoop are drawn in the same flat pixel style as the players as the players.
+// The flying ball is drawn at the size of a player's own pixels, so it never changes size as it leaves or meets a hand.
+const UNIT = 104 / 34, PX = UNIT * SC, BALL_D = BALL.map(([o, w], j) => `M${o} ${j}h${w}v1h${-w}z`).join('');
 // The net is drawn frame by frame: hanging at rest, pulled long and thin as the ball drops through, then its hem flicking out.
 // Each frame lists how many squares wide each row is, top to bottom.
 const netPath = rows => rows.map((n, j) => Array.from({ length: n }, (_, i) => (i + j) % 2 ? '' : `M${542 - n * 2 + i * 4} ${73 + j * 4}h3v3h-3z`).join('')).join('');
 const NET_FRAMES = [[12, 11, 10, 9, 8, 7, 6, 5], [12, 10, 9, 8, 7, 6, 6, 5, 5, 4], [12, 11, 10, 9, 8, 8, 9]].map(netPath);
+// The hoop's arm and brace, stepped in square pixels like everything else on the court: [x, y, w, h] blocks.
+const ARM = Array.from({ length: 15 }, (_, i) => [580 + i * 3, 69 + Math.round(i * 20 / 45) * 3, 3, 6]);
+const BRACE = Array.from({ length: 16 }, (_, i) => [600 + Math.round((15 - i) * 12 / 48) * 3, 87 + i * 3, 3, 3]);
 const MATE = { v: 2, skin: '#d9b48e', hair: '#2e2e33', style: 3 }; // a short fringe
 // The crowd behind the courtside boards: one sparse row of soft, dim figures in muted colours (never the team's blue),
 // so they sit back in the dark and the player stays the focus. Most fans get up for a made 2; every third fan is one
@@ -103,7 +107,7 @@ function makeStage() {
     const id = actor?.dataset.id; if (!id) return;
     setTimeout(() => {
       if (!actor || actor.dataset.id !== id) return;
-      const body = actor.querySelector('.body'), f = figure(P(id), { stage: true, pose });
+      const body = actor.querySelector('.body'), f = figure(P(id), { stage: true, pose, turned });
       body.innerHTML = turned ? `<g transform="translate(100 0) scale(-1 1)">${f}</g>` : f;
       after?.();
       clearTimeout(actor._pose);
@@ -122,7 +126,7 @@ function makeStage() {
   function holdBall(x, y) {
     const f = actor?.querySelector('.av-fig'); if (!f) return;
     const g = document.createElementNS(NS, 'g');
-    g.setAttribute('transform', `translate(${(x - actorX + 50 * SC) / SC} ${(y - FLOOR + 104 * SC) / SC}) scale(${PX / SC})`);
+    g.setAttribute('transform', `translate(${(x - actorX + 50 * SC) / SC} ${(y - FLOOR + 104 * SC) / SC}) scale(${UNIT})`);
     g.innerHTML = `<path d="${BALL_D}" fill="${BALL_C}" transform="translate(-3.5 -3)" shape-rendering="crispEdges"/>`;
     f.appendChild(g);
   }
@@ -149,7 +153,11 @@ function makeStage() {
     return pts;
   }
   const tf = p => ({ transform: `translate(${p[0]}px,${p[1]}px)`, opacity: p[3] ?? 1 });
-  const fly = (el, pts, duration, easing = 'linear', delay = 0) => el.animate(pts.map(tf), { duration, easing, delay, fill: 'both' });
+  // A ball that waits for the player to get to their spot stays hidden until it moves.
+  const fly = (el, pts, duration, easing = 'linear', delay = 0) => {
+    if (delay) el.style.opacity = 0;
+    return el.animate(pts.map(tf), { duration, easing, delay, fill: delay ? 'forwards' : 'both' });
+  };
   const then = (anim, fn) => { anim.finished.then(fn).catch(() => {}); };
   // A made shot: the net's three drawn frames, one after another.
   let netT = [];
@@ -194,7 +202,8 @@ function makeStage() {
     setTimeout(() => {
       const bl = actor?.dataset.id === id && actor.querySelector('.av-ball'); if (!bl) return;
       const drop = parseFloat(bl.style.getPropertyValue('--drop')) || 20;
-      bl.animate([{ transform: 'none' }, { transform: `translateY(${drop}px)` }, { transform: 'none' }], { duration: BOUNCE, iterations: n, easing: 'cubic-bezier(.5,0,.5,1)' });
+      // Speeding up into the floor, slowing down into the hand.
+      bl.animate([{ transform: 'none', easing: 'cubic-bezier(.55,0,1,.45)' }, { transform: `translateY(${drop}px)`, easing: 'cubic-bezier(0,.55,.45,1)' }, { transform: 'none' }], { duration: BOUNCE, iterations: n });
     }, delay);
   }
   // Each play's sounds, timed to land with the animation: the swish as the ball drops through, the clank as it hits the rim.
@@ -242,7 +251,6 @@ function makeStage() {
         // The miss comes in from the left and clanks off the front of the rim, then pops up high and drops into both
         // hands at the top of the jump; the ball is then drawn into the figure so it comes down with them.
         const hold = () => holdBall(actorX + 2, HAND_Y - 24);
-        b.style.visibility = 'hidden'; setTimeout(() => { b.style.visibility = ''; }, 140);
         then(fly(b, [...arc(RX - 60, RY - 6, RX - 14, RY, 8, 4, 120).slice(0, -1), ...arc(RX - 14, RY, 472, HAND_Y - 46, 22, 8, -200, 120)], 420, 'linear', 140), () => {
           b.remove(); if (!mine()) return; hold();
           actorPose('catch', 520, 250, true, hold); actorPose('catch', 770, 380, false, hold);
@@ -264,13 +272,19 @@ function makeStage() {
       }
       case 'AS': { // the player threads a pass to a teammate who finishes
         const x = SPOT[k];
-        const mate = mk('g', {}); mate.innerHTML = `<g transform="translate(${440 - 50 * SC} ${FLOOR - 104 * SC}) scale(${SC})">${figure({ ...MATE, num: '' }, { stage: true, pose: 'catch' })}</g>`;
+        const mate = mk('g', {}), matePose = pose => { mate.innerHTML = `<g transform="translate(${440 - 50 * SC} ${FLOOR - 104 * SC}) scale(${SC})">${figure({ ...MATE, num: '' }, { stage: true, pose })}</g>`; };
+        matePose('catch');
         mate.animate([{ opacity: 0 }, { opacity: .9, offset: .2 }, { opacity: .9, offset: .8 }, { opacity: 0 }], { duration: 900, fill: 'forwards' }); setTimeout(() => mate.remove(), 950);
-        const trail = mk('path', { d: `M${x + 20} ${HAND_Y + 10} Q300 ${HAND_Y - 46} 442 ${HAND_Y - 24}`, stroke: '#ee6018', 'stroke-width': 2, fill: 'none', 'stroke-dasharray': '3 7', 'stroke-linecap': 'round' });
-        trail.animate([{ opacity: 0 }, { opacity: .9, offset: .3 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }); setTimeout(() => trail.remove(), 750);
+        // The dotted line is left behind by the ball: each dot shows once the pass has gone by, then fades.
+        const trail = mk('g', { fill: '#ee6018', 'shape-rendering': 'crispEdges' }), path = arc(x + 20, HAND_Y + 10, 442, HAND_Y - 24, 28, 26);
+        path.slice(1, -1).forEach(([px, py], i) => {
+          const at = D + 320 * (1 - (1 - (i + 1) / 26) ** .6) + 25;
+          mk('rect', { x: Math.round(px) - 2, y: Math.round(py) - 1, width: 4, height: 2, opacity: 0 }, trail).animate([{ opacity: .9 }, { opacity: .9, offset: .4 }, { opacity: 0 }], { duration: 420, delay: at });
+        });
+        setTimeout(() => trail.remove(), 950);
         const b = ball(); actorMood('celebrate', D);
         // The pass lands on top of the teammate's raised hands, and they lay it in from there.
-        then(fly(b, arc(x + 20, HAND_Y + 10, 442, HAND_Y - 24, 28, 10, 420), 320, 'ease-out', D), () => then(fly(b, arc(442, HAND_Y - 24, RX, RY - 2, 30, 8, 200, 420), 260), () => { ripple(); then(fly(b, [[RX, RY - 2], [RX, 110, 0, 0]], 220, 'ease-in'), () => b.remove()); }));
+        then(fly(b, arc(x + 20, HAND_Y + 10, 442, HAND_Y - 24, 28, 10, 420), 320, 'ease-out', D), () => { matePose('shoot'); setTimeout(() => matePose('catch'), 260); then(fly(b, arc(442, HAND_Y - 24, RX, RY - 2, 30, 8, 200, 420), 260), () => { ripple(); then(fly(b, [[RX, RY - 2], [RX, 110, 0, 0]], 220, 'ease-in'), () => b.remove()); }); });
         setTimeout(() => pop('Dime', 300, 40, '#eeeeee', 18), 160); break;
       }
       case 'ST': { // an opponent dribbles in, the player pokes the ball loose, scoops it up and takes off the other way
@@ -297,7 +311,7 @@ function makeStage() {
         setTimeout(() => pop('Rejected!', SPOT.BK, 34, '#eeeeee', 18), 280); break;
       }
       case 'TO': { // off the foot: on a dribble the ball comes down on the player's shoe and squirts away to the right
-        const x = SPOT[k], G = FLOOR - 9, H = FLOOR - 24, hx = x + 22, sel0 = sel;
+        const x = SPOT[k], G = FLOOR - 7, H = FLOOR - 24, hx = x + 22, sel0 = sel;
         actorPose('dribble', 0, 400); dribbles(0, 2);
         setTimeout(() => {
           if (actor?.dataset.id !== sel0) return;
@@ -306,7 +320,7 @@ function makeStage() {
           b.firstChild.animate([{ fill: BALL_C }, { fill: '#8a8380' }], { duration: 400, delay: 160, fill: 'forwards' });
           then(b.animate([
             { transform: `translate(${hx}px,${H}px)`, easing: 'cubic-bezier(.5,0,1,1)' },
-            { transform: `translate(${x + 14}px,${G - 4}px)`, offset: .07, easing: 'cubic-bezier(0,.4,.5,1)' },
+            { transform: `translate(${x + 14}px,${G - 3}px)`, offset: .07, easing: 'cubic-bezier(0,.4,.5,1)' },
             { transform: `translate(${x + 48}px,${G - 14}px)`, offset: .15, easing: 'cubic-bezier(.5,0,.8,.6)' },
             { transform: `translate(${x + 80}px,${G}px)`, offset: .23, easing: 'cubic-bezier(.2,.6,.5,1)' },
             { transform: `translate(${x + 102}px,${G - 6}px)`, offset: .29, easing: 'cubic-bezier(.5,0,.8,.6)' },
@@ -504,9 +518,9 @@ export function Entry() {
                 <rect x="592" y="132" width="48" height="36" fill="#e8e6e3" /><rect x="592" y="162" width="48" height="6" fill="#c4c1bd" /><rect x="592" y="132" width="48" height="3" fill="#f7f6f4" />
                 <rect x="616" y="98" width="14" height="34" fill="#e8e6e3" /><rect x="626" y="98" width="4" height="34" fill="#c4c1bd" />
               </g>
-              <g fill="none" strokeLinecap="square" strokeLinejoin="round">
-                <path d="M623 100 L623 92 L580 72" stroke="#e8e6e3" strokeWidth="7" /><path d="M626 96 L582 76" stroke="#c4c1bd" strokeWidth="2" />
-                <path d="M600 132 L612 84" stroke="#d9d6d2" strokeWidth="2.5" />
+              <g shapeRendering="crispEdges">
+                {BRACE.map(([x, y, w, h]) => <rect key={y} x={x} y={y} width={w} height={h} fill="#d9d6d2" />)}
+                {ARM.map(([x, y, w, h]) => <g key={x}><rect x={x} y={y} width={w} height={h} fill="#e8e6e3" /><rect x={x} y={y + h} width={w} height="2" fill="#c4c1bd" /></g>)}
               </g>
               <g shapeRendering="crispEdges">
                 <rect x="566" y="22" width="8" height="52" fill="#d8dde3" opacity=".9" /><rect x="574" y="22" width="2" height="52" fill="#f2f2f2" />
@@ -514,18 +528,18 @@ export function Entry() {
                 <rect x="560" y="66" width="7" height="6" fill="#ee6018" />
               </g>
               <g id="rim" shapeRendering="crispEdges"><rect x="517" y="69" width="50" height="4" fill="#ee6018" /></g>
+              <g id="actor-wrap" />
+              <g id="fx" />
+              {/* The net hangs in front of the ball, so a made shot drops through it. */}
               <g id="net" shapeRendering="crispEdges">
                 {NET_FRAMES.map((d, i) => <path key={i} d={d} fill="#e8e6e3" visibility={i ? 'hidden' : 'visible'} />)}
               </g>
-              <g id="actor-wrap" />
-              <g id="fx" />
             </svg>
             <div className="caption idle" id="cap"><span className="cn" id="cap-n">Ready</span><span className="ca"><span id="cap-a">Select a player, then an action</span><span className="cd" id="cap-d" /></span></div>
-            {toast && (
-              <button className={`toast${toast.show ? ' show' : ''}`} id="toast" type="button" key={toast.n} aria-label={`Undo ${P(toast.ev.pid)?.name} ${A[toast.ev.a].label}`}
-                onClick={e => { e.stopPropagation(); hideToast(); remove(toast.ev.id, 'Undid'); }}>
-                <UndoIcon size={15} /><span>Undo</span><em>{A[toast.ev.a].label}</em><i className="tbar" /></button>
-            )}
+            {/* One pill that stays put: it slides in on the first tap, then just changes its words and restarts its countdown. */}
+            <button className={`toast${toast?.show ? ' show' : ''}`} id="toast" type="button" tabIndex={toast?.show ? undefined : -1} aria-label={toast ? `Undo ${P(toast.ev.pid)?.name} ${A[toast.ev.a].label}` : 'Undo'}
+              onClick={e => { e.stopPropagation(); if (!toast?.show) return; hideToast(); remove(toast.ev.id, 'Undid'); }}>
+              <UndoIcon size={15} /><span>Undo</span><em>{toast ? A[toast.ev.a].label : ''}</em><i className="tbar" key={toast?.n || 0} /></button>
           </div>
           <div className="kpad">
             <div className="khead" id="khead">{R.sel ? <><b>{P(R.sel).name} #{numOf(R.sel)}</b><span>Counts on keys are his so far</span></> : <span>Pick a player, then an action</span>}</div>

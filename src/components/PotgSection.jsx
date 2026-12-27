@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { P, numIn, perTxt, perCls } from '../lib/core.js';
 import { sfx } from '../lib/sfx.js';
 import { figure, cleanLook, pxShadow, trickExtras, CASH } from '../lib/avatar.js';
-import { backdrop, randomBackdrop, BACKDROPS, LIGHT } from '../lib/potgBg.js';
+import { backdrop, randomBackdrop, BACKDROPS, LIGHT, PX } from '../lib/potgBg.js';
 import { playerOfGame, potgShort } from '../lib/potg.js';
 
 // The dance, one frame a beat-and-a-half: [pose, body x, body y, head x], in sprite pixels.
@@ -41,11 +41,18 @@ const CELEBRATE = [['down', 0, 1, 0], ['fist2', 0, -3, 0], ['fist2', 0, -6, 0], 
   ['down', 0, 1, 0], ['fist2', 0, -3, 0], ['fist2', 0, -6, 0], ['fist2', 0, -4, 0], ['fist2', 0, 0, 0]];
 // The clock ticks every 160 ms. A tap's celebration moves every tick, idle frames and tricks every 2, the after-a-loss nod every 3.
 const BEAT = 160, U = 104 / 34;
-// A burst of confetti from the player's middle, for a tap.
+// Poses with a ball in the hand. A ball never just appears or vanishes: a trick that uses one opens and closes with a
+// frame of the ball held at the chest.
+const WITH_BALL = new Set(['dribble', 'dribbleL', 'spin', 'ball']), HOLD = ['ball', 0, 0, 0];
+for (const k of ['spin', 'behind', 'bounce', 'look']) TRICKS[k] = [HOLD, ...TRICKS[k].filter(([pose]) => pose !== 'down'), HOLD];
+// A burst of confetti for a tap, from just above the player's head, up and out so it never crosses the face. Every piece
+// is one of the scene's pixels (or two side by side) and moves a whole pixel at a time.
 const POP = (() => {
   let s = 3, out = ''; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, cols = ['#2f55d4', '#4f7cff', '#ffffff', '#e9b949', '#f4d37c', '#ff8080'];
-  for (let i = 0; i < 30; i++) { const a = rnd() * Math.PI * 2, d = 40 + rnd() * 50, z = 2.5 + Math.round(rnd() * 2);
-    out += `<rect class="pg-pop" x="130" y="170" width="${z}" height="${z}" fill="${cols[i % cols.length]}" style="--dx:${(Math.cos(a) * d * 1.3).toFixed(0)}px;--dy:${(Math.sin(a) * d - 20).toFixed(0)}px"/>`; }
+  for (let i = 0; i < 30; i++) {
+    const side = i % 2 ? 1 : -1, nx = 3 + Math.round(rnd() * 27), ny = 4 + Math.round(rnd() * 12), c = Math.round(rnd() * 8) - 4;
+    out += `<g class="pg-pop" style="--nx:${nx};--dx:${(side * nx * PX).toFixed(2)}px"><rect x="${(130 + c * PX).toFixed(2)}" y="${(226 - 37 * PX).toFixed(2)}" width="${((i % 4 ? 1 : 2) * PX).toFixed(2)}" height="${PX.toFixed(2)}" fill="${cols[i % cols.length]}" shape-rendering="crispEdges" style="--ny:${ny};--dy:${(-ny * PX).toFixed(2)}px"/></g>`;
+  }
   return out;
 })();
 
@@ -102,8 +109,10 @@ export function PotgSection({ g, games }) {
   // Tap to celebrate: a double fist pump with a jump, a pop of confetti and a cheer.
   // After a loss a tap gets a shrug: no jump, confetti, smile or cheer.
   const tap = () => {
-    if (calm) { if (!reduced) start(TRICKS.shrug, 2, false); return; }
-    sfx('cheer'); if (reduced) { setGrin(true); setTimeout(() => setGrin(false), 1500); return; } start(CELEBRATE, 1, true); setParty(x => x + 1);
+    // Caught mid-trick with the ball: it comes back to the chest for a beat first, so the shrug itself never has one.
+    const held = WITH_BALL.has(pose) ? [HOLD] : [];
+    if (calm) { if (!reduced) start([...held, ...TRICKS.shrug], 2, false); return; }
+    sfx('cheer'); if (reduced) { setGrin(true); setTimeout(() => setGrin(false), 1500); return; } start([...held, ...CELEBRATE], 1, true); setParty(x => x + 1);
   };
   // Glasses wearers keep their normal eyes and get a glint on the lenses instead (see figure in avatar.js).
   const smile = grin;
@@ -136,7 +145,7 @@ export function PotgSection({ g, games }) {
         </button>
         <div className="potg-txt">
           <div className="potg-kick">Player of the game</div>
-          <div className="potg-name">{p.name}<span className={`potg-per ${perCls(s.per)}`}>{perTxt(s.per, true)} PER</span></div>
+          <div className="potg-name">{p.name}<span className={`potg-per ${perCls(s.per)}`}>{perTxt(s.per)} PER</span></div>
           <div className="potg-line">{line.map(([k, l]) => <div key={k}><b className="num">{s[k]}</b><span>{l}</span></div>)}</div>
           <p className="potg-why">{potgShort(potg, g)}</p>
         </div>

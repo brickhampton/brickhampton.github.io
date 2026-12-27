@@ -17,13 +17,14 @@ let lastTap = null, lastAt = 0;
 if (typeof addEventListener === 'function') addEventListener('pointerdown', e => { lastTap = e.target; lastAt = performance.now(); }, true);
 const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Drill-ins morph: a game row's score, opponent and result move into the game header, and a tapped avatar grows into
+// Drill-ins morph: a game row's opponent moves into the game header (the score and result fade in
+// place, because they would cross the name on the way), and a tapped avatar grows into
 // the player's stage. Each pair shares a view-transition-name: set here on the tapped element, and in CSS on the new screen.
 function morphFrom(screen) {
   if (!lastTap?.isConnected || performance.now() - lastAt > 1500) return null;
   if (screen === 'game') {
     const row = lastTap.closest('.grow-row');
-    return row && [[row.querySelector('.pts'), 'g-pts'], [row.querySelector('.opp'), 'g-opp'], [row.querySelector('.badge'), 'g-res']].filter(([el]) => el);
+    return row && [[row.querySelector('.opp'), 'g-opp']].filter(([el]) => el);
   }
   if (screen === 'player') {
     const av = lastTap.closest('[data-av], [data-op]');

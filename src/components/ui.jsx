@@ -56,13 +56,29 @@ export function EmptyState({ title, text, children, small }) {
 }
 
 // A chart drawn by one of the SVG functions in lib/charts.js. It redraws when its inputs change or the window resizes.
+// Each visit, its draw-in waits until about a third of the chart is on screen; after that a new stat or season draws straight away.
 export function Chart({ id, draw, deps, className = 'chart' }) {
   const ref = useRef(null);
   const drawRef = useRef(draw); drawRef.current = draw;
-  useLayoutEffect(() => { if (ref.current) drawRef.current(ref.current); }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  const seen = useRef(null), io = useRef(null);
+  const paint = () => {
+    const el = ref.current; if (!el) return;
+    drawRef.current(el);
+    io.current?.disconnect();
+    if (seen.current === S.nav || !window.IntersectionObserver || !el.getAnimations) return;
+    const held = el.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition));
+    held.forEach(a => a.pause());
+    io.current = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.current.disconnect(); seen.current = S.nav; held.forEach(a => a.play());
+    }, { threshold: .3 });
+    io.current.observe(el);
+  };
+  useLayoutEffect(paint, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => () => io.current?.disconnect(), []);
   useLayoutEffect(() => {
     let t, w = window.innerWidth;
-    const on = () => { clearTimeout(t); t = setTimeout(() => { if (ref.current && window.innerWidth !== w) { w = window.innerWidth; drawRef.current(ref.current); } }, 150); };
+    const on = () => { clearTimeout(t); t = setTimeout(() => { if (ref.current && window.innerWidth !== w) { w = window.innerWidth; paint(); } }, 150); };
     addEventListener('resize', on);
     return () => { removeEventListener('resize', on); clearTimeout(t); };
   }, []);

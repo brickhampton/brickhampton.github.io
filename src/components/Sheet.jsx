@@ -28,7 +28,7 @@ export function SheetRoot() {
     if (live) { setShown(live); setClosing(false); return; }
     if (!shown) return;
     setClosing(true);
-    const t = setTimeout(() => { setShown(null); setClosing(false); }, 220);
+    const t = setTimeout(() => { setShown(null); setClosing(false); }, 270);
     return () => clearTimeout(t);
   }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -52,8 +52,9 @@ export function SheetRoot() {
   const up = () => {
     const d = drag.current; drag.current = null; if (!d) return;
     const el = panel.current, v = d.dy / Math.max(1, performance.now() - d.t);
+    // Closing carries on from where the finger let go; otherwise the sheet springs back up.
+    if (d.dy > el.offsetHeight / 3 || (d.dy > 30 && v > .5)) { el.style.setProperty('--dy', `${d.dy}px`); closeSheet(); return; }
     el.style.transition = ''; el.style.transform = '';
-    if (d.dy > el.offsetHeight / 3 || (d.dy > 30 && v > .5)) closeSheet();
   };
   const sh = shown;
   return (

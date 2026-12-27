@@ -65,9 +65,11 @@ export function flashes({ x0, x1, y0, y1, n = 10, seed = 11 }) {
 }
 
 // A stadium hoop: backboard, rim and net on a charcoal stanchion with a padded base, so it sits back in the dim arena.
+// dim darkens the steel (which stays solid) and lets the glass, lines and net sit back.
 export function hoop(c, { dim = 1, glass = '#d8e2f5' } = {}) {
   const P = (X, z, Y) => c.pt(X, z, Y), q = pts => c.poly(pts);
   const S = { base: '#22252e', baseS: '#14161c', baseT: '#2f3340', post: '#3a3f4d', postS: '#23262f', pad: '#22252e' };
+  for (const k in S) S[k] = '#' + [1, 3, 5].map(i => Math.round(parseInt(S[k].slice(i, i + 2), 16) * dim).toString(16).padStart(2, '0')).join('');
   // A padded base on the floor behind the baseline, a thick post at its front that stops below the board, an arm
   // angling up and forward from its top to the padded bottom of the board, and a diagonal brace from the base to the arm.
   const bw = 0.9, z0 = -3.4, z1 = -0.9, bh = 1.05, pw = 0.26, pz = -1.3, py = 2.15, ax = .17, az = 1.1, ay = 2.86;
@@ -87,14 +89,14 @@ export function hoop(c, { dim = 1, glass = '#d8e2f5' } = {}) {
   const rim = c.line(c.arc(0, 1.575, .23, 0, Math.PI * 2, 1, 3.05, 36));
   const net = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return c.line([[.23 * Math.sin(a), 1.575 + .23 * Math.cos(a), 3.05], [.13 * Math.sin(a + .4), 1.575 + .13 * Math.cos(a + .4), 2.62]]); }).join('')
     + c.line(c.arc(0, 1.575, .13, 0, Math.PI * 2, 1, 2.62, 24));
-  return `<g opacity="${dim}">
+  return `<g>
     <polygon points="${top}" fill="${S.baseT}"/><polygon points="${front}" fill="${S.base}"/><polygon points="${shade}" fill="${S.baseS}"/>
     <path d="M${f1(b0[0])} ${f1(b0[1])}L${f1(b1[0])} ${f1(b1[1])}" stroke="${S.postS}" stroke-width="${f1(sw)}"/>
     <polygon points="${post}" fill="${S.post}"/><polygon points="${postS}" fill="${S.postS}"/>
     <polygon points="${armMid}" fill="${S.postS}"/><polygon points="${armT}" fill="${S.post}"/>
     <polygon points="${boardPad}" fill="${S.pad}"/>
-    <polygon points="${board}" fill="${glass}" fill-opacity=".22" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"/>
+    <g opacity="${dim}"><polygon points="${board}" fill="${glass}" fill-opacity=".22" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"/>
     <polygon points="${box}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.3"/>
     <path d="${net}" stroke="#fff" stroke-opacity=".7" stroke-width=".9" fill="none"/>
-    <path d="${rim}" stroke="#ee6018" stroke-width="2.4" fill="none"/></g>`;
+    <path d="${rim}" stroke="#ee6018" stroke-width="2.4" fill="none"/></g></g>`;
 }

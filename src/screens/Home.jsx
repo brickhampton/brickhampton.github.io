@@ -25,6 +25,9 @@ function rows(ids) {
   return { back, front };
 }
 
+// One sprite pixel as a share of a player's box: 104 / 34 of the 100 units it is wide.
+const SPX = 104 / 34 / 100;
+
 // Championship photo drawn from the same avatars as the rest of the app.
 // The stage is drawn around the players at whatever shape the screen is, so the photo always fills it.
 function homeScene(cw, ch) {
@@ -54,7 +57,7 @@ function homeScene(cw, ch) {
     const fist = POSE.hold[id] ? '' : ['fist', 'fistL', 'fist2'].map(k => `<g class="hf hf-${k}">${figure(P(id), { stage: true, pose: k })}</g>`).join('');
     // The trophy and ball holders get their own: lifting the trophy overhead, or bouncing the ball and spinning it.
     const own = (HELD[POSE.hold[id]] || []).map(([k, pose]) => `<g class="hx hx-${k}">${figure(P(id), { stage: true, pose })}${k === 't-raise' ? raisedTrophy(P(id)) : ''}</g>`).join('');
-    return `<g class="hp alive" style="${st}">${svg(`${pxShadow(50, 103.5, 22, 104 / 34)}<g class="hpt${fist ? ' can-fist' : ''}" data-id="${id}"${own ? ` data-own="${HELD[POSE.hold[id]].map(([k]) => k).join(' ')}"` : ''} role="button" aria-label="${esc(P(id).name)}"><rect x="27" y="10" width="46" height="94" fill="transparent"/><g class="hb">${body}</g>${fist}${own}</g>`)}</g>`; };
+    return `<g class="hp alive" style="--u:${(w * SPX).toFixed(2)}px;${st}">${svg(`${pxShadow(50, 103.5, 22, 104 / 34)}<g class="hpt${fist ? ' can-fist' : ''}" data-id="${id}"${own ? ` data-own="${HELD[POSE.hold[id]].map(([k]) => k).join(' ')}"` : ''} role="button" aria-label="${esc(P(id).name)}"><rect x="27" y="10" width="46" height="94" fill="transparent"/><g class="hb">${body}</g>${fist}${own}</g>`)}</g>`; };
   const COLS = ['#4f7cff', '#eeeeee', '#e9b949', '#9db4ff', '#f4d37c', '#2f55d4'];
   const n = Math.min(110, Math.round(54 * vw * (Math.min(vb, 470) - vy) / (800 * 470)));
   // Confetti in front of the team stays clear of the players, so none of it covers a face.
@@ -80,7 +83,10 @@ function homeScene(cw, ch) {
   const { back, front } = rows(ids);
   // Huddled: the back row stands shoulder to shoulder at slightly different depths, and the front row stands close in
   // front of them, in the gaps. Players nearer the middle are drawn last, so they overlap the ones beside them.
-  const BW = 132, BT = 116, FW = 156, FT = 178, STAGGER = [4, -3, 2, -4, 3, -2];
+  // The players are sized so that one of their pixels is a whole number of the screen's, which keeps them all square and
+  // the same; their feet stay where they were.
+  const zoom = cw / vw * (A < 1 ? 1.3 : 1) * (globalThis.devicePixelRatio || 1), snap = w => Math.max(1, Math.round(w * SPX * zoom)) / zoom / SPX;
+  const BW = snap(132), BT = 116 + (132 - BW) * 1.035, FW = snap(156), FT = 178 + (156 - FW) * 1.035, SW = snap(SUP.w), STAGGER = [4, -3, 2, -4, 3, -2];
   const bx = i => 400 + (i - (back.length - 1) / 2) * Math.min(70, 560 / Math.max(1, back.length - 1));
   const fx = i => 400 + (i - (front.length - 1) / 2) * Math.min(76, 520 / Math.max(1, front.length - 1));
   const inward = (list, x) => list.map((id, i) => [id, i]).sort((a, b) => Math.abs(x(b[1]) - 400) - Math.abs(x(a[1]) - 400));
@@ -89,7 +95,7 @@ function homeScene(cw, ch) {
   const ball = has('ball') ? '' : `<g transform="translate(108 386)">${pxShadow(0, 24, 18, 4)}<circle r="21" fill="#ee6018"/><path d="M-21 0h42M0-21v42M-14.5-14.5q8.5 14.5 0 29M14.5-14.5q-8.5 14.5 0 29" stroke="#2a1206" stroke-width="2.2" fill="none"/></g>`;
   const trophy = has('trophy') ? '' : `${pxShadow(400, 390, 56, 5, .4)}${TROPHY}`;
   // Our supporter: smaller and further back, behind I. Hoang's left shoulder, cheering and taking photos of the team.
-  const sup = fan(sx, SUP.feet - SUP.w * 1.035, SUP.w, S.refl);
+  const sup = fan(sx, SUP.feet - SW * 1.035, SW, S.refl);
   const team = `${inward(back, bx).map(([id, i]) => fig(id, bx(i), BT + STAGGER[i % 6], BW)).join('')}
     ${inward(front, fx).map(([id, i]) => fig(id, fx(i), FT + (i === Math.floor(front.length / 2) ? 10 : 0) + STAGGER[(i + 3) % 6], FW)).join('')}`;
   const box = `x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}"`;
@@ -121,7 +127,7 @@ const SUP_FRAMES = ['rest', 'cheer', 'cheer2', 'snap'];
 function fan(cx, top, w, refl) {
   const svg = inner => `<svg x="${cx - w / 2}" y="${top}" width="${w}" height="${w * 1.04}" viewBox="0 0 100 104" overflow="visible">${inner}</svg>`;
   const look = DATA.supporter, frames = SUP_FRAMES.map(f => `<g class="sf sf-${f}">${supporter(f, look)}</g>`).join('');
-  const fig = `<g class="hsup alive" style="--hd:.7s;--bd:-2.1s">${svg(`${pxShadow(50, 103.5, 18, 104 / 34)}<g class="hsupt" role="button" aria-label="Ash, taking photos"><rect x="12" y="10" width="76" height="94" fill="transparent"/>${frames}${supporterFlash()}</g>`)}</g>`;
+  const fig = `<g class="hsup alive" style="--u:${(w * SPX).toFixed(2)}px;--hd:.7s;--bd:-2.1s">${svg(`${pxShadow(50, 103.5, 18, 104 / 34)}<g class="hsupt" role="button" aria-label="Ash, taking photos"><rect x="12" y="10" width="76" height="94" fill="transparent"/>${frames}${supporterFlash()}</g>`)}</g>`;
   const fy = top + w * 1.035;
   return { fig, refl: refl ? `<g mask="url(#hrmask)" opacity="${refl}"><g transform="translate(0 ${(2 * fy).toFixed(1)}) scale(1 -1)">${svg(supporter('rest', look))}</g></g>` : '' };
 }
@@ -187,7 +193,7 @@ function idleOne(root, taps) {
   const ks = [...IDLE, ...IDLE, ...own];
   const k = ks[Math.floor(Math.random() * ks.length)];
   // A head turn goes either way.
-  if (k === 't-turn') { const d = Math.random() < .5 ? -1 : 1; g.style.setProperty('--tx', d * 1.5 + 'px'); g.style.setProperty('--tr', d * 4 + 'deg'); g.style.setProperty('--te', d * 3 + 'px'); }
+  if (k === 't-turn') { const d = Math.random() < .5 ? -1 : 1; g.style.setProperty('--tx', d * 3.06 + 'px'); }
   restart(g, k); clearTimeout(t.end); t.end = setTimeout(() => g.classList.remove(k), LONG[k] || 1300);
 }
 

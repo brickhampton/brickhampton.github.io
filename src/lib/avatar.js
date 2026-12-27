@@ -117,7 +117,7 @@ const HAIR = [
   [[-3, 2, 'H..H..H'], [-2, 1, 'HH.HH.HH'], [-1, 0, 'HHHHHHHHHH'], ...TOP, [3, 0, 'HHD.H..H.H'], [4, 0, 'HD'], [5, 0, 'H']],
   [[-3, 4, 'HHH'], [-2, 3, 'HHHHH'], [-1, 3, 'HHHHHH'], [0, 2, 'BHHHHB'], [1, 1, 'BBHHHHBB'], [2, 0, 'BBBBBBBBBB'], [3, 0, 'BB'], [4, 0, 'B']],
   [[-3, 2, 'HHHHHH'], [-2, 0, 'HHHHHHHHHH'], [-1, -1, 'HHHHHHHHHHHH'], [0, -2, 'HHHHHHHHHHHHH'], [1, -2, 'HHHHHHHHHHHHHD'], [2, -2, 'HHHHHHHHHHHHHD'], [3, -2, 'HHHH......HHD'], [4, -2, 'HHHD'], [5, -2, 'HHD'], [6, -1, 'D']],
-  [[-3, 0, 'HHH'], [-2, -1, 'HHHH'], [-1, 0, 'DD'], ...TOP, [3, 0, 'HHD......H'], [4, 0, 'HD'], [5, 0, 'H']],
+  [[-3, 0, 'HHH'], [-2, -1, 'HHHH'], [-1, 0, 'DDH'], ...TOP, [3, 0, 'HHD......H'], [4, 0, 'HD'], [5, 0, 'H']],
   [[-1, 2, 'HHHHHH'], [0, 1, 'HHHHHHHH'], [1, 0, 'HHHHHHHHHH'], [2, -1, 'HHHHHHHHHHH'], [3, -1, 'HHHH....HHH'], [4, -1, 'HHH.....HD'], [5, -1, 'HHH'], [6, -1, 'HHH'], [7, -1, 'HHH'], [8, -1, 'HHD'], [9, -1, 'HD'], [10, -1, 'HD'], [11, -1, 'D']],
   [[0, 2, 'HHHHHH'], [1, 1, 'BBBBBBBB'], [2, 0, 'HHHHHHHHHH'], [3, 0, 'BB.......B']],
   // Middle part: full, parted in the middle, falling to just past the cheek on the long side
@@ -146,7 +146,8 @@ const WIDE = [0, 1, 2, 4];
 const K = '#16121a', T = '#f2f2f2', J = '#2f55d4', J2 = mix(J, .2);
 
 // The sprite as a grid of [colour, layer] (layer: b body, h head, e eyes), plus where the head sits.
-function sprite(c, num, pose) {
+// turned: the drawing will be mirrored, so the jersey number is laid out backwards and reads the right way round.
+function sprite(c, num, pose, turned) {
   const g = Array.from({ length: H + TOPM }, () => Array(W).fill(null));
   // The ball has its own grid, so the hand drawn over it doesn't cut holes in it when it bounces away.
   const go = Array.from({ length: H + TOPM }, () => Array(W).fill(null));
@@ -181,7 +182,9 @@ function sprite(c, num, pose) {
   const ARM = [[1, -1, 1], [2, -1, 1], [3, -2, 2], [4, -2, 2], [5, -2, 2], [6, -3, 3], [7, -3, 3]], HAND = [[8, -4, 4], [9, -4, 2], [9, -1, 1], [10, -3, 1]];
   const side = (spans, col, mirror) => spans.forEach(([j, dx, w]) => mirror ? r(fx - 1 - dx - w + 1, ty + j, w + aw, 1, col) : r(bx + dx - aw, ty + j, w + aw, 1, col));
   // A swapped wristband or sleeve goes on the front arm instead.
-  const BS = c.sleeveFlip ? null : c.sleeve, BW = c.wristFlip ? null : c.wrist;
+  // The team's blue is drawn a shade brighter on the arms, so it shows against the jersey (the saved colour stays the same).
+  const onArm = col => col === J ? '#4f7cff' : col, sleeve = onArm(c.sleeve), wrist = onArm(c.wrist);
+  const BS = c.sleeveFlip ? null : sleeve, BW = c.wristFlip ? null : wrist;
   const fx = bx + bw, freeArm = mirror => {
     side(ARM, SB, mirror); side(HAND, SB, mirror);
     if (BS) side(ARM.slice(0, 5), BS, mirror);
@@ -234,8 +237,9 @@ function sprite(c, num, pose) {
   r(bx, ty, bw, torsoH, J); r(bx + bw - 1, ty, 1, torsoH, T); r(bx + bw - 2, ty + 1, 1, torsoH - 1, J2);
   r(bx + 3, ty, bw - 6, 1, T); r(bx + 4, ty, bw - 8, 1, S2); r(bx, ty, 1, 1, S);
   const d = String(num ?? '').split('').filter(ch => DIG[ch]).slice(0, 2), dw = d.map(ch => DIG[ch][0].length), total = dw.reduce((a, b) => a + b, 0) + d.length - 1;
-  let nx = bx + Math.floor((bw - 1 - total) / 2);
-  d.forEach((ch, k) => { DIG[ch].forEach((row, y) => [...row].forEach((v, x) => v === '1' && r(nx + x, ty + 2 + y, 1, 1, T))); nx += dw[k] + 1; });
+  const n0 = bx + Math.floor((bw - 1 - total) / 2);
+  let nx = 0;
+  d.forEach((ch, k) => { DIG[ch].forEach((row, y) => [...row].forEach((v, x) => v === '1' && r(n0 + (turned ? total - 1 - nx - x : nx + x), ty + 2 + y, 1, 1, T))); nx += dw[k] + 1; });
   // ---- head: 10 wide plus a one-pixel nose, chin row narrower
   layer = 'h';
   r(hx + 2, hy, 6, 1, S); r(hx + 1, hy + 1, 8, 1, S); r(hx, hy + 2, 10, 8, S); r(hx + 1, hy + 10, 8, 1, S);
@@ -288,7 +292,7 @@ function sprite(c, num, pose) {
   if (c.band) { r(hx - 1, hy + 2, 11, 2, c.band); r(hx - 1, hy + 2, 11, 1, mix(c.band, -.25)); }
   // ---- front arm and whatever it holds
   layer = 'b';
-  const FS = c.sleeveFlip ? c.sleeve : null, FW = c.wristFlip ? c.wrist : null;
+  const FS = c.sleeveFlip ? sleeve : null, FW = c.wristFlip ? wrist : null;
   if (FS || FW || c.shirt) rec = [];
   if (pose === 'dribble' || !pose) {
     // Palming the ball: the forearm comes out level and a big hand sits on top, fingers spread over the ball.
@@ -328,8 +332,9 @@ function sprite(c, num, pose) {
       r(fx - 1, ty, 2, 4, S); r(fx, ty + 4, 4, 2, S); r(fx + 3, ty + 2, 2, 3, S);
       r(fx + 3, ty - 2, 2, 3, GL); r(fx + 3, ty - 3, 2, 1, RIM); r(fx + 3, ty + 1, 1, 1, STEM);
     } else {
-      r(fx - 1, ty, 2, 3, S); r(fx, ty + 1, 3, 2, S); r(fx + 1, hy + 9, 2, ty - hy - 8, S); r(fx - 1, hy + 8, 3, 2, S);
-      r(fx - 1, hy + 4, 2, 3, GL); r(fx - 1, hy + 3, 2, 1, RIM); r(fx - 1, hy + 7, 1, 1, STEM);
+      r(fx - 1, ty, 2, 3, S); r(fx, ty + 1, 3, 2, S); r(fx + 1, hy + 9, 2, ty - hy - 7, S); r(fx - 1, hy + 11, 3, 1, S);
+      // The rim sits just under the nose, at the mouth.
+      r(fx - 1, hy + 9, 2, 2, GL); r(fx - 1, hy + 8, 2, 1, RIM);
     }
   } else if (pose === 'ball') {
     ball(bx + Math.floor(bw / 2), ty + 5, r);
@@ -342,7 +347,7 @@ function sprite(c, num, pose) {
     r(wx, wy, 5, 3, GN); r(wx, wy, 5, 1, GL); r(wx + 2, wy, 1, 3, BD); r(wx - 1, wy + 3, 5, 2, SB); r(wx - 1, wy + 4, 5, 1, S2);
     r(fx - 1, ty, 2, 2, S);
     if (pose === 'flick1') { r(fx - 1, ty + 2, 2, 1, S); r(wx + 1, wy - 2, 4, 2, S); r(wx + 1, wy - 1, 4, 1, S2); }
-    else { r(fx, ty + 1, 3, 2, S); r(fx + 2, ty - 1, 2, 3, S); r(fx + 3, ty - 3, 3, 3, S); r(fx + 6, ty - 4, 1, 1, S); }
+    else { r(fx, ty + 1, 3, 2, S); r(fx + 2, ty - 1, 2, 3, S); r(fx + 3, ty - 3, 3, 3, S); }
   } else if (pose === 'trophy') {
     // Held one pixel below the collar, a hand on each handle.
     const cx = bx + Math.floor(bw / 2) - 1, G = '#f2c14e', G2 = '#c98f22', t = ty + 1;
@@ -482,11 +487,11 @@ export const CASH = (() => {
 const cache = new Map();
 // SVG markup for a player. Round avatars (the default) show the head and the top of the jersey in a 100 × 100 box.
 // opts.stage draws the whole player at their height, feet on the bottom of a 100 × 104 box: the court, the Home
-// photo, the player page and the builder. opts.front draws the ball in front of the body. opts.pose: 'fist', 'fistL' (the other arm), 'fist2' (both), 'ball', 'trophy', 'shoot', 'catch', 'block', 'block1', 'pass', 'pass2', 'dribbleL', 'spin', 'toast', 'sip' (champagne), 'lowball' (arms down, the ball behind the back), 'pointR'/'pointL' (pointing out either side), 'flick1'/'flick2' (flicking notes off a wad), 'down' (arms down), or palming the ball (the default, as in the reference).
+// photo, the player page and the builder. opts.front draws the ball in front of the body. opts.turned keeps the number readable on a figure that's then mirrored. opts.pose: 'fist', 'fistL' (the other arm), 'fist2' (both), 'ball', 'trophy', 'shoot', 'catch', 'block', 'block1', 'pass', 'pass2', 'dribbleL', 'spin', 'toast', 'sip' (champagne), 'lowball' (arms down, the ball behind the back), 'pointR'/'pointL' (pointing out either side), 'flick1'/'flick2' (flicking notes off a wad), 'down' (arms down), or palming the ball (the default, as in the reference).
 export function figure(raw, opts = {}) {
-  const c = cleanLook(raw), key = JSON.stringify([c, raw.num, !!opts.stage, opts.pose || '', !!opts.front]);
+  const c = cleanLook(raw), key = JSON.stringify([c, raw.num, !!opts.stage, opts.pose || '', !!opts.front, !!opts.turned]);
   if (cache.has(key)) return cache.get(key);
-  const { g, go, ge, hy, shortsY } = sprite(c, raw.num, opts.pose);
+  const { g, go, ge, hy, shortsY } = sprite(c, raw.num, opts.pose, opts.turned);
   // The smiling eyes. Behind glasses a smile reads oddly, so glasses wearers keep their own eyes and get a glint of
   // light in each lens instead: the clear pixel beside the eye turns white.
   let smile;
@@ -507,7 +512,8 @@ export function figure(raw, opts = {}) {
   // onto the shorts when the player lands from a hop.
   const body = opts.stage ? at(paths(g.map((row, y) => y < cut ? [] : row), 'b')) + `<g class="av-top">${at(paths(g.map((row, y) => y < cut ? row : []), 'b'))}</g>` : at(paths(g, 'b'));
   const svg = `<g class="av-fig" shape-rendering="crispEdges">${opts.pose === 'ball' || opts.front ? body + bl : bl + body}`
-    + `<g class="av-head">${at(paths(g, 'h'))}<g class="av-eyes">${at(paths(ge, 'e'))}</g><g class="av-smile">${at(paths(smile, 'e'))}</g></g></g>`;
+    // A blink shuts the eyes down to their bottom row; eyes only one row high go altogether.
+    + `<g class="av-head"${c.eyes === 3 || c.eyes === 5 ? ' style="--shut:0"' : ''}>${at(paths(g, 'h'))}<g class="av-eyes">${at(paths(ge, 'e'))}</g><g class="av-smile">${at(paths(smile, 'e'))}</g></g></g>`;
   if (cache.size > 400) cache.clear();
   cache.set(key, svg);
   return svg;

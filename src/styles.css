@@ -23,7 +23,10 @@ img{max-width:100%}
   --good-bg:rgba(160,202,146,.14); --poor-bg:rgba(227,130,111,.14);
   --sans:"Geist", Inter, system-ui, -apple-system, sans-serif;
   --mono:"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --ease-out:cubic-bezier(.2,.8,.2,1);
+  /* Motion: three lengths, one ease-out, one gentle bounce, and ease-in for things leaving. Pixel art, charts drawing in
+     and the iPhone sheet keep their own timing. */
+  --ease-out:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.3,.5,1); --ease-in:cubic-bezier(.4,0,1,1);
+  --t-fast:.15s; --t-base:.26s; --t-slow:.42s;
   color-scheme:dark;
 }
 html,body{height:100%}
@@ -97,10 +100,11 @@ h1.page{font-size:40px;font-weight:500;letter-spacing:-.04em;margin:0;line-heigh
 .av-wrap{border-radius:50%;overflow:hidden;background:var(--lift2);flex:none;position:relative}
 .av-wrap svg{display:block;width:100%;height:100%}
 .av-head{transform-box:fill-box;transform-origin:50% 100%}
-.av-eyes{animation:blink 5s var(--bd,0s) infinite;transform-box:fill-box;transform-origin:center}
+.av-eyes{animation:blink 5s var(--bd,0s) infinite;transform-box:fill-box;transform-origin:50% 100%}
 .av-smile{opacity:0}
 .av-fig{transform-box:fill-box;transform-origin:50% 100%}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+/* One drawn frame: the eyes shut to their bottom row for a moment. */
+@keyframes blink{0%{transform:none;animation-timing-function:steps(1,end)}95%{transform:scaleY(var(--shut,.5));animation-timing-function:steps(1,end)}97.5%,100%{transform:none}}
 /* "alive" players (Home, the player page, the court) smile now and then: the smiling eyes swap in for a moment. */
 .alive .av-eyes{animation:blink 5s var(--bd,0s) infinite, eyesOff var(--sl,13s) var(--sd,0s) infinite}
 .alive .av-smile{animation:smileOn var(--sl,13s) var(--sd,0s) infinite}
@@ -132,9 +136,10 @@ h1.page{font-size:40px;font-weight:500;letter-spacing:-.04em;margin:0;line-heigh
 @keyframes clap{0%{opacity:1}50%{opacity:0}}
 .actor .body.leap .av-fig{animation:leap .8s cubic-bezier(.3,.8,.4,1)}
 @keyframes leap{40%{transform:translateY(-58px)}100%{transform:none}}
-.actor .body.hop .av-fig{animation:hop .8s cubic-bezier(.3,.8,.4,1)}
-@keyframes hop{40%{transform:translateY(-30px)}100%{transform:none}}
-@keyframes idleBob{50%{transform:translateY(-3px)}}
+/* Its own name: the player page's hop, further down, tilts and is lower. */
+.actor .body.hop .av-fig{animation:courtHop .8s cubic-bezier(.3,.8,.4,1)}
+@keyframes courtHop{40%{transform:translateY(-30px)}100%{transform:none}}
+@keyframes idleBob{50%{transform:translateY(-3.06px)}}
 .celebrate .av-fig{animation:jump .5s var(--ease-out)}
 .slump .av-head{animation:slump .55s ease-out}
 @keyframes jump{0%{transform:translateY(0)}35%{transform:translateY(-9px) rotate(-3deg)}70%{transform:translateY(1px)}100%{transform:none}}
@@ -166,7 +171,7 @@ td.t-poor{color:var(--neg)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--granite);margin:0 0 10px;align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px}
-#sbars .bar{transform-box:fill-box;transform-origin:bottom;transition:opacity .15s}
+#sbars .bar{transform-box:fill-box;transform-origin:bottom;transition:opacity var(--t-fast)}
 
 /* ---------- Games ---------- */
 .games{display:flex;flex-direction:column;gap:30px;padding-block:24px 48px}
@@ -180,7 +185,7 @@ td.t-poor{color:var(--neg)}
 .season-h .srec{margin-left:auto;font-size:14px;color:var(--granite);display:flex;gap:14px;flex-wrap:wrap}
 .season-h .srec b{color:var(--bone);font-weight:500}
 .grow-row{display:grid;grid-template-columns:120px minmax(0,1fr) 96px minmax(0,220px) 64px 20px;align-items:center;gap:16px;padding:12px 14px;border-radius:12px;
-  background:var(--lift);text-align:left;width:100%;box-sizing:border-box;transition:background .15s}
+  background:var(--lift);text-align:left;width:100%;box-sizing:border-box;transition:background var(--t-fast)}
 .grow-row:active{background:var(--lift2)}
 .grow-row .d b{display:block;font-size:16px;font-weight:500}
 .grow-row .d span{font-size:13px;color:var(--granite)}
@@ -210,7 +215,7 @@ td.t-poor{color:var(--neg)}
    it only shows while pressed, so it doesn't stay lit after a tap. */
 .gnav .pager{padding:0 3px;box-sizing:border-box}
 .gnav .pager .btn{height:34px;border-radius:999px}
-.gnav .pager i{transition:opacity .15s}
+.gnav .pager i{transition:opacity var(--t-fast)}
 @media (hover:hover){
   .gnav .pager .btn:not(:disabled):hover{background:rgba(255,255,255,.09)}
   .gnav .pager:has(.btn:not(:disabled):hover) i{opacity:0}
@@ -335,7 +340,7 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .h2h-row .lab{text-align:center;font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:11px;color:var(--granite)}
 .h2h-row .tr{height:12px;background:var(--lift2);border-radius:6px;overflow:hidden;display:flex}
 .h2h-row .tr.l{justify-content:flex-end}
-.h2h-row .tr div{height:100%;border-radius:6px;transition:width .5s var(--ease-out)}
+.h2h-row .tr div{height:100%;border-radius:6px;transition:width var(--t-slow) var(--ease-out)}
 .h2h-row .tr div.lose{opacity:.45}
 .recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 /* The trend chart's Stat label stays beside its drop-down when the row wraps */
@@ -392,11 +397,11 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .datepill:active{background:var(--lift2)}
 .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .ptile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px 14px;border-radius:14px;background:var(--lift);
-  box-shadow:inset 0 0 0 1px var(--lift2);transition:opacity .2s, transform .2s var(--ease-out)}
+  box-shadow:inset 0 0 0 1px var(--lift2);transition:opacity var(--t-fast), transform var(--t-fast) var(--ease-out)}
 .ptile .av-wrap{width:96px;height:96px}
 .ptile .nm{font-weight:500;font-size:16px}
 .ptile .no{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:12px;color:var(--granite)}
-.ptile .tick{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bone);color:var(--canvas);transition:transform .2s var(--ease-out),background .2s}
+.ptile .tick{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bone);color:var(--canvas);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast)}
 .ptile[aria-pressed="false"]{opacity:.45}
 .ptile[aria-pressed="false"] .tick{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mid);color:transparent;transform:scale(.9)}
 /* Starters: a small, very soft-cornered light blue star in the same white bubble as the subs' tick. */
@@ -404,7 +409,7 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .ptile .tick.star svg{width:15px;height:15px}
 .ptile[aria-pressed="false"] .tick.star{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mid);color:transparent}
 .ptile[aria-pressed="false"] .tick.star svg{opacity:0}
-.ptile[aria-pressed="true"] .tick.star svg{animation:starPop .35s var(--ease-out)}
+.ptile[aria-pressed="true"] .tick.star svg{animation:starPop var(--t-slow) var(--ease-out)}
 @keyframes starPop{0%{transform:scale(.4) rotate(-40deg)}70%{transform:scale(1.15) rotate(6deg)}100%{transform:none}}
 .ptile[aria-pressed="false"] .av-wrap{filter:grayscale(1)}
 .ptile:active{transform:scale(.97)}
@@ -441,10 +446,10 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .score .v{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .emain{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:16px;padding-block:14px;min-height:0}
 .plist{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding:2px}
-.plist.nudge{animation:nudge .35s}
+.plist.nudge{animation:nudge var(--t-slow)}
 @keyframes nudge{20%{transform:translateX(-6px)}50%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
 .prow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--lift);
-  text-align:left;box-shadow:inset 0 0 0 1px var(--lift2);transition:box-shadow .15s, background .15s;flex:none}
+  text-align:left;box-shadow:inset 0 0 0 1px var(--lift2);transition:box-shadow var(--t-fast), background var(--t-fast);flex:none}
 .prow .av-wrap{width:58px;height:58px}
 .prow .nm{font-size:16px;font-weight:500;display:flex;gap:8px;align-items:baseline}
 .prow .nm span{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:12px;color:var(--granite);font-weight:400}
@@ -459,7 +464,7 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .plist.dense .prow .ln span:nth-child(n+3){display:none}
 .prow .ln i{font-style:normal;color:var(--granite)}
 .prow[aria-pressed="true"]{background:#2a1a10;box-shadow:inset 0 0 0 2px var(--orange)}
-.prow.flash{animation:rowflash .4s}
+.prow.flash{animation:rowflash var(--t-slow)}
 @keyframes rowflash{0%{background:#4a2410}}
 .right{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0;min-width:0}
 .stage{position:relative;height:180px;border-radius:14px;background:linear-gradient(180deg,#0e1322 0%,#111829 70%,#16203a 100%);box-shadow:inset 0 0 0 1px var(--lift2);overflow:hidden}
@@ -470,11 +475,11 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .caption .cn{font-size:13px;color:var(--granite)}
 .caption .ca{font-size:24px;font-weight:500;letter-spacing:-.03em;display:flex;gap:10px;align-items:baseline}
 .caption .cd{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:15px;color:var(--orange)}
-.caption.go{animation:cap .35s var(--ease-out)}
+.caption.go{animation:cap var(--t-slow) var(--ease-out)}
 @keyframes cap{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 .caption.idle .ca{color:var(--stone);font-size:20px}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(80px,1fr);gap:10px;min-height:0}
-.key{position:relative;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:12px 14px;text-align:left;background:var(--lift2);overflow:hidden;transition:transform .08s}
+.key{position:relative;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:12px 14px;text-align:left;background:var(--lift2);overflow:hidden;transition:transform var(--t-fast)}
 .key:active{transform:scale(.965)}
 .key .k{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .key .sub{font-size:14px;color:var(--stone);display:flex;align-items:center;gap:6px}
@@ -490,19 +495,19 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .key.other .k{font-size:24px}
 .key.other .dot{background:var(--stone)}
 .key.to .dot{background:var(--neg)}
-.key .rip{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgb(var(--kc));opacity:.3;pointer-events:none;animation:rip .45s ease-out forwards}
+.key .rip{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgb(var(--kc));opacity:.3;pointer-events:none;animation:rip var(--t-slow) ease-out forwards}
 @keyframes rip{to{transform:scale(9);opacity:0}}
 /* A recorded tap lights the whole key in its own colour (green made, red turnover, white otherwise) and pops its count */
 .key{--kc:255,255,255}.key.make{--kc:160,202,146}.key.to{--kc:227,130,111}
 .key::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(var(--kc),.3);box-shadow:inset 0 0 0 2px rgba(var(--kc),.9);opacity:0;pointer-events:none}
-.key.hit::after{animation:keyHit .55s ease-out}
+.key.hit::after{animation:keyHit var(--t-slow) ease-out}
 @keyframes keyHit{0%{opacity:1}25%{opacity:1}100%{opacity:0}}
-.key.hit .cnt{animation:cntPop .5s var(--ease-out)}
+.key.hit .cnt{animation:cntPop var(--t-slow) var(--ease-out)}
 @keyframes cntPop{0%{transform:scale(1)}30%{transform:scale(1.3);color:#fff}100%{transform:scale(1)}}
 .key .cnt{transform-origin:100% 0}
 @media (prefers-reduced-motion:reduce){.key.hit .cnt{animation:none}}
 .logbar{display:flex;align-items:center;gap:12px;padding-block:10px;border-top:1px solid var(--lift2);min-width:0}
-.logbar .undo{height:48px;padding:0 18px;border-radius:10px;background:var(--lift2);color:var(--bone);box-shadow:inset 0 0 0 1px var(--stroke);font-weight:600;display:flex;align-items:center;gap:8px;flex:none;transition:background .15s}
+.logbar .undo{height:48px;padding:0 18px;border-radius:10px;background:var(--lift2);color:var(--bone);box-shadow:inset 0 0 0 1px var(--stroke);font-weight:600;display:flex;align-items:center;gap:8px;flex:none;transition:background var(--t-fast)}
 .logbar .undo svg{color:var(--orange)}
 .pbp-h{display:none}
 .logbar .undo:not(:disabled):active{background:var(--stroke)}
@@ -511,7 +516,7 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .log::-webkit-scrollbar{display:none}
 .chip{flex:none;height:44px;padding:0 14px;border-radius:999px;background:var(--lift);display:flex;align-items:center;gap:8px;font-size:14px;color:var(--stone);white-space:nowrap}
 .chip b{font-weight:500;color:var(--bone)}
-.chip.new{box-shadow:inset 0 0 0 1.5px var(--orange);color:var(--bone);animation:chipin .3s var(--ease-out)}
+.chip.new{box-shadow:inset 0 0 0 1.5px var(--orange);color:var(--bone);animation:chipin var(--t-base) var(--ease-out)}
 @keyframes chipin{from{transform:translateX(-14px);opacity:0}}
 .chip.confirm{background:#3a1712;color:#ffd9d0}
 .chip .del{align-self:stretch;margin:5px 0 5px -9px;padding:0 12px;border-radius:999px;background:#d2452f;color:#fff;font-weight:600;display:flex;align-items:center}
@@ -519,9 +524,9 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .log .empty{color:var(--granite);font-size:14px;align-self:center}
 
 /* sheet */
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;padding:20px;animation:fade .2s}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;padding:20px;animation:fade var(--t-fast)}
 @keyframes fade{from{opacity:0}}
-.panel{background:var(--lift);border-radius:20px;box-shadow:inset 0 0 0 1px var(--lift2);padding:24px;width:min(980px,100%);max-height:88%;overflow:auto;box-sizing:border-box;animation:rise .3s var(--ease-out)}
+.panel{background:var(--lift);border-radius:20px;box-shadow:inset 0 0 0 1px var(--lift2);padding:24px;width:min(980px,100%);max-height:88%;overflow:auto;box-sizing:border-box;animation:rise var(--t-base) var(--ease-out)}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
 .panel h2{margin:0 0 4px;font-size:24px;font-weight:500;letter-spacing:-.03em}
 .panel .sheet-sub{color:var(--granite);margin:0 0 18px}
@@ -557,7 +562,6 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
   .game-nav{flex-wrap:nowrap;gap:6px}
   .game-nav .btn{flex:none}
   .gnav .pager #g-prev,.gnav .pager #g-next{width:44px;padding:0;justify-content:center}
-  .jersey .badge{justify-self:start}
   .entry .bar{gap:8px;min-height:0;padding-block:8px;flex-wrap:nowrap}
   .entry .wordmark{display:none}
   .entry .meta{flex:1;min-width:0}
@@ -631,14 +635,14 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 }
 /* ---------- Player profile ---------- */
 .player{display:flex;flex-direction:column;gap:34px;padding-block:20px 56px}
-[data-scr="games"] [data-av],[data-scr="game"] [data-av],[data-scr="stats"] [data-av]{cursor:pointer;transition:box-shadow .15s}
+[data-scr="games"] [data-av],[data-scr="game"] [data-av],[data-scr="stats"] [data-av]{cursor:pointer;transition:box-shadow var(--t-fast)}
 [data-scr="games"] [data-av]:hover,[data-scr="game"] [data-av]:hover,[data-scr="stats"] [data-av]:hover{box-shadow:0 0 0 2px var(--royal)}
 /* Subs without their own page (Additional player pages off) aren't tappable. */
 [data-av][data-nopage]{cursor:default}
 [data-av][data-nopage]:hover{box-shadow:none !important}
 .p-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:3px}
 .p-strip::-webkit-scrollbar{display:none}
-.p-strip button{border-radius:50%;padding:0;flex:none;opacity:.55;transition:opacity .15s, transform .15s}
+.p-strip button{border-radius:50%;padding:0;flex:none;opacity:.55;transition:opacity var(--t-fast), transform var(--t-fast)}
 .p-strip button:hover{opacity:.9}
 .p-strip button[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px var(--royal)}
 .p-strip .av-wrap{width:38px;height:38px}
@@ -649,15 +653,22 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .psub .num{color:var(--bone)}
 .phero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center;padding:8px 0 28px;border-bottom:1px solid var(--lift2);clip-path:inset(-80px -100vw 0)}
 /* The header lets the stage's pop-ups (PER, badges) and spotlight rise above it, but keeps the big number inside. */
-.pnum-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pnum-clip{position:absolute;inset:0 50%;width:100vw;margin-left:-50vw;overflow:hidden;pointer-events:none}
 /* The arena reaches the screen's edges, so the player screen never scrolls sideways. */
 #s-player{overflow-x:hidden}
-.pnum{position:absolute;right:-10px;top:50%;transform:translateY(-54%);font-size:clamp(160px,26vw,300px);font-weight:700;letter-spacing:-.07em;line-height:1;color:transparent;
-  -webkit-text-stroke:1.5px var(--royal-tint);pointer-events:none;font-variant-numeric:tabular-nums}
-.pstage{position:relative;width:clamp(180px,24vw,260px);aspect-ratio:1;display:block;padding:0;border-radius:50%}
+.pnum{position:absolute;right:max(6px,calc(50vw - 640px));padding-right:.07em;top:50%;transform:translateY(-54%);font-size:clamp(160px,26vw,300px);font-weight:700;letter-spacing:-.07em;line-height:1;color:transparent;
+  -webkit-text-stroke:2px rgba(79,124,255,.3);pointer-events:none;font-variant-numeric:tabular-nums}
+/* --px is one of the player's pixels, always a whole number of the screen's own, so every pixel comes out the same size. The
+   figure is 76% of the stage's width and 100 / 3.06 pixels wide, which makes the stage 43.02 of them. */
+.pstage-wrap{--px:4px}
+@media (min-resolution:3dppx){.pstage-wrap{--px:4.3333px}}
+@media (min-width:701px){.pstage-wrap{--px:5px}}
+@media (min-width:701px) and (min-resolution:2dppx){.pstage-wrap{--px:4.5px}}
+@media (min-width:960px){.pstage-wrap{--px:6px}}
+.pstage{position:relative;width:calc(var(--px) * 43.017);aspect-ratio:1;display:block;padding:0;border-radius:50%}
 /* With a form pet beside the player, the stage moves over to make room for it on the player's left (wide screens only;
    on phones the player stays centred and the pet has room beside them). */
-.pstage-wrap.pet{margin-left:calc(clamp(180px,24vw,260px) * .3)}
+.pstage-wrap.pet{margin-left:calc(var(--px) * 12.9)}
 /* Only the stage's own circle reacts to taps: the spotlight, arena and pop-ups reach far outside it and would cover the player picker above. */
 .pstage>*{pointer-events:none}
 .pstage-wrap{position:relative}
@@ -694,13 +705,13 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .pstage.upR .av-ball,.potg-stage .pk-buR .av-ball{--bx:calc(var(--mid) * -1);animation:pxBehindUp .3s cubic-bezier(0,0,.5,1) both}
 @keyframes pxBehindDown{to{transform:translate(var(--bx),var(--drop))}}
 @keyframes pxBehindUp{from{transform:translate(var(--bx),var(--drop))}}
-/* Basketball moves. One sprite pixel is 1/34 of the stage (2.94%) or 3.06 of the figure's units. */
+/* Basketball moves. One sprite pixel is --px of the stage or 3.06 of the figure's units. */
 /* Killer crossover: lean and look right on a slower bounce, then the ball crosses hard in front, off the floor between the feet, to the other hand while
    they lean and look left, two quick low bounces, and back across. */
-.pstage.kfake .phop{transform:translateX(2.94%)}
+.pstage.kfake .phop{transform:translateX(var(--px))}
 .pstage.kfake .av-ball{animation:pxDribble .42s cubic-bezier(.5,0,.5,1)}
 .pstage:is(.kfake) :is(.av-eyes,.av-smile){transform:translateX(3.06px)}
-.pstage:is(.kcross,.klow) .phop{transform:translateX(-2.94%)}
+.pstage:is(.kcross,.klow) .phop{transform:translateX(calc(var(--px) * -1))}
 .pstage:is(.kcross,.klow) :is(.av-eyes,.av-smile){transform:translateX(-3.06px)}
 .pstage.kcross .av-ball{animation:pxCrossL .3s linear both}
 .pstage.kback .av-ball{animation:pxCrossR .32s linear both}
@@ -712,7 +723,7 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .pstage.legs .av-ball{--bx:calc(var(--mid) * -1);animation:pxBehindDown .26s cubic-bezier(.5,0,1,1) both}
 .pstage.legsR .av-ball{--bx:var(--mid);animation:pxBehindDown .26s cubic-bezier(.5,0,1,1) both}
 /* Jump shot: a dip, then up, the ball released off the top at the peak while they drop back down. */
-.pstage.dip .phop{transform:translateY(2.94%)}
+.pstage.dip .phop{transform:translateY(var(--px))}
 .pstage.jumpshot .phop{animation:pJump .95s both}
 @keyframes pJump{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}35%{transform:translateY(-14%);animation-timing-function:ease-in}62%,100%{transform:none}}
 .pstage.jumpshot .av-trick{animation:pShot .95s both}
@@ -723,8 +734,11 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 /* A fumble: the ball slips and rolls off, the player runs after it and comes back with it from the other side. */
 .pstage.fumble .pball{animation:pFumble .75s linear both}
 @keyframes pFumble{0%{opacity:1;transform:translate(80px,73px);animation-timing-function:ease-in}30%{transform:translate(86px,98px);animation-timing-function:ease-out}50%{transform:translate(92px,86px);animation-timing-function:ease-in}68%{transform:translate(97px,98px)}85%{opacity:1}100%{opacity:0;transform:translate(130px,98px)}}
-.pstage.fumble .av-head{animation:pTilt .75s ease-in-out}
-@keyframes pTilt{20%,80%{transform:rotate(-7deg) translateY(1px)}}
+/* Oops: the head drops a pixel and the eyes go down after the ball. */
+.pstage.fumble .av-head{animation:pTilt .75s steps(1,end)}
+@keyframes pTilt{20%{transform:translateY(3.06px)}80%{transform:none}}
+.pstage.fumble .av-eyes{animation:pTiltEyes .75s steps(1,end)}
+@keyframes pTiltEyes{20%{transform:translate(-3.06px,3.06px)}80%{transform:none}}
 .pstage.chase .phop{animation:pChase .6s ease-in both}
 .pstage.comeback .phop{animation:pChase .6s ease-out reverse both}
 @keyframes pChase{from{transform:none;opacity:1}70%{opacity:1}to{transform:translateX(60%);opacity:0}}
@@ -736,7 +750,7 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 /* A look round, left and right, and five quick bounces (idle only). */
 .pstage.qbounce .av-ball{animation:pxDribble .3s cubic-bezier(.5,0,.5,1)}
 .pstage.look .av-eyes{animation:pLook 1.9s steps(1)}
-@keyframes pLook{0%,12%{transform:none}15%,42%{transform:translateX(-4px)}45%,75%{transform:translateX(4px)}78%,100%{transform:none}}
+@keyframes pLook{0%,12%{transform:none}15%,42%{transform:translateX(-3.06px)}45%,75%{transform:translateX(3.06px)}78%,100%{transform:none}}
 /* Floating over the head: their PER, or one of their badges. */
 .pfloat{position:absolute;left:50%;top:-4%;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700;font-size:20px;letter-spacing:-.01em;pointer-events:none;
   animation:pFloat 1.5s var(--ease-out) both;font-variant-numeric:tabular-nums}
@@ -785,14 +799,14 @@ b.pos{color:var(--green)} b.neg{color:var(--neg)}
 .phead h3{margin:0}
 .rhead{margin-bottom:14px}
 .tog{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--lift);border-radius:999px;padding:3px;isolation:isolate;box-shadow:inset 0 0 0 1px var(--lift2)}
-.tog::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--bone);box-shadow:0 2px 10px rgba(0,0,0,.4);z-index:-1;transition:transform .36s cubic-bezier(.34,1.32,.5,1)}
+.tog::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--bone);box-shadow:0 2px 10px rgba(0,0,0,.4);z-index:-1;transition:transform var(--t-slow) var(--spring)}
 .tog.r::before{transform:translateX(100%)}
-.tog button{height:34px;padding:0 18px;border-radius:999px;color:var(--granite);font-size:14px;font-weight:500;transition:color .25s}
+.tog button{height:34px;padding:0 18px;border-radius:999px;color:var(--granite);font-size:14px;font-weight:500;transition:color var(--t-base)}
 .tog button[aria-pressed="true"]{color:var(--canvas)}
 .tog button:active{transform:scale(.97)}
 .pscope{margin:14px 0}
 .stiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.stile{background:var(--lift);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0;animation:tileIn .45s var(--ease-out) both}
+.stile{background:var(--lift);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0;animation:tileIn var(--t-slow) var(--ease-out) both}
 .stile:nth-child(n+7){animation-delay:.06s}
 .stile .l{font-size:13px;color:var(--granite)}
 .stile b{font-size:32px;font-weight:500;letter-spacing:-.04em;line-height:1.05}
@@ -859,7 +873,7 @@ table.plog tbody tr:hover td:first-child{background:var(--lift)}
   .pjn{justify-content:center}
   .pname{font-size:40px;justify-content:center}
   .pno{font-size:18px}
-  .pnum{right:-4px;top:-14px;transform:none;font-size:150px}
+  .pnum{right:4px;top:-14px;transform:none;font-size:150px}
   .pcareer{grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:8px}
   .pcareer b{font-size:22px}
   .pcareer span{font-size:11px}
@@ -892,7 +906,7 @@ table.plog tbody tr:hover td:first-child{background:var(--lift)}
 }
 
 @media (max-height:520px) and (min-width:701px){
-  .pstage{width:150px}
+  .pstage-wrap{--px:3.6667px}
   .pname{font-size:40px}
   .pcareer{grid-template-columns:repeat(5,minmax(0,auto));gap:6px 22px}
   .pcareer b{font-size:24px}
@@ -907,28 +921,28 @@ table.plog tbody tr:hover td:first-child{background:var(--lift)}
 .tabs button{height:36px}
 /* A thin white underline that slides to the current tab (none on Home). */
 .appbar .tab-ind{position:absolute;left:0;bottom:-1px;height:2px;border-radius:2px;background:var(--bone);pointer-events:none;
-  transition:transform .42s cubic-bezier(.3,1.2,.4,1), width .42s cubic-bezier(.3,1.2,.4,1), opacity .2s}
-.tabs button{transition:color .25s}
+  transition:transform var(--t-slow) var(--spring), width var(--t-slow) var(--spring), opacity var(--t-fast)}
+.tabs button{transition:color var(--t-base)}
 .tabs button[aria-current="true"]{background:none}
 .tabs button:hover{color:var(--stone)}
 .tabs button[aria-current="true"]:hover{color:var(--bone)}
 .rv{opacity:0;transform:translateY(10px)}
-.rv.in{opacity:1;transform:none;transition:opacity .38s var(--ease-out), transform .38s var(--ease-out)}
-.lid{transform-box:view-box;transform-origin:20px 6px;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+.rv.in{opacity:1;transform:none;transition:opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out)}
+.lid{transform-box:view-box;transform-origin:20px 6px;transition:transform var(--t-base) var(--spring)}
 button:hover .lid,button:focus-visible .lid,button:active .lid{transform:translateY(-1.6px) rotate(14deg)}
-.chips button,.more-btn,.btn,.iconbtn,.badge,.rdot{transition:background .2s, color .2s, box-shadow .2s, transform .15s var(--ease-out)}
+.chips button,.more-btn,.btn,.iconbtn,.badge,.rdot{transition:background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast) var(--ease-out)}
 .chips button:active,.more-btn:active,.iconbtn:active{transform:scale(.95)}
-.chips button[aria-pressed="true"]{animation:chipPop .3s var(--ease-out)}
+.chips button.pop[aria-pressed="true"]{animation:chipPop var(--t-base) var(--ease-out)}
 @keyframes chipPop{40%{transform:scale(1.06)}}
-.grow-row,.rec,.fchip,.lead-card,.ltile,.ptile,.stile,.vrow{transition:transform .22s var(--ease-out), box-shadow .22s, background .2s}
+.grow-row,.rec,.fchip,.lead-card,.ltile,.ptile,.stile,.vrow{transition:transform var(--t-base) var(--ease-out), box-shadow var(--t-base), background var(--t-fast)}
 /* Anything that opens a game or a player dips a little while pressed, so a tap is felt before the page changes */
-.rec,.fchip,[data-op]{transition:transform .12s var(--ease-out),background .15s,box-shadow .2s}
+.rec,.fchip,[data-op]{transition:transform var(--t-fast) var(--ease-out),background var(--t-fast),box-shadow var(--t-fast)}
 [data-op]{cursor:pointer}
 .rec:active,.fchip:active,[data-op]:active{transform:scale(.97);background:var(--lift2)}
 .recs .rec:active{transform:scale(.985)}
 table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{background:var(--lift2)}
 @media (max-width:820px){.recs .rec:active{transform:none;background:rgba(255,255,255,.06)}}
-[data-av]:not([data-nopage]){transition:transform .12s var(--ease-out),box-shadow .15s}
+[data-av]:not([data-nopage]){transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t-fast)}
 :is([data-scr="games"],[data-scr="game"],[data-scr="stats"]) .av-wrap[data-av]:not([data-nopage]):active{transform:scale(.9)}
 @media (hover:hover){
   /* On a dark page hover shows as light: a step lighter and a faint outline. Only small cards lift. */
@@ -947,13 +961,14 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
   [data-opp]:hover svg,[data-player]:hover svg,[data-edit]:hover svg,#g-edit:hover svg{transform:rotate(-14deg) translateY(-1px)}
   table.plog tbody tr:hover td{background:var(--lift)}
 }
-.grow-row .chev,#g-back svg,#p-back svg,#g-prev svg,#g-next svg,#open-settings svg,#new-game svg,.more-btn svg,[data-opp] svg,[data-player] svg,[data-edit] svg,#g-edit svg{transition:transform .3s var(--ease-out)}
-.admintag:not([hidden]){animation:shieldIn .5s cubic-bezier(.3,1.5,.5,1)}
+.grow-row .chev,#g-back svg,#p-back svg,#g-prev svg,#g-next svg,#open-settings svg,#new-game svg,.more-btn svg,[data-opp] svg,[data-player] svg,[data-edit] svg,#g-edit svg{transition:transform var(--t-base) var(--ease-out)}
+.admintag:not([hidden]){animation:shieldIn var(--t-slow) var(--spring)}
 @keyframes shieldIn{from{transform:scale(.6);opacity:0}}
-.jersey .badge.W{background:linear-gradient(110deg,var(--royal) 40%,#4f7cff 50%,var(--royal) 60%) var(--royal);background-size:250% 100%;background-repeat:no-repeat;animation:shine 1.6s ease-in-out .4s 1 both}
+.jersey .badge.W{background:linear-gradient(110deg,var(--royal) 40%,#4f7cff 50%,var(--royal) 60%) var(--royal);background-size:250% 100%;background-repeat:no-repeat;animation:sheen .8s ease-in-out .45s 1 both}
+@keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
 @keyframes shine{0%,35%{background-position:120% 0}100%{background-position:-120% 0}}
 .panel{transform-origin:50% 100%}
-.sheet .panel{animation:panelIn .38s cubic-bezier(.2,1.1,.3,1)}
+.sheet .panel{animation:panelIn var(--t-slow) var(--spring)}
 @keyframes panelIn{from{transform:translateY(24px) scale(.97);opacity:0}}
 
 @media (prefers-reduced-motion:reduce){
@@ -1018,9 +1033,9 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 .sheet{grid-template-columns:minmax(0,1fr)}
 .sheet > .panel{justify-self:center;min-width:0}
 .dots{display:flex;gap:16px;margin:10px 0 24px}
-.dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--stroke);transition:background .12s}
+.dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--stroke);transition:background var(--t-fast)}
 .dots i.on{background:var(--bone);box-shadow:none}
-.dots.shake{animation:shake .35s}
+.dots.shake{animation:shake var(--t-slow)}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
 .pad button{height:72px;border-radius:50%;background:var(--lift2);font-size:24px;font-weight:500}
@@ -1063,7 +1078,7 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 .dgrip{width:28px;height:36px;margin:0 -6px 0 -4px;display:grid;place-items:center;color:var(--granite);cursor:grab;touch-action:none;flex:none}
 .dgrip:hover{color:var(--bone)}
 .drow.dragging .dgrip{cursor:grabbing;color:var(--bone)}
-.dlist{min-height:44px;border-radius:12px;transition:background .15s, box-shadow .15s}
+.dlist{min-height:44px;border-radius:12px;transition:background var(--t-fast), box-shadow var(--t-fast)}
 .dlist.drop-on{box-shadow:inset 0 0 0 1px var(--stroke)}
 .dlist.drop-here{background:rgba(79,124,255,.08);box-shadow:inset 0 0 0 1.5px rgba(79,124,255,.55)}
 .dlist .drow:last-child{border-bottom:0}
@@ -1090,7 +1105,7 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 
 /* efficiency scatter */
 #scatter .sdot{cursor:pointer;outline:none}
-#scatter .sdot .sd-in{transition:transform .2s var(--ease-out)}
+#scatter .sdot .sd-in{transition:transform var(--t-fast) var(--ease-out)}
 @media (hover:hover){#scatter .sdot:hover .sd-in{transform:scale(1.12)}}
 #scatter .sdot:focus-visible .sd-in circle:first-child{stroke:#fff}
 
@@ -1101,7 +1116,7 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 .lstrip i{font-style:normal;font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:11px;color:var(--granite)}
 .lstrip b{font-weight:500;color:var(--bone);display:inline-block}
 .lstrip .ls-top{margin-left:auto}
-.lstrip .bump b{animation:lsBump .45s var(--ease-out)}
+.lstrip .bump b{animation:lsBump var(--t-slow) var(--ease-out)}
 @keyframes lsBump{30%{transform:translateY(-3px);color:#fff}}
 .prow{position:relative}
 .ppop{position:absolute;left:50%;top:4px;transform:translateX(-50%);font-weight:700;font-size:18px;color:var(--orange);pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.6);animation:ppop 1s cubic-bezier(.2,.8,.2,1) forwards;z-index:2}
@@ -1109,18 +1124,18 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 @keyframes ppop{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}
 .toast{position:absolute;right:12px;top:12px;z-index:3;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 10px;border-radius:999px;background:rgba(16,16,16,.88);
   box-shadow:inset 0 0 0 1px var(--stroke),0 6px 18px rgba(0,0,0,.35);font-size:13px;font-weight:500;color:var(--bone);overflow:hidden;opacity:0;transform:translateY(-8px) scale(.96);pointer-events:none;
-  transition:opacity .2s, transform .25s var(--ease-out)}
+  transition:opacity var(--t-fast), transform var(--t-base) var(--ease-out)}
 .toast.show{opacity:1;transform:none;pointer-events:auto}
 .toast em{font-style:normal;font-weight:400;color:var(--granite);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.toast .tbar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--orange);transform-origin:left;opacity:.8}
+.toast .tbar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--orange);transform-origin:left;transform:scaleX(0);opacity:.8}
 .toast.show .tbar{animation:tbar 4s linear forwards}
-@keyframes tbar{to{transform:scaleX(0)}}
+@keyframes tbar{from{transform:none}}
 @media (max-width:700px){
   .lstrip{gap:4px 12px;padding-block:6px;font-size:12px}
   .lstrip .ls-stl,.lstrip .ls-ast{display:none}
   .lstrip i{font-size:11px}
-  .toast{right:8px;top:8px;height:30px;font-size:12px}
-  .toast em{display:none}
+  /* On a phone the pill would cover the hoop, and the Undo button is right below the keys. */
+  .toast{display:none}
 }
 @media (max-width:420px){.lstrip .ls-to{display:none}}
 @media (max-height:500px){.lstrip{padding-block:4px}.toast{top:6px;height:28px}}
@@ -1157,7 +1172,8 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 @media (max-width:700px) and (max-height:760px){.stage{height:clamp(100px,19vh,210px)}}
 /* v23: top performances with tags, team achievement, badges, season picker */
 .leaders{grid-template-columns:repeat(3,minmax(0,1fr))}
-.lead-card .lbot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:42px}
+.lead-card .lbot{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:42px}
+.lead-card .top{margin-top:auto}
 .lead-card .ltags{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .lead-card.none .top{opacity:.55}
 .mtag.sm{height:24px;padding:0 9px;font-size:12px;gap:5px}
@@ -1169,7 +1185,6 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 @media (min-width:701px){
   .jersey{grid-template-columns:auto auto minmax(0,1fr)}
   .jres{flex-direction:row;align-items:center;justify-self:start;padding-bottom:10px}
-  .jres .badge{order:-1}
 }
 /* Wide screens: a little more room and slightly larger table text */
 @media (min-width:1280px){
@@ -1178,13 +1193,13 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
   th{font-size:12px}
 }
 /* Game video: a soft pill that opens the YouTube recording, muted when there isn't one */
-.vbtn{text-decoration:none;position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:1px;min-width:52px;padding:0 12px 0 14px;box-sizing:border-box;font-size:14px;font-weight:600;letter-spacing:.04em;height:32px;border-radius:999px;background:#1c1d21;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:var(--bone);transition:background .2s, transform .15s var(--ease-out)}
+.vbtn{text-decoration:none;position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:1px;min-width:52px;padding:0 12px 0 14px;box-sizing:border-box;font-size:14px;font-weight:600;letter-spacing:.04em;height:32px;border-radius:999px;background:#1c1d21;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:var(--bone);transition:background var(--t-fast), transform var(--t-fast) var(--ease-out)}
 a.vbtn:hover,button.vbtn:hover{background:#25272c}
 a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .vbtn.none{background:none;box-shadow:inset 0 0 0 1px var(--lift2);color:var(--mid);cursor:default}
 .vbtn.none.admin{cursor:pointer;color:var(--granite)}
 .vbtn .vpen{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:999px;background:var(--royal);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--canvas)}
-.tfeat{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;animation:tileIn .45s var(--ease-out) .15s both}
+.tfeat{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;animation:tileIn var(--t-slow) var(--ease-out) .15s both}
 .tfeat.gold{color:#f4d37c;background:rgba(233,185,73,.13);box-shadow:inset 0 0 0 1px rgba(233,185,73,.35)}
 .tfeat.streak{color:#f6b47c;background:rgba(238,140,60,.13);box-shadow:inset 0 0 0 1px rgba(238,140,60,.35)}
 .tfeat.burger{color:#ffd59a;background:linear-gradient(100deg,rgba(240,168,78,.22),rgba(240,168,78,.08));box-shadow:inset 0 0 0 1px rgba(240,168,78,.5);font-weight:600;letter-spacing:-.01em}
@@ -1193,7 +1208,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .h-ico{display:flex;align-items:center;gap:10px}
 .gold-trophy{flex:none;filter:drop-shadow(0 2px 6px rgba(233,185,73,.25))}
 .pbadges{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.pbadge{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;transition:transform .15s var(--ease-out), box-shadow .2s;animation:tileIn .4s var(--ease-out) both}
+.pbadge{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;transition:transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast);animation:tileIn var(--t-slow) var(--ease-out) both}
 .pbadge:nth-child(2){animation-delay:.05s}.pbadge:nth-child(3){animation-delay:.1s}.pbadge:nth-child(4){animation-delay:.15s}.pbadge:nth-child(5){animation-delay:.2s}.pbadge:nth-child(6){animation-delay:.25s}
 .pbadge:active{transform:scale(.95)}
 .pbadge.hot{color:#f6b47c;background:rgba(238,140,60,.13);box-shadow:inset 0 0 0 1px rgba(238,140,60,.32)}
@@ -1204,7 +1219,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .pbadge.purple{color:#d3c8ff;background:rgba(164,140,255,.15);box-shadow:inset 0 0 0 1px rgba(164,140,255,.38)}
 .pbadge.grey{color:var(--stone);background:var(--lift2);box-shadow:inset 0 0 0 1px var(--stroke)}
 .pbadge[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px currentColor}
-.pbdesc{margin:0;font-size:14px;color:var(--stone);max-width:520px;min-height:0;opacity:0;transform:translateY(-4px);transition:opacity .2s, transform .25s var(--ease-out)}
+.pbdesc{margin:0;font-size:14px;color:var(--stone);max-width:520px;min-height:0;opacity:0;transform:translateY(-4px);transition:opacity var(--t-fast), transform var(--t-base) var(--ease-out)}
 .pbdesc.show{opacity:1;transform:none}
 .pbdesc:empty{display:none}
 .pbdesc b{color:var(--bone);font-weight:500}
@@ -1220,7 +1235,6 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
   .lead-card .mtag.sm{height:20px;padding:0 7px 0 6px;font-size:11px;gap:3px}
   .lead-card .mtag.sm svg{width:10px;height:10px}
   .jres{flex-direction:row;justify-content:space-between;align-items:center;width:100%}
-  .jres .badge{order:-1;margin-right:auto}
   .jres{gap:8px}
   .vbtn{order:1}
   .tfeat{height:30px;font-size:13px}
@@ -1242,13 +1256,14 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .hscene{display:block;position:absolute;top:0;left:0;width:100%;height:100%}
 /* Enough room below the photo to scroll it fully away, even with a short list. */
 .ghero + .wrap{min-height:100%;box-sizing:border-box}
-.hp{animation:hpBob 3.2s steps(4,jump-none) var(--hd) infinite}
+.hp{animation:hpBob 3.2s steps(1,end) var(--hd) infinite}
 /* A pose that comes and goes (A. Shan's fist pump, R. Liu's double fist pump): shown for a moment every so often. */
 .hp-now{visibility:hidden;animation:hpNow var(--nc,18s) steps(1,end) var(--nd,2s) infinite}
 .hp-rest{animation:hpRest var(--nc,18s) steps(1,end) var(--nd,2s) infinite}
 @keyframes hpNow{0%,91%{visibility:hidden}92%,99%{visibility:visible}100%{visibility:hidden}}
 @keyframes hpRest{0%,91%{visibility:visible}92%,99%{visibility:hidden}100%{visibility:visible}}
-@keyframes hpBob{0%,100%{transform:none}50%{transform:translateY(-2.5px)}}
+/* Breathing: up one of their own pixels, and back down. */
+@keyframes hpBob{0%{transform:none}50%{transform:translateY(calc(var(--u) * -1))}}
 /* Confetti: pixels that fall the height of the arena in steps, drifting a little, and flip between their wide and narrow sides */
 .hconf{pointer-events:none}
 .cf{animation:cfFall var(--d) steps(var(--n,48),jump-none) var(--dl) infinite}
@@ -1282,6 +1297,8 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .avb-label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--granite);margin-bottom:8px}
 .avb-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
 .avb-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;border-radius:12px;background:var(--lift2);box-shadow:inset 0 0 0 1px transparent;font-size:12px;color:var(--stone);min-width:0}
+/* Only the big preview blinks: a wall of thumbnails blinking together is distracting. */
+.avb-opt .av-eyes{animation:none}
 .avb-opt svg{width:100%;aspect-ratio:1;height:auto;display:block}
 .avb-opt.body svg{aspect-ratio:92/108}
 .avb-opt.feet svg{aspect-ratio:76/26}
@@ -1317,7 +1334,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .sup-card .avb-opt svg{aspect-ratio:84/102}
 /* Our supporter on Home: every 16 seconds she pumps her fist a few times, then lifts her camera and takes a photo
    (the flash pops). Tapping her takes a photo straight away. */
-.hsup{animation:hpBob 3.2s steps(4,jump-none) var(--hd) infinite}
+.hsup{animation:hpBob 3.2s steps(1,end) var(--hd) infinite}
 .hsupt{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hsupt :is(.sf,.sup-flash){visibility:hidden;animation:var(--sa) 16s steps(1,end) infinite}
 .hsupt .sf-rest{--sa:sRest}.hsupt .sf-cheer{--sa:sCheer}.hsupt .sf-cheer2{--sa:sCheer2}.hsupt .sf-snap{--sa:sSnap}.hsupt .sup-flash{--sa:sFlash}
@@ -1379,14 +1396,14 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 @keyframes hDance{12%{transform:translate(-5px,-3px) rotate(-6deg)}25%{transform:translateX(-5px) rotate(-4deg)}37%{transform:translate(5px,-3px) rotate(6deg)}50%{transform:translateX(5px) rotate(4deg)}62%{transform:translate(-5px,-3px) rotate(-6deg)}75%{transform:translateX(-5px) rotate(-4deg)}87%{transform:translate(0,-3px)}100%{transform:none}}
 /* Look and turn shift the eyes with translate and keep blink and eyesOff running, so the eyes stay in step with the smile. */
 .hpt.t-look .av-eyes{animation:blink 5s var(--bd,0s) infinite, eyesOff var(--sl,13s) var(--sd,0s) infinite, hLook 1.9s steps(1)}
-@keyframes hLook{0%,12%{translate:0}15%,42%{translate:-4px 0}45%,75%{translate:4px 0}78%,100%{translate:0}}
+@keyframes hLook{0%,12%{translate:0}15%,42%{translate:-3.06px 0}45%,75%{translate:3.06px 0}78%,100%{translate:0}}
 /* Small idle moves with the head: a nod, and a turn to one side. */
 .hpt.t-nod .av-head{animation:hNod 1.1s steps(1)}
 @keyframes hNod{0%,15%{transform:none}20%,35%{transform:translateY(3px)}40%,55%{transform:none}60%,75%{transform:translateY(3px)}80%,100%{transform:none}}
-.hpt.t-turn .av-head{animation:hTurn 1.8s ease-in-out}
-@keyframes hTurn{20%,80%{transform:translateX(var(--tx,-1.5px)) rotate(var(--tr,-4deg))}}
+.hpt.t-turn .av-head{animation:hTurn 1.8s steps(1,end)}
+@keyframes hTurn{0%{transform:none}20%{transform:translateX(var(--tx,-3.06px))}80%{transform:none}}
 .hpt.t-turn .av-eyes{animation:blink 5s var(--bd,0s) infinite, eyesOff var(--sl,13s) var(--sd,0s) infinite, hTurnEyes 1.8s steps(1)}
-@keyframes hTurnEyes{0%,15%{translate:0}20%,80%{translate:var(--te,-3px) 0}85%,100%{translate:0}}
+@keyframes hTurnEyes{0%,15%{translate:0}20%,80%{translate:var(--tx,-3.06px) 0}85%,100%{translate:0}}
 
 /* Add subs sheet: past subs as soft cards, with search and a New sub pill */
 .btn.pill{border-radius:999px;height:42px;padding:0 18px;background:var(--lift2);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
@@ -1398,7 +1415,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .subtools{display:flex;gap:10px;align-items:center;margin-bottom:14px}
 .subsearch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--lift2);color:var(--granite)}
 .subsearch input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;color:var(--bone)}
-.newsub{background:var(--lift2);border-radius:16px;padding:14px;margin-bottom:14px;animation:rise .25s var(--ease-out)}
+.newsub{background:var(--lift2);border-radius:16px;padding:14px;margin-bottom:14px;animation:rise var(--t-base) var(--ease-out)}
 .newsub-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
 .newsub-h b{font-weight:500}.newsub-h span{color:var(--granite);font-size:13px}
 .newsub-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -1406,14 +1423,14 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .newsub-row input.nnum{flex:1 1 120px}
 .newsub-row .btn.pill:not(.primary){background:var(--lift)}
 .subgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;overflow:auto;max-height:52vh;padding:2px;margin:-2px}
-.subcard{position:relative;display:flex;align-items:center;gap:12px;padding:8px 44px 8px 8px;border-radius:14px;background:var(--lift2);text-align:left;min-width:0;transition:background .2s,box-shadow .2s,transform .15s var(--ease-out)}
+.subcard{position:relative;display:flex;align-items:center;gap:12px;padding:8px 44px 8px 8px;border-radius:14px;background:var(--lift2);text-align:left;min-width:0;transition:background var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease-out)}
 .subcard:active{transform:scale(.97)}
 .subcard .av-wrap{width:52px;height:52px;flex:none;border-radius:50%;background:#2c2e33;overflow:hidden}
 .subcard .sc-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .subcard .nm{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .subcard .meta{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:12px;color:var(--granite);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .subcard .meta.new{color:var(--royal-200)}
-.subcard .tick{position:absolute;right:12px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--mid);color:transparent;transition:background .2s,transform .2s var(--ease-out)}
+.subcard .tick{position:absolute;right:12px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--mid);color:transparent;transition:background var(--t-fast),transform var(--t-fast) var(--ease-out)}
 .subcard[aria-pressed="true"]{background:var(--royal-tint);box-shadow:inset 0 0 0 1.5px var(--royal-ring)}
 .subcard[aria-pressed="true"] .tick{background:var(--bone);color:var(--canvas);box-shadow:none}
 .subcard.in{opacity:.5;box-shadow:none;background:var(--lift2)}
@@ -1437,7 +1454,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .sec-head h3{margin:0}
 .share-btn{height:38px;padding:0 14px;border-radius:999px;font-size:14px}
 .panel.share-panel{width:min(620px,100%)}
-.share-img{margin:14px 0 18px;border-radius:12px;overflow:hidden;background:#101010;box-shadow:inset 0 0 0 1px var(--lift2)}
+.share-img{margin:14px 0 18px;border-radius:12px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px var(--lift2)}
 .share-img img{display:block;width:100%;height:auto}
 .share-wait{aspect-ratio:1080/1600;background:linear-gradient(100deg,var(--lift) 30%,var(--lift2) 50%,var(--lift) 70%);background-size:250% 100%;animation:shine 1.4s linear infinite}
 .panel a.btn{text-decoration:none}
@@ -1502,8 +1519,8 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .pg-glint{animation:pgGlint 1.2s steps(1) infinite}
 .pg-mir{opacity:0;animation:pgMir 1.12s steps(1) infinite}
 @keyframes pgMir{0%{opacity:.9}12%{opacity:.35}24%,100%{opacity:0}}
-.pg-spark{opacity:0;transform-box:fill-box;transform-origin:center;animation:pgSpark 1.8s steps(1) infinite}
-@keyframes pgSpark{0%{opacity:1;transform:scale(1)}8%{opacity:.7;transform:scale(.6)}16%,100%{opacity:0}}
+.pg-spark{opacity:0;animation:pgSpark 1.8s steps(1) infinite}
+@keyframes pgSpark{0%{opacity:1}8%{opacity:.5}16%,100%{opacity:0}}
 /* The beach crab scuttles a few steps one way, pauses, and back. */
 .pg-crab{animation:pgCrab 4s steps(1) infinite}
 /* Arcade: the space shooters sweep side to side, bolts flying up from them and fading. */
@@ -1517,31 +1534,38 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 @keyframes pgRain{0%{transform:translate(0,0);opacity:.7}100%{transform:translate(-14px,190px);opacity:.7}}
 .pg-neon{animation:pgNeon 5s steps(1) infinite}
 @keyframes pgNeon{0%,100%{opacity:1}61%{opacity:.35}63%{opacity:1}66%{opacity:.2}68%{opacity:1}}
-@keyframes pgCrab{0%,40%,100%{transform:translateX(0)}8%{transform:translateX(2px)}16%{transform:translateX(4px)}24%,32%{transform:translateX(6px)}48%{transform:translateX(4px)}56%{transform:translateX(2px)}}
+@keyframes pgCrab{0%,40%,100%{transform:translateX(0)}8%{transform:translateX(2.81px)}16%{transform:translateX(5.63px)}24%,32%{transform:translateX(8.44px)}48%{transform:translateX(5.63px)}56%{transform:translateX(2.81px)}}
 @keyframes pgGlint{0%{opacity:1}50%{opacity:0}}
-.pg-burst{opacity:0;animation:pgBurst 3.2s steps(12) infinite}
-@keyframes pgBurst{0%{transform:scale(.1);opacity:1}35%{transform:scale(1);opacity:1}60%{transform:scale(1.15) translateY(3px);opacity:0}100%{opacity:0}}
+.pg-burst{opacity:0;animation:pgBurst0 3.2s steps(1) infinite}
+.pg-burst.b1{animation-name:pgBurst1}.pg-burst.b2{animation-name:pgBurst2}.pg-burst.b3{animation-name:pgBurst3}.pg-burst.b4{animation-name:pgBurst4}
+@keyframes pgBurst0{0%{opacity:1}5%,100%{opacity:0}}
+@keyframes pgBurst1{0%{opacity:0}5%{opacity:1}11%,100%{opacity:0}}
+@keyframes pgBurst2{0%{opacity:0}11%{opacity:1}18%,100%{opacity:0}}
+@keyframes pgBurst3{0%{opacity:0}18%{opacity:1}38%,100%{opacity:0}}
+@keyframes pgBurst4{0%{opacity:0}38%{opacity:.6}48%{opacity:.3}56%,100%{opacity:0}}
 /* Camera flashes pop and fade. */
 .pg-flash{opacity:0;animation:pgFlash 3s steps(1) infinite}
 .pg-pap{opacity:0;animation:pgPap 6s steps(1) infinite}
 @keyframes pgPap{0%{opacity:1}2%{opacity:.5}4%,100%{opacity:0}}
-@keyframes pgFlash{0%{opacity:1;transform:scale(1)}4%{opacity:.6;transform:scale(.6)}8%{opacity:0}}
+@keyframes pgFlash{0%{opacity:1}4%{opacity:.5}8%{opacity:0}}
 .pg-twinkle{animation:pgTwinkle 1.6s steps(1) infinite}
 @keyframes pgTwinkle{0%{opacity:1}50%{opacity:.15}}
 .pg-screen{animation:pgScreen 1.2s steps(1) infinite}
 @keyframes pgScreen{0%{opacity:.25}50%{opacity:.45}}
 .pg-pulse{animation:pgPulse .32s steps(1) infinite}
-@keyframes pgPulse{0%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes pgPulse{0%{transform:none}50%{transform:translateY(-2.81px)}}
 .pg-birds{animation:pgBirds 14s linear infinite}
 @keyframes pgBirds{0%{transform:translateX(-60px)}100%{transform:translateX(220px)}}
 .pg-star{animation:pgStar 2s linear infinite}
 @keyframes pgStar{0%{transform:translateY(0)}100%{transform:translateY(190px)}}
 .pg-coin{opacity:0;animation:pgCoin 2.4s steps(16) infinite}
 @keyframes pgCoin{0%{transform:translateY(0);opacity:1}40%{transform:translateY(-46px)}80%{transform:translateY(0);opacity:1}81%{opacity:0}}
-/* A tap: a burst of confetti from the player. */
-.pg-pop{animation:pgPop .9s steps(12) forwards}
-@keyframes pgPop{0%{transform:translate(0,0);opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
-@media (prefers-reduced-motion:reduce){.potg-stage [class^="pg-"]{animation:none}.pg-tile{opacity:.4}.pg-burst,.pg-flash,.pg-coin{opacity:1}}
+/* A tap: a burst of confetti up and out from above the player's head, one whole pixel at a time (--nx and --ny pixels). */
+.pg-pop{animation:pgPopX 1s steps(var(--nx)) both}
+.pg-pop rect{animation:pgPopY 1s both}
+@keyframes pgPopX{to{transform:translateX(var(--dx))}}
+@keyframes pgPopY{0%{transform:none;animation-timing-function:steps(var(--ny))}45%{transform:translateY(var(--dy));opacity:1;animation-timing-function:steps(4)}75%{opacity:1}100%{transform:translateY(calc(var(--dy) + 11.26px));opacity:0}}
+@media (prefers-reduced-motion:reduce){.potg-stage [class^="pg-"]{animation:none}.pg-tile{opacity:.4}.pg-burst.b3,.pg-flash,.pg-coin{opacity:1}}
 
 /* iPad and computer: the PER badge sits under the name. iPhone: no reason sentence, just the name, PER and stats. */
 @media (min-width:701px){.potg-name{flex-direction:column;align-items:flex-start;gap:8px}}
@@ -1550,7 +1574,9 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 /* Offline note: the database couldn't be reached, so the site shows the stats saved on this device. */
 .offline{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;
   width:max-content;max-width:calc(100vw - 32px);padding:6px 6px 6px 14px;border-radius:999px;background:var(--lift2);box-shadow:inset 0 0 0 1px var(--stroke),0 8px 24px rgba(0,0,0,.45);
-  font-size:13px;font-weight:500;color:var(--stone);animation:offin .3s var(--ease-out)}
+  font-size:13px;font-weight:500;color:var(--stone);animation:offin var(--t-base) var(--ease-out)}
+/* Out of the way while a sheet is open: it sat on the PIN keys. */
+body:has(.sheet) .offline{visibility:hidden}
 .offline .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--draw)}
 .offline button{flex:none;font:inherit;font-weight:600;color:var(--bone);background:var(--mid);border:0;border-radius:999px;padding:0 12px;height:32px;cursor:pointer}
 .offline button:disabled{opacity:.6}
@@ -1707,7 +1733,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 /* ==== Courtside Broadcast (2026-12 restyle) ====
    Scoreboard numbers in a condensed face, section headings as small caps kickers with a blue tick, tiles merged into
    one grid split by hairlines, a soft team-blue wash behind the game score, and flat blue pills with no glow. */
-.appbar{background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom-color:transparent;transition:border-color .2s}
+.appbar{background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom-color:transparent;transition:border-color var(--t-fast)}
 #app[data-scrolled] .appbar{border-bottom-color:var(--hair)}
 .sec h3{font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--granite);margin-bottom:14px;display:flex;align-items:center;gap:8px;line-height:1.2}
 .sec h3::before{content:"";flex:none;width:3px;height:12px;background:var(--royal);border-radius:1px}
@@ -1722,6 +1748,13 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .jersey .big small{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-left:10px}
 .jersey .who .vs{font-family:var(--cond);font-weight:600;font-size:32px;letter-spacing:.01em;text-transform:uppercase;line-height:1}
 .jersey .who .when{font-size:13px}
+/* The result sits right after the score. */
+.jersey .ptsrow{display:flex;align-items:flex-end;gap:14px}
+.jersey .ptsrow .badge{margin-bottom:1px}
+.jres:empty{display:none}
+/* Close up under the buttons. From 768px the pinned bar's empty row adds a second gap above. */
+#s-game .jersey{margin-top:-16px}
+@media (min-width:768px){#s-game .jersey{margin-top:-46px}}
 .badge{border-radius:var(--r-xs);height:28px;min-width:0;padding:0 11px;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
 /* Tiles merged into one grid split by hairlines. */
 .leaders,.cmp,.lgrid{gap:1px;background:var(--hair);border-radius:var(--r-md);overflow:hidden}
@@ -1770,9 +1803,10 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
    then the number, then who. */
 .lead-card,.ltile{padding:14px 16px;gap:8px}
 .lead-card .ll,.ltile span.l,.cmp span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--granite)}
-.lead-card .lbot{min-height:0;align-items:flex-end}
+.lead-card .lbot{min-height:0}
 .lead-card .lv,.ltile b{line-height:.9}
-.lead-card .top,.ltile .top{gap:8px;margin-top:2px}
+.lead-card .top,.ltile .top{gap:8px}
+.ltile .top{margin-top:2px}
 .lead-card .av-wrap,.ltile .av-wrap{width:28px;height:28px}
 .lead-card .ln,.ltile .nm{font-size:14px;font-weight:500;color:var(--stone);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lead-card.none .top{opacity:.55}
@@ -1822,7 +1856,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 @media (min-width:768px){.gbar-pin{display:block}}
 .gbar{display:flex;align-items:center;gap:12px;height:56px;width:100vw;margin-left:calc(50% - 50vw);padding-inline:calc(50vw - 50%);box-sizing:border-box;
   background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--hair);
-  transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform .28s var(--ease-out),opacity .2s}
+  transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform var(--t-base) var(--ease-out),opacity var(--t-fast)}
 .gbar.on{transform:none;opacity:1;pointer-events:auto}
 .gbar b{font-family:var(--cond);font-weight:700;font-size:30px;line-height:1}
 .gbar .o{font-family:var(--cond);font-weight:600;font-size:20px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1847,30 +1881,36 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .tip{background:var(--lift2);border:0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .legend i{width:8px;height:8px;border-radius:50%}
 /* Drill-in morphs (View Transitions): the names the new screen's parts take. Older browsers keep the plain fade. */
-#s-game .jersey .big{view-transition-name:g-pts}
 #s-game .jersey .vs{view-transition-name:g-opp}
-#s-game .jersey .badge{view-transition-name:g-res}
+#app > .appbar{view-transition-name:appbar}
 #s-player .pstage .phop{view-transition-name:p-av}
 ::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
+/* The old page is gone before the new one shows, so the two never sit half-visible on top of each other. */
+::view-transition-old(root),::view-transition-old(g-opp){animation-duration:.1s}
+::view-transition-new(root),::view-transition-new(g-opp){animation-duration:.2s;animation-delay:.06s;animation-fill-mode:both}
+::view-transition-old(p-av){animation-duration:.08s}
 ::view-transition-old(p-av),::view-transition-new(p-av){image-rendering:pixelated}
-::view-transition-old(g-pts),::view-transition-new(g-pts),::view-transition-old(g-opp),::view-transition-new(g-opp){height:100%;width:auto}
+::view-transition-old(g-opp),::view-transition-new(g-opp){height:100%;width:auto}
 /* Sheets leave with a short reverse of their entrance. On iPhone they dock to the bottom edge with a grab handle. */
 .panel .grab{display:none}
-.sheet.closing{animation:fadeOut .2s ease-in forwards;pointer-events:none}
-.sheet.closing .panel{animation:panelOut .2s ease-in forwards}
+.sheet.closing{animation:fadeOut var(--t-fast) var(--ease-in) forwards;pointer-events:none}
+.sheet.closing .panel{animation:panelOut var(--t-fast) var(--ease-in) forwards}
 @keyframes fadeOut{to{opacity:0}}
 @keyframes panelOut{to{transform:translateY(16px) scale(.98);opacity:0}}
 @media (max-width:600px){
   .sheet{place-items:end center;padding:0;padding-top:max(40px,env(safe-area-inset-top,0px))}
   .sheet > .panel{width:100%;max-height:100%;border-radius:var(--r-lg) var(--r-lg) 0 0;padding-top:28px;padding-bottom:max(24px,env(safe-area-inset-bottom,0px));transition:transform .3s cubic-bezier(.32,.72,0,1);touch-action:pan-y}
   .sheet .panel{animation:sheetUp .36s cubic-bezier(.32,.72,0,1)}
-  .sheet.closing .panel{animation:sheetDown .22s ease-in forwards}
+  .sheet.closing .panel{animation:sheetDown .26s var(--ease-in) forwards}
+  /* Only the dimming fades; the sheet itself is solid the whole way. */
+  .sheet,.sheet.closing{background:none;animation:none}
+  .sheet::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.6);animation:fade var(--t-base)}
+  .sheet.closing::before{animation:fadeOut var(--t-base) var(--ease-in) forwards}
   .panel .grab{display:block;position:absolute;top:9px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:#3a3c42}
 }
 @keyframes sheetUp{from{transform:translateY(100%)}}
-@keyframes sheetDown{to{transform:translateY(100%)}}
-@media (prefers-reduced-motion:reduce){.sheet.closing,.sheet.closing .panel{animation-duration:.01s}}
+@keyframes sheetDown{from{transform:translateY(var(--dy,0))}to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.sheet.closing,.sheet.closing::before,.sheet.closing .panel{animation-duration:.01s}}
 
 /* ===== Recording keypad (2026-12): made shots left, misses beside them, other stats as their own block ===== */
 .kpad{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
@@ -1879,7 +1919,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .khead span{overflow:hidden;text-overflow:ellipsis}
 .keys{grid-template-columns:repeat(2,minmax(0,1fr)) 4px repeat(2,minmax(0,1fr))}
 .key.kc0{grid-column:1}.key.kc1{grid-column:2}.key.kc2{grid-column:4}.key.kc3{grid-column:5}
-.key{justify-content:center;align-items:center;text-align:center;gap:8px;transition:transform .12s,opacity .2s}
+.key{justify-content:center;align-items:center;text-align:center;gap:8px;transition:transform var(--t-fast),opacity var(--t-fast)}
 .key .k,.key.other .k{font-size:32px}
 .key .sub{font-size:15px;font-weight:500;white-space:nowrap;gap:0}
 .key .cnt{color:var(--stone)}
@@ -1919,7 +1959,12 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
   .khead{font-size:12px}.khead b{font-size:14px}
   .keys{grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr))}
   .key{gap:5px}
-  .key .k,.key.other .k{font-size:22px}
+  /* Small enough that the player's count in the corner never touches the label. */
+  .key{padding-block:15px 5px}
+  .key .k,.key.other .k{font-size:17px}
+  .key .cnt{top:6px;right:8px;line-height:1}
+  /* The player's name is in the heading above the keys, and here it would sit on the 3-point shooter's head. */
+  .caption .cn{display:none}
   .key .sub,.key.other .sub{font-size:11.5px;gap:0}
   .key.make .sub::before,.key.miss .sub::before{margin-right:3px}
   /* A quarter shorter court strip, so the keys get the room. */
@@ -1928,6 +1973,14 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
   #plist .prow .ppop{top:14px}
 }
 @media (max-width:700px) and (max-height:760px){.stage{height:clamp(75px,14vh,158px)}}
+/* Portrait iPad: the court runs the full width, above the players and the keys. */
+@media (min-width:701px) and (min-height:521px) and (orientation:portrait){
+  .emain{grid-template-rows:200px minmax(0,1fr);grid-template-areas:"stage stage" "pl kpad"}
+  .right{display:contents}
+  .stage{grid-area:stage;height:200px}
+  #plist{grid-area:pl}
+  .kpad{grid-area:kpad}
+}
 @media (max-height:520px) and (min-width:701px){
   .khead{display:none}
   .kpad{grid-template-rows:minmax(0,1fr)}
@@ -2005,7 +2058,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .set-h{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:34px 0 14px;padding-top:24px;border-top:1px solid var(--hair)}
 .hint .h-short{display:none}
 @media (max-width:600px){.hint .h-long{display:none}.hint .h-short{display:inline}}
-.arow.tap{cursor:pointer;border-radius:var(--r-xs);transition:background .15s}
+.arow.tap{cursor:pointer;border-radius:var(--r-xs);transition:background var(--t-fast)}
 @media (hover:hover){.arow.tap:hover{background:#17181c}}
 .arow.tap:active{background:#1a1b1f}
 .arow .go{flex:none;width:32px;height:32px;display:grid;place-items:center;color:var(--granite);border-radius:8px}
@@ -2028,20 +2081,20 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 @media (min-width:768px){#s-game .jersey::before{background:radial-gradient(70% 85% at 18% 50%,rgba(47,91,255,.26),rgba(47,91,255,.05) 60%,transparent 88%)}}
 
 /* Player stat boxes turn over like cards when Averages/Totals changes. */
-.sflip{perspective:900px;display:grid;min-width:0}
+.sflip{perspective:1400px;display:grid;min-width:0}
 .sflip-card{display:grid;transform-style:preserve-3d;will-change:transform;min-width:0}
 .sflip-card > .stile{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .sflip-card > .stile.back{transform:rotateY(180deg);animation:none}
 .sflip:nth-child(n+7) .stile{animation-delay:.06s}
-.sflip{transition:transform .22s var(--ease-out)}
+.sflip{transition:transform var(--t-base) var(--ease-out)}
 
 /* Player page: Back and the player avatars stay pinned at the top while the page scrolls under them (like Games).
    The blurred black strip and the player's name only show once the big name has scrolled away. */
 #s-player .gnav{position:sticky;top:0;z-index:20;padding-block:8px 10px;margin-block:-8px 0;isolation:isolate}
-#s-player .gnav::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;opacity:0;transition:opacity .2s;
+#s-player .gnav::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;opacity:0;transition:opacity var(--t-fast);
   background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--hair)}
 #s-player .gnav.stuck::before{opacity:1}
 .gnav-name{flex:1;min-width:0;font-family:var(--cond);font-weight:700;font-size:24px;line-height:1;text-transform:uppercase;letter-spacing:.01em;padding-left:6px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .25s var(--ease-out);pointer-events:none}
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);transition:opacity var(--t-fast),transform var(--t-base) var(--ease-out);pointer-events:none}
 .gnav-name.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.gnav-name,#s-player .gnav::before{transition:none}}
