@@ -23,13 +23,14 @@ export function ShootBar({ k, label, m, a, v }) {
 function Leader({ rows, k, label, fmt = v => v, g, games }) {
   const best = rows.reduce((a, b) => b.s[k] > a.s[k] ? b : a);
   if (k !== 'per' && best.s[k] <= 0) return (
-    <div className="lead-card none"><div className="top"><div><div className="ln">Nobody</div><div className="ll">{label}</div></div></div><div className="lbot"><div className="lv num">0</div></div></div>
+    <div className="lead-card none"><div className="ll">{label}</div><div className="lbot"><div className="lv num">0</div></div><div className="top"><div className="ln">Nobody</div></div></div>
   );
   return (
     <div className="lead-card" data-op={hasPage(best.id) ? best.id : undefined}>
-      <div className="top"><Avatar id={best.id} num={best.num} /><div><div className="ln">{P(best.id).name}</div><div className="ll">{label}</div></div></div>
+      <div className="ll">{label}</div>
       <div className="lbot"><div className={`lv num${k === 'per' ? (best.s.per >= 0 ? ' pos' : ' neg') : ''}`}>{fmt(best.s[k])}</div>
         <div className="ltags">{perfTags(g, best.id, k, games).map(t => <span key={t.t} className={`mtag sm ${t.t}`} title={t.title}>{BIC[t.icon]}{t.label}</span>)}</div></div>
+      <div className="top"><Avatar id={best.id} num={best.num} /><div className="ln">{P(best.id).name}</div></div>
     </div>
   );
 }

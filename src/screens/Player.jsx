@@ -77,7 +77,7 @@ function StatTile({ face, delay }) {
     el.animate([{ transform: 'perspective(700px) rotateY(-90deg)' }, { transform: 'perspective(700px) rotateY(0deg)' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1.15)', fill: 'forwards' })
       .onfinish = e => e.target.cancel();
   }, [shown]);
-  return <div ref={ref} className={`ptile${shown.lead ? ' lead' : ''}`}>{shown.body}</div>;
+  return <div ref={ref} className={`stile${shown.lead ? ' lead' : ''}`}>{shown.body}</div>;
 }
 
 function Badges({ id }) {
@@ -400,7 +400,7 @@ export function Player() {
           <button data-m="avg" aria-pressed={!totals} onClick={() => set({ pTotals: !totals })}>Averages</button>
           <button data-m="tot" aria-pressed={totals} onClick={() => set({ pTotals: !totals })}>Totals</button></div></div>
       <SeasonPick id="p-scope" className="pscope" value={scope} seasons={seasonsPlayed} onPick={v => keepScroll({ pScope: v, pLogAll: false })} />
-      <div className="ptiles">{faces.map((f, i) => <StatTile key={`${id}|${scope}|${tiles[i][0]}`} face={f} delay={delays[i]} />)}</div>
+      <div className="stiles">{faces.map((f, i) => <StatTile key={`${id}|${scope}|${tiles[i][0]}`} face={f} delay={delays[i]} />)}</div>
     </div>
 
     {starter ? <><div className="two">
