@@ -2098,3 +2098,24 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);transition:opacity var(--t-fast),transform var(--t-base) var(--ease-out);pointer-events:none}
 .gnav-name.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.gnav-name,#s-player .gnav::before{transition:none}}
+
+/* iPhone: the Back / players row scrolls away normally; a slim one-row bar (back arrow, name, small faces)
+   slides in at the top once the big name has scrolled past. iPad and desktop keep the pinned row above. */
+.pbar-pin{display:none}
+@media (max-width:700px){
+  #s-player .gnav{position:static;margin-block:0;padding-block:0}
+  #s-player .gnav::before,#s-player .gnav .gnav-name{display:none}
+  .pbar-pin{display:block;position:sticky;top:0;height:0;z-index:30}
+  .pbar{display:flex;align-items:center;gap:8px;height:52px;width:100vw;margin-left:calc(50% - 50vw);padding-inline:calc(50vw - 50%);box-sizing:border-box;
+    background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--hair);
+    transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform .28s var(--ease-out),opacity .2s}
+  .pbar.on{transform:none;opacity:1;pointer-events:auto}
+  .pbar-back{flex:none;width:36px;height:36px;border-radius:999px;display:grid;place-items:center;background:var(--lift2);color:var(--bone);padding:0}
+  .pbar-back svg{width:18px;height:18px}
+  .pbar-name{flex:0 1 auto;min-width:64px;max-width:40%;font-family:var(--cond);font-weight:700;font-size:19px;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pbar .p-strip{flex:1;min-width:0;gap:4px;order:0;width:auto;padding:2px}
+  .pbar .p-strip>:first-child{margin-left:auto}
+  .pbar .p-strip .av-wrap,.pbar .p-strip .p-subs{width:30px;height:30px}
+  .pbar .p-strip .p-subs svg{width:16px}
+}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){.pbar{transition:none}}
