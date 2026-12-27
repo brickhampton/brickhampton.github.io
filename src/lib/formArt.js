@@ -170,6 +170,8 @@ const FLAME_FIRE = [[
 ]];
 export function flameBuddy(size) {
   const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410', H: '#f4f6fb', h: '#c9d3e6', B: '#3156d8', b: '#1f3c9c' };
+  // A deeper orange at 2 hot games, halfway to On fire's red.
+  if (size === 2) { pal.R = '#e5672f'; pal.O = '#fa9d39'; }
   // On fire it burns red.
   if (size > 2) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
   const fire = size > 2, fr = fire ? FLAME_FIRE : size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length;
