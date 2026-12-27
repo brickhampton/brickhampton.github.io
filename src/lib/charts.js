@@ -316,7 +316,7 @@ export function drawScatter(wrap, list, openPlayer) {
   pts.forEach((p, i) => {
     const cx = pos[i].x, cy = pos[i].y, pl = P(p.id);
     svg += `<g class="sdot" data-av="${p.id}" data-i="${i}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(pl.name)}: ${f1(p.x)} shots a game, ${pctTxt(p.y)} true shooting">
-      <g class="sd-in"><circle class="sd-ring" r="${R + 2.5}" fill="#0e0f12" stroke="#45474d" stroke-width="2"/><circle r="${R}" fill="#1a1b1f"/>
+      <g class="sd-in"><circle class="sd-ring" r="${R + 2.5}" fill="#0e0f12" stroke="${SLOT_COL[statPlayers().indexOf(p.id)] || '#8b8e96'}" stroke-width="2"/><circle r="${R}" fill="#1a1b1f"/>
       <g clip-path="url(#sclip)"><svg x="${-R}" y="${-R * .86}" width="${2 * R}" height="${2 * R}" viewBox="0 0 100 100">${figure(pl)}</svg></g></g></g>`;
   });
   wrap.innerHTML = svg + labelSvg + '</svg>';

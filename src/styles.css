@@ -1840,8 +1840,6 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 /* Charts: tooltips on the raised grey with no border; scatter rings light up blue on hover; legend dots. */
 .tip{background:var(--lift2);border:0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .legend i{width:8px;height:8px;border-radius:50%}
-.sd-ring{transition:stroke .15s}
-.sdot:hover .sd-ring,.sdot:focus-visible .sd-ring{stroke:#4f7cff}
 /* Drill-in morphs (View Transitions): the names the new screen's parts take. Older browsers keep the plain fade. */
 #s-game .jersey .big{view-transition-name:g-pts}
 #s-game .jersey .vs{view-transition-name:g-opp}
