@@ -1893,14 +1893,12 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 .key.to .sub{color:var(--neg)}
 .chip .rs{display:none}
 @media (min-width:701px) and (min-height:521px){
-  .key .k,.key.other .k{font-size:42px;letter-spacing:-.04em}
-  /* OREB and DREB are the widest labels: on a portrait iPad they shrink so they stay inside their keys. */
-  .key.other .k{font-size:min(42px,3.4vw)}
-  .key.other{padding-inline:min(14px,.8vw)}
-  .key.other .sub{font-size:min(16px,1.6vw);white-space:nowrap}
-  .key .sub{font-size:16px}
+  /* Every key shares one label size and one sub-label size, small enough for OREB and "Off. rebound" on a portrait iPad. */
+  .key{padding-inline:min(14px,.8vw)}
+  .key .k,.key.other .k{font-size:min(42px,3.4vw);letter-spacing:-.04em}
+  .key .sub,.key.other .sub{font-size:min(16px,1.6vw);white-space:nowrap}
   .key .cnt{font-size:15px;top:14px;right:16px}
-  /* iPad: one full-height column of players, each with number, points, rebounds, assists and PER. */
+  /* iPad: one full-height column of players, each with number, points, rebounds and assists. */
   #plist,#plist.dense{display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(60px,1fr);align-content:stretch;gap:8px}
   #plist .prow{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;padding:8px 14px;gap:14px}
   #plist .prow > span{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
