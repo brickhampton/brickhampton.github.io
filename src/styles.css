@@ -1197,10 +1197,11 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 .vbtn > svg{width:11px;height:11px}
 /* Small to look at, still easy to tap. */
 .vbtn::after{content:"";position:absolute;inset:-9px -6px}
-@media (hover:hover){.vbtn:hover{background:rgba(255,255,255,.17)}}
-.vbtn:active{transform:scale(.94);background:rgba(255,255,255,.17)}
-.vbtn.none{padding:0 9px;background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--granite)}
-.vbtn.none > svg{width:16px;height:16px}
+@media (hover:hover){a.vbtn:hover,button.vbtn:hover{background:rgba(255,255,255,.17)}}
+a.vbtn:active,button.vbtn:active{transform:scale(.94);background:rgba(255,255,255,.17)}
+/* No recording: greyed out, with a line through the arrow. */
+.vbtn.none{background:rgba(255,255,255,.05);color:#7d8088}
+.vbtn.none > svg{width:16px;height:16px;margin:0 -2px 0 -1px}
 .vbtn .vpen{position:absolute;top:-9px;right:-9px;width:17px;height:17px;border-radius:999px;background:var(--royal);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--canvas)}
 .tfeat{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;animation:tileIn var(--t-slow) var(--ease-out) .15s both}
 .tfeat.gold{color:#f4d37c;background:rgba(233,185,73,.13);box-shadow:inset 0 0 0 1px rgba(233,185,73,.35)}
