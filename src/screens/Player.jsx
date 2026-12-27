@@ -270,25 +270,6 @@ function PinName({ name }) {
   return <span ref={me} className={`gnav-name${on ? ' on' : ''}`} aria-hidden={!on}>{name}</span>;
 }
 
-// iPhone: the Back / players row scrolls away with the page. Once the big name has gone, one slim row slides
-// in at the top instead: a back arrow, the name and small player faces, so it never takes much room.
-function PhoneBar({ name, back, children }) {
-  const me = useRef(null), [on, setOn] = useState(false);
-  useEffect(() => {
-    const root = document.getElementById('s-player'), hero = root?.querySelector('.phero .pname');
-    if (!root || !hero || !window.IntersectionObserver) return;
-    const io = new IntersectionObserver(([e]) => setOn(!e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top + 4), { root, threshold: 0, rootMargin: '-52px 0px 0px 0px' });
-    io.observe(hero);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => { if (on) me.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [on]);
-  return <div className="pbar-pin" aria-hidden={!on} inert={on ? undefined : ''}><div ref={me} className={`pbar${on ? ' on' : ''}`}>
-    <button className="pbar-back" aria-label="Back" onClick={back}><Back /></button>
-    <span className="pbar-name">{name}</span>
-    {children}
-  </div></div>;
-}
-
 export function Player() {
   const games = allGames();
   const id = S.playerId && hasPage(S.playerId) ? S.playerId : statPlayers()[0], p = P(id);
@@ -411,12 +392,11 @@ export function Player() {
         {highs.map(({ k, l, b }) => <button key={k} className="rec" data-g={b.g.id} onClick={() => openGame(b.g.id)}><span className="rk">{P_STATS[k] || (k === 'm3' ? '3PM' : 'FTM')}</span><span><div className="rl">{l}</div><div className="rg">vs {b.g.opp}, {b.g.season} Game {b.g.no}</div></span><b className={`num${k === 'per' && b.s.per > 0 ? ' great' : ''}`}>{k === 'per' ? perTxt(b.s.per) : b.s[k]}</b></button>)}
       </div></div>;
 
-  const pStrip = bar => <div className="p-strip" role="list" aria-label="Players">{strip.map(x => (
+  const pStrip = () => <div className="p-strip" role="list" aria-label="Players">{strip.map(x => (
         <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope, slide: strip.indexOf(x) > strip.indexOf(id) ? 1 : -1 })}><Avatar id={x} /></button>))}
-        {S.subPages && <button role="listitem" className="p-subs" id={bar ? undefined : 'p-subs'} aria-current={!starter} aria-label={starter ? 'Subs' : `Subs (now showing ${p.name})`} title="Subs" onClick={() => openSubs(id)}>{starter ? <Dots /> : <Avatar id={id} />}</button>}</div>;
+        {S.subPages && <button role="listitem" className="p-subs" id="p-subs" aria-current={!starter} aria-label={starter ? 'Subs' : `Subs (now showing ${p.name})`} title="Subs" onClick={() => openSubs(id)}>{starter ? <Dots /> : <Avatar id={id} />}</button>}</div>;
 
   return <>
-    <PhoneBar key={'pb' + id} name={p.name} back={backTo}>{pStrip(true)}</PhoneBar>
     <div className="gnav">
       <button className="btn ghost" id="p-back" aria-label="Back" title="Back" onClick={backTo}><Back /></button>
       <PinName key={id} name={p.name} />
