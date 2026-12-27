@@ -1,4 +1,5 @@
-// The pixel art for hot and cold form on the player page: the flame buddy, the snowmen and the weather
+// The pixel art for hot and cold form on the player page: the flame buddy, the lightning bolt, the snowmen and
+// the weather
 // round the player. Everything is drawn in the player sprite's pixels (34 to the player's height, feet on row 34,
 // the player's back at the left and their face at the right, around x 8-19) and placed with the same transform as
 // the player, so it lines up with any player's look. The pets stand off to the player's left (x -27 to -6), clear of
@@ -81,12 +82,13 @@ export function snowman(size) {
   const x = [-15, -15, -17, -20][size], y = 34 - h;
   // The nose sits beside the eyes' row, pointing right (toward the player).
   const ey = y + [1, 3, 2, 6][size], nx = x + [5, 6, 7, 8][size];
-  const nose = px(nx, ey, 2, 1, '#f08a24') + px(nx + 2, ey, 1, 1, '#d46a12');
+  // The little Cooling off snowman has a shorter carrot (2px).
+  const nose = size ? px(nx, ey, 2, 1, '#f08a24') + px(nx + 2, ey, 1, 1, '#d46a12') : px(nx, ey, 1, 1, '#f08a24') + px(nx + 1, ey, 1, 1, '#d46a12');
   return `<g class="fm-snowman s${size}" style="--fall:${33 - ey}px">${hit(x - 2, y - 2, w + 4, h + 3)}${px(x - 1, 33, w + 2, 1, '#e7eefb', .55)}${art(rows, SPAL, x, y)}<g class="fm-nose">${nose}</g></g>`;
 }
 /* ---------------- the in-between pets ---------------- */
-// Heating up: a little living flame with eyes, bouncing beside the player. It's bigger after 2 hot games in a row and
-// throws off embers after 3. Two flicker frames for the tips; tapped, it jumps and flares.
+// Hot form: a little living flame with eyes, bouncing beside the player. Two flicker frames for the tips; tapped, it
+// jumps and flares. How it grows is with flameBuddy, below.
 const FLAME_BIG = [[
   '....R....',
   '...RO.R..',
@@ -134,29 +136,107 @@ const FLAME_SMALL = [[
   '..RRR..',
 ]];
 // The flame buddy grows with the run, like the snowmen: small at 1 hot game, bigger with a white headband at 2, and
-// sunglasses too at 3. On fire (size 4) it burns red. The heat builds round it as it goes: more embers, a bigger glow
-// on the floor (leaving a scorch mark when on fire), and the flame flaring up taller now and then, more often each stage.
+// bigger again, red and with a blue scarf when on fire (size 3). More embers, and the flame flares up taller now and
+// then, more often each stage.
+// On fire: the flame buddy one size up, burning red, with the headband and a scarf in the team's blue. Only the tips
+// flicker between the two frames.
+const FIRE_BODY = [
+  '.ROOYYYYOOR',
+  'HHHHHHHHHhH',
+  'ROYKYYYKYOR',
+  'ROYYYYYYYOR',
+  'ROOYYYYYOOR',
+  '.BBbBBBBBB.',
+  '..ROOOOBb..',
+  '...RRRRBb..',
+];
+const FLAME_FIRE = [[
+  '.....R.....',
+  '....RO.R...',
+  '....ROROR..',
+  '..R.ROOOR..',
+  '..RROOOOOR.',
+  '..ROOOYOOR.',
+  '.ROOOYYOOOR',
+  ...FIRE_BODY,
+], [
+  '....R......',
+  '....RR..R..',
+  '...ROR.RR..',
+  '...ROOROR..',
+  '..ROOOOOR..',
+  '..ROOYOOOR.',
+  '.ROOOYYOOOR',
+  ...FIRE_BODY,
+]];
 export function flameBuddy(size) {
-  const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410' };
-  if (size > 3) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
-  const fr = size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length, x = size > 1 ? -18 : -17, y = 33 - h;
-  const ey = y + (size > 1 ? 7 : 4), ex = size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
-  // Gear: a headband across the forehead (2+), and sunglasses over the eyes (3+).
-  const band = size > 1 ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
-  const shades = size > 2 ? px(x + 2, ey, 2, 2, '#16121a') + px(x + 5, ey, 2, 2, '#16121a') + px(x + 4, ey, 1, 1, '#16121a') + px(x + 2, ey, 1, 1, '#8fa3c8') + px(x + 5, ey, 1, 1, '#8fa3c8') : '';
-  // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each. Not with shades on.
-  const happy = shades ? '' : ex.map(e => px(e, ey, 1, 1, pal.Y) + px(e - 1, ey, 1, 1, pal.K) + px(e, ey - 1, 1, 1, pal.K) + px(e + 1, ey, 1, 1, pal.K)).join('');
+  const pal = { R: '#f08a32', O: '#ffb347', Y: '#ffe08a', K: '#4a2410', H: '#f4f6fb', h: '#c9d3e6', B: '#3156d8', b: '#1f3c9c' };
+  // A deeper orange at 2 hot games, halfway to On fire's red.
+  if (size === 2) { pal.R = '#e5672f'; pal.O = '#fa9d39'; }
+  // On fire it burns red.
+  if (size > 2) { pal.R = '#d9442b'; pal.O = '#f5862b'; }
+  const fire = size > 2, fr = fire ? FLAME_FIRE : size > 1 ? FLAME_BIG : FLAME_SMALL, h = fr[0].length, w = fr[0][0].length;
+  const x = fire ? -19 : size > 1 ? -18 : -17, y = 33 - h;
+  const ey = y + (fire ? 9 : size > 1 ? 7 : 4), ex = fire ? [x + 3, x + 7] : size > 1 ? [x + 3, x + 6] : [x + 2, x + 4];
+  // A headband across the forehead at 2 (the On fire one has it drawn in).
+  const band = size === 2 ? px(x, ey - 1, w, 1, '#f4f6fb') + px(x + w - 2, ey - 1, 1, 1, '#c9d3e6') : '';
+  // Happy eyes (^ ^) for the tap: the eye pixels go back to flame and a little arch sits above each.
+  const happy = ex.map(e => px(e, ey, 1, 1, pal.Y) + px(e - 1, ey, 1, 1, pal.K) + px(e, ey - 1, 1, 1, pal.K) + px(e + 1, ey, 1, 1, pal.K)).join('');
   // A tongue of flame that shoots up out of the top now and then.
   const tx = x + Math.floor(w / 2), flare = px(tx, y - 4, 1, 1, pal.R) + px(tx - 1, y - 3, 2, 1, pal.R) + px(tx - 1, y - 2, 2, 1, pal.O) + px(tx - 1, y - 1, 3, 1, pal.O) + px(tx, y - 2, 1, 2, pal.Y);
-  // Embers: none at first, then 2, 4 and 7.
+  // Embers: none at first, then 2, then 7.
   const EM = [[-2, 2, '#ffd04a'], [w + 1, 4, '#ff8a1f'], [1, -2, '#ffb02e'], [w - 1, -1, '#ffd04a'], [-1, 6, '#ff8a1f'], [w, 1, '#fff2b0'], [3, -4, '#ffb02e']];
-  const embers = EM.slice(0, [0, 0, 2, 4, 7][size]).map(([dx, dy, c], i) => `<g class="fm-ember e${i}">${px(x + dx, y + dy, 1, 1, c)}</g>`).join('');
-  // The glow on the floor under it, wider each stage; on fire, a dark scorch mark in the middle.
-  const gw = w - 2 + 2 * (size - 1), gx = x + 1 - (size - 1);
-  const glow = `<g class="fm-fglow">${px(gx, 33, gw, 1, '#ffb347', .35)}${px(gx + 2, 33, gw - 4, 1, '#ffd88a', .75)}${size > 2 ? px(gx + 1, 34, gw - 2, 1, '#ffb347', .3) : ''}</g>`
-    + (size > 3 ? px(x + 2, 33, w - 4, 1, '#1a0d08', .55) : '');
-  return `<g class="fm-flamebud s${size}">${hit(x - 3, y - 6, w + 6, h + 8)}<g class="fm-fsh">${px(x + 1, 33, w - 2, 1, '#000', .3)}</g>${glow}`
-    + `<g class="fm-fbody"><g class="fm-flare">${flare}</g><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${band}${shades}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
+  const embers = EM.slice(0, [0, 0, 2, 7][size]).map(([dx, dy, c], i) => `<g class="fm-ember e${i}">${px(x + dx, y + dy, 1, 1, c)}</g>`).join('');
+  return `<g class="fm-flamebud s${size}">${hit(x - 3, y - 6, w + 6, h + 8)}<g class="fm-fsh">${px(x + 1, 33, w - 2, 1, '#000', .3)}</g>`
+    + `<g class="fm-fbody"><g class="fm-flare">${flare}</g><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${band}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
+}
+
+// A breakout game: a little lightning bolt with eyes, flashing now and then with sparks crackling round it. Tapped, it
+// jumps and crackles faster.
+const BOLT = [
+  '....LYYY.',
+  '...LYYY..',
+  '..LYYYG..',
+  '.LYYYYYYY',
+  '.YYKYYKYG',
+  '.GGGYYYG.',
+  '...YYYG..',
+  '...YYG...',
+  '..YYG....',
+  '..YG.....',
+];
+const VOLT = { Y: '#ffd93b', L: '#fff4b0', G: '#d9971a', K: '#2a1c10' };
+const zapAt = (pts, k, cls) => `<g class="${cls} z${k}">${pts.map(([x, y], i) => px(x, y, 1, 1, i % 3 ? VOLT.L : VOLT.Y)).join('')}</g>`;
+export function boltBuddy() {
+  const x = -18, y = 21;
+  const zaps = [[[9, 0], [10, 1], [9, 2]], [[-1, 2], [-2, 3], [-1, 4]], [[8, 7], [9, 8], [8, 9]]].map((z, i) => zapAt(z.map(([a, b]) => [x + a, y + b]), i, 'fm-zap')).join('');
+  return `<g class="fm-boltbud">${hit(x - 4, y - 4, 16, 16)}<g class="fm-fsh">${px(x + 1, 33, 6, 1, '#000', .3)}</g>`
+    + `<g class="fm-fbody">${art(BOLT, VOLT, x, y)}<g class="fm-flash">${art(BOLT, { ...VOLT, Y: VOLT.L }, x, y)}</g>${zaps}</g></g>`;
+}
+// Static shocks snapping round the player's outline, one after another (they move with the player).
+export function shocks(raw) {
+  const { hy, bx, fx } = formGeom(raw);
+  return [
+    [[bx - 2, hy + 1], [bx - 3, hy + 2], [bx - 2, hy + 3], [bx - 3, hy + 4]],
+    [[fx + 5, 27], [fx + 6, 28], [fx + 5, 29], [fx + 6, 30]],
+    [[bx - 3, 28], [bx - 4, 29], [bx - 3, 30], [bx - 4, 31]],
+  ].map((z, i) => zapAt(z, i, 'fm-shock')).join('');
+}
+// Lightning striking the floor behind the player, first on one side, then the other.
+const STRIKE = [[0, -10], [-4, 1], [1, 2], [-3, 13], [2, 14], [-2, 24], [2, 25], [0, 33]];
+export function strikes(raw) {
+  const { bx, fx } = formGeom(raw);
+  const one = (x0, k, m) => {
+    let out = '';
+    for (let i = 1; i < STRIKE.length; i++) {
+      const [ax, ay] = STRIKE[i - 1], [cx, cy] = STRIKE[i];
+      if (cy - ay === 1) { const l = Math.min(m * ax, m * cx); out += px(x0 + l, ay, Math.abs(cx - ax) + 1, 1, VOLT.L); continue; }
+      for (let y = ay; y < cy; y++) out += px(x0 + m * Math.round(ax + (cx - ax) * (y - ay) / (cy - ay)), y, 1, 1, VOLT.L);
+    }
+    const fork = [[2, 3], [3, 4], [3, 5], [4, 6], [4, 7]].map(([a, b]) => px(x0 + m * a, b, 1, 1, VOLT.Y)).join('');
+    return `<g class="fm-strike z${k}">${out}${fork}${px(x0 - 3, 33, 7, 1, VOLT.Y, .7)}${px(x0 - 5, 34, 11, 1, VOLT.Y, .3)}</g>`;
+  };
+  return one(bx - 7, 0, 1) + one(fx + 11, 1, -1);
 }
 
 /* ---------------- weather round the player ---------------- */
@@ -202,6 +282,7 @@ export function formLayers(raw, fm, pet) {
   const kind = pet?.kind; // Steady has no pet.
   if (kind === 'snowman') back += snowman(pet.size);
   else if (kind === 'flame') back += flameBuddy(pet.size);
+  else if (kind === 'bolt') { back += strikes(raw) + boltBuddy(); mid += sparks(raw) + shocks(raw); }
   // The shoe flames bob with the player's feet (.fm-bob takes the sprite's idle bob, outside the pixel scale).
   const shoes = lv === 'fire' ? `<g class="fm-bob">${wrap(flamingShoes(raw))}</g>` : '';
   if (hot) mid += sparks(raw);

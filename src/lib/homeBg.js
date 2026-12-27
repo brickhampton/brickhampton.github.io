@@ -50,7 +50,7 @@ export function crowd({ x0, x1, yb, rows = 5, gap = 15, size = 7, seed = 3, ligh
       const fan = `<rect x="${f1(x - u * .65)}" y="${f1(hy + u * .9)}" width="${f1(u * 1.3)}" height="${f1(u * 1.5)}" fill="${SH[Math.floor(rnd() * SH.length)]}"/><rect x="${f1(x - u * .4)}" y="${f1(hy)}" width="${f1(u * .8)}" height="${f1(u * .9)}" fill="${SK[Math.floor(rnd() * SK.length)]}"/>`;
       // Chosen by position, not by the seeded sequence, so the crowd itself is the same with or without the sway.
       const h = sway || hype ? (Math.imul(Math.round(x * 7) ^ (r * 7919) ^ seed, 2654435761) >>> 0) % 97 : 99;
-      out += hype && h < 48 ? `<g class="hfan hfan-b" style="--u:${f1(u * .45)}px;--d:${(.8 + (h % 9) * .09).toFixed(2)}s;--dl:${(-h * .13).toFixed(2)}s">${fan}</g>`
+      out += hype && h < hype ? `<g class="hfan hfan-b" style="--u:${f1(u * .45)}px;--d:${(.8 + (h % 9) * .09).toFixed(2)}s;--dl:${(-h * .13).toFixed(2)}s">${fan}</g>`
         : h < 13 ? `<g class="hfan${h % 3 === 0 ? ' hfan-b' : ''}" style="--u:${f1(u * (h % 2 ? .3 : -.3))}px;--d:${(3.4 + h * .27).toFixed(1)}s;--dl:${(-h * .61).toFixed(1)}s">${fan}</g>` : fan;
     }
     out += '</g>';

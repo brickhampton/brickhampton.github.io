@@ -1605,6 +1605,9 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 /* A warm glow behind a player heating up (stronger on fire), a cold one behind a player who's ice cold. */
 .fmglow{position:absolute;inset:-4% -8% 2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,110,.14),rgba(255,170,90,.05) 60%,transparent);animation:fmGlow 2.4s ease-in-out infinite}
 .f-fire .fmglow{background:radial-gradient(closest-side,rgba(255,170,80,.24),rgba(255,140,60,.08) 60%,transparent);animation-duration:1.4s}
+.f-breakout .fmglow{background:radial-gradient(closest-side,rgba(255,215,100,.13),rgba(255,205,80,.045) 60%,transparent)}
+.f-breakout .pglow{background:radial-gradient(ellipse 34% 6% at 50% 93%,rgba(255,222,130,.38),transparent)}
+.f-breakout .pglow::before{background:linear-gradient(rgba(255,226,140,.05),rgba(255,216,110,.25))}
 .f-ice .fmglow{background:radial-gradient(closest-side,rgba(140,200,255,.22),rgba(120,170,255,.08) 60%,transparent);animation-duration:4s}
 @keyframes fmGlow{50%{opacity:.6;transform:scale(.94)}}
 @keyframes fmFlap{0%{visibility:visible}50%{visibility:hidden}}
@@ -1653,20 +1656,36 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .fm-ember{opacity:0;animation:fmEmber 2.2s ease-out infinite}
 .fm-ember.e1{animation-delay:.6s}.fm-ember.e2{animation-delay:1.1s}.fm-ember.e3{animation-delay:1.6s}
 .fm-ember.e4{animation-delay:.3s}.fm-ember.e5{animation-delay:.85s}.fm-ember.e6{animation-delay:1.35s}
-.s4 .fm-ember{animation-duration:1.5s}
-/* The floor glow pulses; the flame flares up now and then, more often the hotter it gets. */
-.fm-fglow{animation:fmFGlow 1.6s steps(2) infinite}
-@keyframes fmFGlow{50%{opacity:.6}}
+.s3 .fm-ember{animation-duration:1.5s}
+/* The flame flares up now and then, more often the hotter it gets. */
 .fm-flare{opacity:0;animation:fmFlare 6s steps(1) infinite}
-.s2 .fm-flare{animation-duration:4s}.s3 .fm-flare{animation-duration:2.6s}.s4 .fm-flare{animation-duration:1.6s}
+.s2 .fm-flare{animation-duration:4s}.s3 .fm-flare{animation-duration:1.6s}
 @keyframes fmFlare{0%,14%{opacity:1}16%,100%{opacity:0}}
-.s4 .fm-flare{animation-name:fmFlare4}
+.s3 .fm-flare{animation-name:fmFlare4}
 @keyframes fmFlare4{0%,22%{opacity:1}24%,100%{opacity:0}}
 @keyframes fmEmber{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(-7px)}}
+/* The lightning bolt after a breakout game: a double flash now and then, with sparks crackling round it in turn. */
+.fm-flash{opacity:0;animation:fmFlash 2.6s steps(1) infinite}
+@keyframes fmFlash{0%,8%{opacity:1}4%,12%,100%{opacity:0}}
+.fm-zap{opacity:0;animation:fmZap 1.6s steps(1) infinite}
+.fm-zap.z1{animation-delay:.4s}.fm-zap.z2{animation-delay:.8s}.fm-zap.z3{animation-delay:1.2s}
+@keyframes fmZap{0%,14%{opacity:1}7%,22%,100%{opacity:0}}
+/* Static shocks snap round the player in turn; lightning strikes the floor behind them, one side then the other. */
+.fm-shock{opacity:0;animation:fmShock 3s steps(1) infinite}
+.fm-shock.z1{animation-delay:1s}.fm-shock.z2{animation-delay:2s}
+@keyframes fmShock{0%,8%{opacity:.75}4%,14%,100%{opacity:0}}
+.fm-strike{opacity:0;animation:fmStrike 12s steps(1) 1.5s infinite}.fm-strike.z1{animation-delay:7.5s}
+@keyframes fmStrike{0%{opacity:.5}2%{opacity:.25}4%,100%{opacity:0}}
+/* The electric crowd: camera flashes in the stands. */
+.ec-flash{opacity:0;animation:ecFlash 2.6s steps(1) infinite}
+@keyframes ecFlash{0%{opacity:.6}6%{opacity:.3}11%,100%{opacity:0}}
+.ec-wash{opacity:0;animation:fmStrike 6s steps(1) 1.5s infinite}
+.f-react .fm-zap{animation-duration:.5s}.f-react .fm-flash{animation-duration:.7s}
 /* The one-line reason when the pet's tapped, over the player's head. */
 .pfloat.fmwhy{top:-12%;flex-direction:column;gap:1px;font-size:12px;font-weight:500;white-space:nowrap;width:max-content;max-width:min(300px,86vw);text-align:center;padding:6px 12px;border-radius:12px;background:rgba(20,24,38,.92);border:1px solid var(--lift2);color:var(--bone);animation-duration:3.4s;z-index:3}
 .pfloat.fmwhy b{font-size:14px;font-weight:700}
 .pfloat.fmwhy span{color:var(--granite);white-space:normal}
 .pfloat.fmwhy.hot{border-color:rgba(255,138,40,.6)}.pfloat.fmwhy.hot b{color:#ffc58f}
+.pfloat.fmwhy.zap{border-color:rgba(255,217,59,.55)}.pfloat.fmwhy.zap b{color:#ffe88a}
 .pfloat.fmwhy.cold{border-color:rgba(127,196,255,.55)}.pfloat.fmwhy.cold b{color:#bfe0ff}
-@media (prefers-reduced-motion:reduce){[class^="fm-"],[class*=" fm-"],.fmglow,.f-ice .phop>.pfig:first-child{animation:none!important}.fm-wd,.fm-ff.f1{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){[class^="fm-"],[class*=" fm-"],.ec-flash,.ec-wash,.fmglow,.f-ice .phop>.pfig:first-child{animation:none!important}.fm-wd,.fm-ff.f1{visibility:hidden}}
