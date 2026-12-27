@@ -2167,7 +2167,12 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 /* Game page: the slim bar's holder adds no extra gap under the nav row, so the score sits closer to All games. */
 @media (max-width:767px){.summary > .gbar-pin{margin-bottom:-30px}.summary > .jersey{padding-top:14px}}
 
-/* Player page: the season pills sit on the right, like the ones on Games and Stats. */
-.pscope{justify-content:flex-end}
+/* Player page: one line on iPad and up, the heading on the left, then Averages/Totals, then the season pills in the right
+   corner like on Games and Stats. On phones the pills wrap onto their own line, still on the right. */
+.phead:has(.pscope){gap:14px 16px;margin-bottom:14px}
+.pscope{justify-content:flex-end;margin:0}
+@media (max-width:700px){.pscope{width:100%}}
 /* "More" is the same text size as the pills beside it. */
 .spick .chipsel select,.ctrl .chipsel select{font-size:13px}
+/* On one line, the heading lines up with the middle of the pills beside it (Stats too). */
+@media (min-width:701px){.sec > .phead > h3{margin:0}}
