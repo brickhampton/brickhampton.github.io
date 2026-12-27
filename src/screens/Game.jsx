@@ -127,9 +127,9 @@ export function Game() {
     </div>
     <GameBar g={g} pts={t.pts} prev={prev} next={next} heroRef={heroRef} />
     <div className="jersey" ref={heroRef}>
-      <div><div className="team">Brickhampton</div><div className="ptsrow"><div className="big num">{t.pts}<small>points</small></div><span className={`badge ${g.result}`}>{RES[g.result]}</span></div></div>
+      <div><div className="team">Brickhampton</div><div className="ptsrow"><div className="big num">{t.pts}<small>points</small></div><span className={`badge ${g.result}`}>{RES[g.result]}</span><VideoBtn g={g} /></div></div>
       <div className="who"><span className="vs">vs {g.opp}</span><span className="when">{g.season}, Game {g.no}, {fmtDate(g.date)}{g.oppPts != null ? ` · Final score ${t.pts}–${g.oppPts}` : ''}</span></div>
-      <div className="jres"><VideoBtn g={g} />{feat ? <span className={`tfeat ${feat[0]}`}>{BIC[feat[1]]}{feat[2]}</span> : null}</div>
+      <div className="jres">{feat ? <span className={`tfeat ${feat[0]}`}>{BIC[feat[1]]}{feat[2]}</span> : null}</div>
     </div>
     {/* Player of the game, above Top performances. */}
     {rows.length ? <PotgSection key={g.id} g={g} games={games} /> : null}
