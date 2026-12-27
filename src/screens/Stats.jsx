@@ -78,10 +78,14 @@ export function H2HRows({ A1, B1, rowsDef }) {
   return rowsDef.map(([k, l, fmt]) => {
     const va = v(A1, k) ?? 0, vb = v(B1, k) ?? 0, m = Math.max(Math.abs(va), Math.abs(vb)) || 1;
     const aWin = k === 'to' ? va < vb : va > vb, bWin = k === 'to' ? vb < va : vb > va;
+    // Games played is a plain count, not a contest: no bars.
+    if (k === 'gp') return (
+      <div className="h2h-row plain" key={k}><span className="v l num">{fmt(va)}</span><span /><span className="lab">{l}</span><span /><span className="v r num">{fmt(vb)}</span></div>
+    );
     return (
       <div className="h2h-row" key={k}><span className={`v l num ${aWin ? 'win' : ''}`}>{fmt(va)}</span>
         <div className="tr l"><div className={aWin ? '' : 'lose'} style={{ width: `${Math.max(0, va) / m * 100}%`, background: SLOT_COL[0] }} /></div>
-        <span className="lab">{l}</span>
+        <span className="lab">{l}{k === 'to' ? <i title="Fewer is better"> ↓</i> : null}</span>
         <div className="tr"><div className={bWin ? '' : 'lose'} style={{ width: `${Math.max(0, vb) / m * 100}%`, background: SC_B }} /></div>
         <span className={`v r num ${bWin ? 'win' : ''}`}>{fmt(vb)}</span></div>
     );
@@ -146,8 +150,8 @@ export function Stats() {
   if (!S.h2h.every(id => pickable.includes(id))) S.h2h = pickable.slice(0, 2);
   const leadTile = (k, l, fmt) => {
     const pool = qual.filter(x => enoughShots(x, k)), b = (pool.length ? pool : qual).reduce((x, y) => aggVal(y, k) > aggVal(x, k) ? y : x);
-    return <div className="ltile" key={k} data-op={b.id}><div className="top"><Avatar id={b.id} /><span className="nm">{P(b.id).name}</span></div>
-      <b className={`num${k === 'per' ? (aggVal(b, k) >= 0 ? ' pos' : ' neg') : ''}`}>{fmt(aggVal(b, k))}</b><span className="l">{l}</span></div>;
+    return <div className="ltile" key={k} data-op={b.id}><span className="l">{l}</span>
+      <b className={`num${k === 'per' ? (aggVal(b, k) >= 0 ? ' pos' : ' neg') : ''}`}>{fmt(aggVal(b, k))}</b><div className="top"><Avatar id={b.id} /><span className="nm">{P(b.id).name}</span></div></div>;
   };
   const togglePlayer = id => set({ trend: trend.includes(id) ? trend.filter(x => x !== id) : [...trend, id].slice(-7) });
   return <>
@@ -166,7 +170,7 @@ export function Stats() {
 
     <div className="sec"><h3>{all ? 'Season by season' : 'Trend over the season'}</h3>
       <div className="card" id="trend-card"><div className="ctrl"><div className="chips" id="t-players">{pickable.map(id => (
-        <button key={id} data-id={id} aria-pressed={trend.includes(id)} onClick={() => togglePlayer(id)}><span className="sw" style={{ background: trend.includes(id) ? SLOT_COL[trend.indexOf(id)] : 'var(--mid)' }} />{P(id).name}</button>))}</div>
+        <button key={id} data-id={id} aria-pressed={trend.includes(id)} onClick={() => togglePlayer(id)}><span className="sw" style={trend.includes(id) ? { background: SLOT_COL[trend.indexOf(id)] } : undefined} />{P(id).name}</button>))}</div>
         <span className="grow" /><span className="statpick"><label className="sr" htmlFor="t-stat" style={{ fontSize: 13, color: 'var(--granite)' }}>Stat</label>
         <select id="t-stat" value={S.tStat in STATS ? S.tStat : 'per'} onChange={e => set({ tStat: e.target.value })}>{Object.entries(STATS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></span></div>
         <Chart id="trend" draw={w => drawTrend(w, games, { k: S.tStat in STATS ? S.tStat : 'per', ids: trend, season: S.sSeason })} deps={[games, S.tStat, trend.join(), S.sSeason]} /></div></div>

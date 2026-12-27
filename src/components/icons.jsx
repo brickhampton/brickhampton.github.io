@@ -1,6 +1,7 @@
 // Line icons, drawn on a 24-unit grid like the mockup. Icons, not emoji.
-const Line = ({ size = 16, sw = 2, children, ...rest }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>{children}</svg>
+// Every interface icon draws its lines 1.7px thick on screen whatever its size. Badge icons keep their own weight (keep).
+const Line = ({ size = 16, sw = 2, keep, children, ...rest }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={keep ? sw : +(1.7 * 24 / size).toFixed(2)} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>{children}</svg>
 );
 
 export const ChevRight = p => <Line size={18} sw={2.2} className="chev" {...p}><path d="m9 6 6 6-6 6" /></Line>;
@@ -25,7 +26,7 @@ export const MoreIcon = () => <Line size={15} sw={2.2}><rect x="3" y="3" width="
 // Badge and tag icons (14px).
 const B = ({ children, fill }) => fill
   ? <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{children}</svg>
-  : <Line size={14} sw={2.2}>{children}</Line>;
+  : <Line size={14} sw={2.2} keep>{children}</Line>;
 export const BIC = {
   flame: <B><path d="M12 22c4 0 7-2.7 7-6.6 0-3.1-2-5.4-3.6-7.1-.4 1.9-1.4 3-2.4 3.4.3-3.2-1.2-6.4-4-8.7.2 3.4-1.5 5.4-3 7.2C4.8 11.6 5 13.4 5 15.4 5 19.3 8 22 12 22z" /></B>,
   trophy: <B><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></B>,
@@ -101,9 +102,14 @@ export const TrophyGold = () => (
     <path d="M9.2 5.2v3.6" stroke="#fff6d6" strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
   </svg>
 );
+// The empty-state ball is pixel art like the players' ball: drawn on a 10-pixel grid, bouncing in steps.
+const BALL_PX = ['..oooooo..', '.oooddooo.', 'ooodoodooo', 'oodoooodoo', 'dddddddddd', 'oodoooodoo', 'ooodoodooo', '.oooddooo.', '..oooooo..'];
+const BALL_COL = { o: '#ee6018', d: '#7a2a08' };
 export const BallArt = () => (
-  <svg className="estate-art" viewBox="0 0 120 84" aria-hidden="true"><ellipse className="ea-shadow" cx="60" cy="76" rx="20" ry="4" fill="#000" opacity=".35" />
-    <g className="ea-ball"><circle cx="60" cy="40" r="22" fill="#ee6018" /><path d="M38 40h44M60 18v44M44.5 24.5q11 15.5 0 31M75.5 24.5q-11 15.5 0 31" stroke="#2a1206" strokeWidth="2" fill="none" /></g></svg>
+  <svg className="estate-art" viewBox="0 0 120 84" aria-hidden="true" shapeRendering="crispEdges">
+    <g className="ea-shadow"><rect x="44" y="74" width="32" height="4" fill="#000" opacity=".35" /></g>
+    <g className="ea-ball">{BALL_PX.flatMap((row, y) => [...row].map((c, x) => c === '.' ? null : <rect key={x + '-' + y} x={40 + x * 4} y={20 + y * 4} width="4" height="4" fill={BALL_COL[c]} />))}</g>
+  </svg>
 );
 // Game video: a plain play arrow. VideoOff marks a game with no link, shown only in Admin mode.
 export const VideoPlay = p => <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...p}><path d="M7 4.5v15c0 .8.9 1.3 1.6.8l11-7.5a1 1 0 0 0 0-1.6l-11-7.5C7.9 3.2 7 3.7 7 4.5Z" fill="currentColor" /></svg>;

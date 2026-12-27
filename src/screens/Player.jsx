@@ -77,7 +77,7 @@ function StatTile({ face, delay }) {
     el.animate([{ transform: 'perspective(700px) rotateY(-90deg)' }, { transform: 'perspective(700px) rotateY(0deg)' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1.15)', fill: 'forwards' })
       .onfinish = e => e.target.cancel();
   }, [shown]);
-  return <div ref={ref} className={`ptile${shown.lead ? ' lead' : ''}`}>{shown.body}</div>;
+  return <div ref={ref} className={`stile${shown.lead ? ' lead' : ''}`}>{shown.body}</div>;
 }
 
 function Badges({ id }) {
@@ -374,7 +374,7 @@ export function Player() {
       <button className="btn ghost" id="p-back" onClick={backTo}><Back />Back</button>
       <span className="grow" />
       <div className="p-strip" role="list" aria-label="Players">{strip.map(x => (
-        <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope })}><Avatar id={x} /></button>))}
+        <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope, slide: strip.indexOf(x) > strip.indexOf(id) ? 1 : -1 })}><Avatar id={x} /></button>))}
         {S.subPages && <button role="listitem" className="p-subs" id="p-subs" aria-current={!starter} aria-label={starter ? 'Subs' : `Subs (now showing ${p.name})`} title="Subs" onClick={() => openSubs(id)}>{starter ? <Dots /> : <Avatar id={id} />}</button>}</div>
     </div>
 
@@ -400,7 +400,7 @@ export function Player() {
           <button data-m="avg" aria-pressed={!totals} onClick={() => set({ pTotals: !totals })}>Averages</button>
           <button data-m="tot" aria-pressed={totals} onClick={() => set({ pTotals: !totals })}>Totals</button></div></div>
       <SeasonPick id="p-scope" className="pscope" value={scope} seasons={seasonsPlayed} onPick={v => keepScroll({ pScope: v, pLogAll: false })} />
-      <div className="ptiles">{faces.map((f, i) => <StatTile key={`${id}|${scope}|${tiles[i][0]}`} face={f} delay={delays[i]} />)}</div>
+      <div className="stiles">{faces.map((f, i) => <StatTile key={`${id}|${scope}|${tiles[i][0]}`} face={f} delay={delays[i]} />)}</div>
     </div>
 
     {starter ? <><div className="two">

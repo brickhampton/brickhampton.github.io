@@ -1,5 +1,5 @@
 import { S, set } from '../lib/store.js';
-import { allGames, emptyGames, seasonList, seasonName, teamPts, topPer, fmtDate, RES, P, numIn, f1 } from '../lib/core.js';
+import { allGames, emptyGames, seasonList, seasonName, teamPts, topPer, fmtDate, RES, P, numIn, f1, statPlayers, playerAgg, sumRows, pctTxt, perTxt } from '../lib/core.js';
 import { go } from '../lib/nav.js';
 import { Avatar } from '../components/Avatar.jsx';
 import { ChevRight } from '../components/icons.jsx';
@@ -40,6 +40,39 @@ function GameRow({ g }) {
   );
 }
 
+// Desktop only: the empty right half of the list holds the season at a glance (record, form, points by game, leaders).
+// All time shows every game's record, the last 16 results and the all-time leaders.
+function SeasonPanel({ scope }) {
+  const all = scope === 'ALL';
+  const ordered = S.games.filter(g => all || g.season === scope).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.no - b.no);
+  const stats = ordered.filter(g => Object.keys(g.rows).length);
+  if (!ordered.length) return null;
+  const w = ordered.filter(g => g.result === 'W').length, l = ordered.filter(g => g.result === 'L').length, d = ordered.filter(g => g.result === 'D').length;
+  const recent = ordered.filter(g => g.result !== 'U').slice(-16);
+  const team = stats.length ? sumRows(stats.flatMap(g => Object.values(g.rows))) : null;
+  const pts = stats.map(g => ({ g, v: teamPts(g) })).slice(-16), top = Math.max(1, ...pts.map(x => x.v));
+  const aggs = statPlayers().map(id => playerAgg(stats, id)).filter(Boolean);
+  const minGP = Math.min(3, Math.max(0, ...aggs.map(a => a.gp))), qual = aggs.filter(a => a.gp >= minGP);
+  const lead = [['per', 'PER', v => perTxt(v, true)], ['pts', 'Points', f1], ['reb', 'Rebounds', f1], ['ast', 'Assists', f1]].map(([k, label, fmt]) => {
+    if (!qual.length) return null;
+    const b = qual.reduce((x, y) => y.pg(k) > x.pg(k) ? y : x);
+    return <button key={k} className="sp-lead" data-op={b.id}><Avatar id={b.id} /><span><b>{P(b.id).name}</b><i>{label}</i></span><em className={`num${k === 'per' ? ' pos' : ''}`}>{fmt(b.pg(k))}</em></button>;
+  });
+  return (
+    <aside className="sp" aria-label={all ? 'All time at a glance' : `${scope} at a glance`}>
+      <div className="sp-card">
+        <div className="sp-k">{all ? 'All-time record' : `${scope} record`}</div>
+        <div className="sp-rec num">{w}–{l}{d ? `–${d}` : ''}</div>
+        {recent.length ? <div className="sp-form">{recent.map(g => <i key={g.id} className={g.result} title={`${g.season} Game ${g.no}: ${RES[g.result]}`} />)}</div> : null}
+        {team ? <div className="sp-nums"><span><b className="num">{f1(team.pts / stats.length)}</b>Points a game</span><span><b className="num">{pctTxt(team.ts)}</b>True shooting</span><span><b className="num">{ordered.length}</b>Games</span></div> : null}
+      </div>
+      {pts.length > 1 ? <div className="sp-card"><div className="sp-k">{all ? 'Points, last 16 games' : 'Points by game'}</div>
+        <div className="sp-cols">{pts.map(({ g, v }) => <i key={g.id} className={g.result} style={{ height: `${Math.max(4, v / top * 100)}%` }} title={`${g.season} Game ${g.no}: ${v} points`} />)}</div></div> : null}
+      {lead.some(Boolean) ? <div className="sp-card"><div className="sp-k">{all ? 'All-time leaders' : 'Season leaders'}<span>a game</span></div>{lead}</div> : null}
+    </aside>
+  );
+}
+
 export function Games() {
   const games = allGames();
   const codes = seasonList().map(s => s.code);
@@ -51,6 +84,7 @@ export function Games() {
   return <>
     <div className="ghead"><div><h1 className="page">Games</h1></div><span className="grow" />
       <SeasonPick id="g-chips" value={S.gSeason} seasons={codes} onPick={v => set({ gSeason: v })} /></div>
+    <div className="glist"><div className="glist-main">
     {shown.map(code => {
       const list = games.filter(g => g.season === code).slice().reverse();
       const rowsOf = [...list, ...emptyGames().filter(g => g.season === code)].sort((a, b) => b.no - a.no);
@@ -67,5 +101,6 @@ export function Games() {
       );
     })}
     {shown.some(c => S.games.some(g => g.season === c)) ? null : <EmptyState title={`No ${S.gSeason} games yet`} text="Games show up here as soon as they are recorded." />}
+    </div><SeasonPanel scope={S.gSeason} /></div>
   </>;
 }
