@@ -1605,7 +1605,9 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 /* A warm glow behind a player heating up (stronger on fire), a cold one behind a player who's ice cold. */
 .fmglow{position:absolute;inset:-4% -8% 2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,110,.14),rgba(255,170,90,.05) 60%,transparent);animation:fmGlow 2.4s ease-in-out infinite}
 .f-fire .fmglow{background:radial-gradient(closest-side,rgba(255,170,80,.24),rgba(255,140,60,.08) 60%,transparent);animation-duration:1.4s}
-.f-breakout .fmglow{background:radial-gradient(closest-side,rgba(255,235,150,.17),rgba(255,225,120,.06) 60%,transparent)}
+.f-breakout .fmglow{background:radial-gradient(closest-side,rgba(255,205,60,.26),rgba(255,195,40,.09) 60%,transparent)}
+.f-breakout .pglow{background:radial-gradient(ellipse 34% 6% at 50% 93%,rgba(255,208,70,.6),transparent)}
+.f-breakout .pglow::before{background:linear-gradient(rgba(255,214,90,.08),rgba(255,204,60,.42))}
 .f-ice .fmglow{background:radial-gradient(closest-side,rgba(140,200,255,.22),rgba(120,170,255,.08) 60%,transparent);animation-duration:4s}
 @keyframes fmGlow{50%{opacity:.6;transform:scale(.94)}}
 @keyframes fmFlap{0%{visibility:visible}50%{visibility:hidden}}
@@ -1668,6 +1670,18 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .fm-zap{opacity:0;animation:fmZap 1.6s steps(1) infinite}
 .fm-zap.z1{animation-delay:.4s}.fm-zap.z2{animation-delay:.8s}.fm-zap.z3{animation-delay:1.2s}
 @keyframes fmZap{0%,14%{opacity:1}7%,22%,100%{opacity:0}}
+/* Static shocks snap round the player in turn; lightning strikes the floor behind them, one side then the other. */
+.fm-shock{opacity:0;animation:fmShock 1.8s steps(1) infinite}
+.fm-shock.z1{animation-delay:.3s}.fm-shock.z2{animation-delay:.6s}.fm-shock.z3{animation-delay:.9s}.fm-shock.z4{animation-delay:1.2s}.fm-shock.z5{animation-delay:1.5s}
+@keyframes fmShock{0%,12%{opacity:1}6%,22%,100%{opacity:0}}
+.fm-strike{opacity:0;animation:fmStrike 5s steps(1) .6s infinite}.fm-strike.z1{animation-delay:3.1s}
+@keyframes fmStrike{0%{opacity:.9}3%{opacity:0}5%{opacity:.7}9%{opacity:.35}12%,100%{opacity:0}}
+/* The electric crowd: camera flashes in the stands and a current along the rail. */
+.ec-flash{opacity:0;animation:ecFlash 1.8s steps(1) infinite}
+@keyframes ecFlash{0%{opacity:.85}6%{opacity:.4}11%,100%{opacity:0}}
+.ec-wash{opacity:0;animation:fmStrike 2.5s steps(1) .6s infinite}
+.ec-rail{stroke-dasharray:44 220;animation:ecRail 1.3s steps(20) infinite}
+@keyframes ecRail{from{stroke-dashoffset:264}to{stroke-dashoffset:0}}
 .f-react .fm-zap{animation-duration:.5s}.f-react .fm-flash{animation-duration:.7s}
 /* The one-line reason when the pet's tapped, over the player's head. */
 .pfloat.fmwhy{top:-12%;flex-direction:column;gap:1px;font-size:12px;font-weight:500;white-space:nowrap;width:max-content;max-width:min(300px,86vw);text-align:center;padding:6px 12px;border-radius:12px;background:rgba(20,24,38,.92);border:1px solid var(--lift2);color:var(--bone);animation-duration:3.4s;z-index:3}
@@ -1676,4 +1690,4 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94)}
 .pfloat.fmwhy.hot{border-color:rgba(255,138,40,.6)}.pfloat.fmwhy.hot b{color:#ffc58f}
 .pfloat.fmwhy.zap{border-color:rgba(255,217,59,.55)}.pfloat.fmwhy.zap b{color:#ffe88a}
 .pfloat.fmwhy.cold{border-color:rgba(127,196,255,.55)}.pfloat.fmwhy.cold b{color:#bfe0ff}
-@media (prefers-reduced-motion:reduce){[class^="fm-"],[class*=" fm-"],.fmglow,.f-ice .phop>.pfig:first-child{animation:none!important}.fm-wd,.fm-ff.f1{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){[class^="fm-"],[class*=" fm-"],.ec-flash,.ec-rail,.ec-wash,.fmglow,.f-ice .phop>.pfig:first-child{animation:none!important}.fm-wd,.fm-ff.f1{visibility:hidden}}

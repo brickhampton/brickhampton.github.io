@@ -157,7 +157,7 @@ function previewForm(fm) {
   const [lv, n] = PFORM.split('+')[0].split(','), k = +n || 1, f = { fire: 1.2, breakout: .6, heat: .5, neutral: 0, cool: -.5, ice: -1.2 }[lv] ?? 0;
   return { ...fm, few: false, level: lv in { fire: 1, breakout: 1, heat: 1, cool: 1, ice: 1 } ? lv : 'neutral', f, hot: f > 0 ? k : 0, cold: f < 0 ? k : 0, missed: 0, last: fm.last.length ? fm.last : [12, 8, 15] };
 }
-const HOT_LV = { fire: 1, heat: 1 }, CHEER_LV = { heat: 1, breakout: 1 }, COLD_LV = { cool: 1, ice: 1 };
+const HOT_LV = { fire: 1, heat: 1 }, COLD_LV = { cool: 1, ice: 1 };
 function PStage({ p, num, mood, form }) {
   // Hot and cold form: the pet beside the player and the weather round them. Tapping the pet makes it react and
   // shows why they're at that level.
@@ -171,7 +171,7 @@ function PStage({ p, num, mood, form }) {
     clearTimeout(whyT.current); setWhy(0);
     requestAnimationFrame(() => requestAnimationFrame(() => { setWhy(Date.now()); whyT.current = setTimeout(() => setWhy(0), 3400); }));
   };
-  const fcls = ` f-${form.level}${HOT_LV[form.level] ? ' f-hot' : ''}${why ? ' f-react' : ''}`;
+  const fcls = ` f-${form.level}${HOT_LV[form.level] || form.level === 'breakout' ? ' f-hot' : ''}${why ? ' f-react' : ''}`;
   const tone = HOT_LV[form.level] ? 'hot' : form.level === 'breakout' ? 'zap' : COLD_LV[form.level] ? 'cold' : '';
   const [step, setStep] = useState(null), timer = useRef(0), busy = useRef(false), last = useRef(''), taps = useRef({ n: 0, at: 0 });
   const m = useRef(mood); m.current = mood;
@@ -227,7 +227,7 @@ function PStage({ p, num, mood, form }) {
   };
   const fx = step?.fx;
   return <button className={`pstage alive${fcls}${step ? ' ' + step.cls : ''}`} id="p-stage" aria-label="Wave hello" onPointerDown={tap} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tap())}>
-    <svg className="pcourt" ref={court} viewBox={COURT_VIEW} aria-hidden="true" dangerouslySetInnerHTML={{ __html: CHEER_LV[form.level] ? COURT_HYPE : COURT }} />
+    <svg className="pcourt" ref={court} viewBox={COURT_VIEW} aria-hidden="true" dangerouslySetInnerHTML={{ __html: form.level === 'breakout' ? COURT_ELECTRIC : form.level === 'heat' ? COURT_HYPE : COURT }} />
     <span className="pglow" />
     {HOT_LV[form.level] || form.level === 'ice' || form.level === 'breakout' ? <span className="fmglow" /> : null}
     <svg className="pfig fmback" viewBox="0 0 100 104" aria-hidden="true" key={'fb' + form.level + pet?.kind} onPointerDown={petTap} dangerouslySetInnerHTML={{ __html: layers.back }} />
@@ -244,6 +244,8 @@ function PStage({ p, num, mood, form }) {
 const COURT = playerCourt();
 // Heating up: the crowd behind the player gets going.
 const COURT_HYPE = playerCourt({ hype: true });
+// A breakout game: the whole crowd goes off.
+const COURT_ELECTRIC = playerCourt({ electric: true });
 
 export function Player() {
   const games = allGames();

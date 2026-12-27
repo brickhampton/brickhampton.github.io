@@ -194,29 +194,50 @@ export function flameBuddy(size) {
 // A breakout game: a little lightning bolt with eyes, flashing now and then with sparks crackling round it. Tapped, it
 // jumps and crackles faster.
 const BOLT = [
-  '......GGGGG.',
-  '.....GYLYYYG',
-  '....GYLYYYG.',
-  '...GYLYYYG..',
-  '..GYLYYYGGG.',
-  '.GYYYYYYYYYG',
-  'GYYYKYYKYYG.',
-  'GYYYYYYYYG..',
-  'GYYYYYYYG...',
-  '.GGGYYYYG...',
-  '..GYYYYG....',
-  '..GYYYG.....',
-  '.GYYYG......',
-  '.GYYG.......',
-  '.GYG........',
-  '..G.........',
+  '...LYY',
+  '..LYY.',
+  '.LYYG.',
+  'LYKYKY',
+  '..GYYG',
+  '..YYG.',
+  '..YG..',
+  '.YG...',
 ];
+const VOLT = { Y: '#ffd93b', L: '#fff4b0', G: '#d9971a', K: '#2a1c10' };
+const zapAt = (pts, k, cls) => `<g class="${cls} z${k}">${pts.map(([x, y], i) => px(x, y, 1, 1, i % 3 ? VOLT.L : VOLT.Y)).join('')}</g>`;
 export function boltBuddy() {
-  const pal = { Y: '#ffd93b', L: '#fff4b0', G: '#d9971a', K: '#2a1c10' }, x = -20, y = 15;
-  const zaps = [[[13, 2], [14, 3], [13, 4], [14, 5]], [[-2, 8], [-3, 9], [-2, 10], [-3, 11]], [[9, 11], [10, 12], [9, 13], [10, 14]], [[1, 1], [2, 2], [1, 3]]]
-    .map((z, i) => `<g class="fm-zap z${i}">${z.map(([dx, dy]) => px(x + dx, y + dy, 1, 1, i % 2 ? pal.Y : pal.L)).join('')}</g>`).join('');
-  return `<g class="fm-boltbud">${hit(x - 3, y - 3, 18, 22)}<g class="fm-fsh">${px(x + 2, 33, 7, 1, '#000', .3)}</g>`
-    + `<g class="fm-fbody">${art(BOLT, pal, x, y)}<g class="fm-flash">${art(BOLT, { ...pal, Y: pal.L }, x, y)}</g>${zaps}</g></g>`;
+  const x = -17, y = 23;
+  const zaps = [[[7, 0], [8, 1], [7, 2]], [[-2, 2], [-3, 3], [-2, 4]], [[6, 6], [7, 7], [6, 8]]].map((z, i) => zapAt(z.map(([a, b]) => [x + a, y + b]), i, 'fm-zap')).join('');
+  return `<g class="fm-boltbud">${hit(x - 4, y - 4, 16, 16)}<g class="fm-fsh">${px(x + 1, 33, 4, 1, '#000', .3)}</g>`
+    + `<g class="fm-fbody">${art(BOLT, VOLT, x, y)}<g class="fm-flash">${art(BOLT, { ...VOLT, Y: VOLT.L }, x, y)}</g>${zaps}</g></g>`;
+}
+// Static shocks snapping round the player's outline, one after another (they move with the player).
+export function shocks(raw) {
+  const { hy, bx, fx } = formGeom(raw);
+  return [
+    [[bx - 2, hy + 1], [bx - 3, hy + 2], [bx - 2, hy + 3], [bx - 3, hy + 4], [bx - 4, hy + 5]],
+    [[fx + 5, 26], [fx + 6, 27], [fx + 5, 28], [fx + 6, 29], [fx + 5, 30]],
+    [[fx + 3, hy - 2], [fx + 4, hy - 1], [fx + 3, hy], [fx + 4, hy + 1], [fx + 5, hy + 2]],
+    [[bx - 3, 27], [bx - 4, 28], [bx - 3, 29], [bx - 4, 30], [bx - 3, 31]],
+    [[bx + 3, hy - 3], [bx + 4, hy - 4], [bx + 5, hy - 3], [bx + 6, hy - 4], [bx + 7, hy - 3]],
+    [[bx + 3, 30], [bx + 4, 29], [bx + 5, 30], [bx + 6, 29], [bx + 7, 30]],
+  ].map((z, i) => zapAt(z, i, 'fm-shock')).join('');
+}
+// Lightning striking the floor behind the player, first on one side, then the other.
+const STRIKE = [[0, -10], [-4, 1], [1, 2], [-3, 13], [2, 14], [-2, 24], [2, 25], [0, 33]];
+export function strikes(raw) {
+  const { bx, fx } = formGeom(raw);
+  const one = (x0, k, m) => {
+    let out = '';
+    for (let i = 1; i < STRIKE.length; i++) {
+      const [ax, ay] = STRIKE[i - 1], [cx, cy] = STRIKE[i];
+      if (cy - ay === 1) { const l = Math.min(m * ax, m * cx); out += px(x0 + l, ay, Math.abs(cx - ax) + 1, 1, VOLT.L); continue; }
+      for (let y = ay; y < cy; y++) out += px(x0 + m * Math.round(ax + (cx - ax) * (y - ay) / (cy - ay)), y, 1, 1, VOLT.L);
+    }
+    const fork = [[2, 3], [3, 4], [3, 5], [4, 6], [4, 7]].map(([a, b]) => px(x0 + m * a, b, 1, 1, VOLT.Y)).join('');
+    return `<g class="fm-strike z${k}">${out}${fork}${px(x0 - 3, 33, 7, 1, VOLT.Y, .7)}${px(x0 - 5, 34, 11, 1, VOLT.Y, .3)}</g>`;
+  };
+  return one(bx - 7, 0, 1) + one(fx + 11, 1, -1);
 }
 
 /* ---------------- weather round the player ---------------- */
@@ -262,7 +283,7 @@ export function formLayers(raw, fm, pet) {
   const kind = pet?.kind; // Steady has no pet.
   if (kind === 'snowman') back += snowman(pet.size);
   else if (kind === 'flame') back += flameBuddy(pet.size);
-  else if (kind === 'bolt') back += boltBuddy();
+  else if (kind === 'bolt') { back += strikes(raw) + boltBuddy(); mid += sparks(raw) + shocks(raw); }
   // The shoe flames bob with the player's feet (.fm-bob takes the sprite's idle bob, outside the pixel scale).
   const shoes = lv === 'fire' ? `<g class="fm-bob">${wrap(flamingShoes(raw))}</g>` : '';
   if (hot) mid += sparks(raw);
