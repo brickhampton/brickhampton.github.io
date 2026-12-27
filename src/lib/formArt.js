@@ -1,4 +1,5 @@
-// The pixel art for hot and cold form on the player page: the flame buddy, the snowmen and the weather
+// The pixel art for hot and cold form on the player page: the flame buddy, the lightning bolt, the snowmen and
+// the weather
 // round the player. Everything is drawn in the player sprite's pixels (34 to the player's height, feet on row 34,
 // the player's back at the left and their face at the right, around x 8-19) and placed with the same transform as
 // the player, so it lines up with any player's look. The pets stand off to the player's left (x -27 to -6), clear of
@@ -190,6 +191,34 @@ export function flameBuddy(size) {
     + `<g class="fm-fbody"><g class="fm-flare">${flare}</g><g class="fm-ff f0">${art(fr[0], pal, x, y)}</g><g class="fm-ff f1">${art(fr[1], pal, x, y)}</g>${band}<g class="fm-happy">${happy}</g></g>${embers}</g>`;
 }
 
+// A breakout game: a little lightning bolt with eyes, flashing now and then with sparks crackling round it. Tapped, it
+// jumps and crackles faster.
+const BOLT = [
+  '......GGGGG.',
+  '.....GYLYYYG',
+  '....GYLYYYG.',
+  '...GYLYYYG..',
+  '..GYLYYYGGG.',
+  '.GYYYYYYYYYG',
+  'GYYYKYYKYYG.',
+  'GYYYYYYYYG..',
+  'GYYYYYYYG...',
+  '.GGGYYYYG...',
+  '..GYYYYG....',
+  '..GYYYG.....',
+  '.GYYYG......',
+  '.GYYG.......',
+  '.GYG........',
+  '..G.........',
+];
+export function boltBuddy() {
+  const pal = { Y: '#ffd93b', L: '#fff4b0', G: '#d9971a', K: '#2a1c10' }, x = -20, y = 15;
+  const zaps = [[[13, 2], [14, 3], [13, 4], [14, 5]], [[-2, 8], [-3, 9], [-2, 10], [-3, 11]], [[9, 11], [10, 12], [9, 13], [10, 14]], [[1, 1], [2, 2], [1, 3]]]
+    .map((z, i) => `<g class="fm-zap z${i}">${z.map(([dx, dy]) => px(x + dx, y + dy, 1, 1, i % 2 ? pal.Y : pal.L)).join('')}</g>`).join('');
+  return `<g class="fm-boltbud">${hit(x - 3, y - 3, 18, 22)}<g class="fm-fsh">${px(x + 2, 33, 7, 1, '#000', .3)}</g>`
+    + `<g class="fm-fbody">${art(BOLT, pal, x, y)}<g class="fm-flash">${art(BOLT, { ...pal, Y: pal.L }, x, y)}</g>${zaps}</g></g>`;
+}
+
 /* ---------------- weather round the player ---------------- */
 // Low flames licking round both shoes (two frames, flickering), starting 3px lower than before, down at the soles.
 export function flamingShoes(raw) {
@@ -233,6 +262,7 @@ export function formLayers(raw, fm, pet) {
   const kind = pet?.kind; // Steady has no pet.
   if (kind === 'snowman') back += snowman(pet.size);
   else if (kind === 'flame') back += flameBuddy(pet.size);
+  else if (kind === 'bolt') back += boltBuddy();
   // The shoe flames bob with the player's feet (.fm-bob takes the sprite's idle bob, outside the pixel scale).
   const shoes = lv === 'fire' ? `<g class="fm-bob">${wrap(flamingShoes(raw))}</g>` : '';
   if (hot) mid += sparks(raw);

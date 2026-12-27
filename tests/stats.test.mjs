@@ -136,6 +136,11 @@ test('Hot and cold form: levels, runs and missed games', () => {
   const three = [2, 5, 6, 4, 5, 5, 4, 6, 2, 5, 5, 5], run3 = playerForm('me', games(three), later);
   assert.ok(run3.hot >= 3 && run3.f < .75, `hot ${run3.hot} f ${run3.f}`); assert.equal(run3.level, 'fire');
   assert.notEqual(playerForm('me', games(three, 1), later).level, 'fire');
+  // One huge game after an ordinary one is a breakout, not On fire, until the next game (played or missed).
+  const big = [3, 4, 3, 4, 3, 4, 3, 8], brk = playerForm('me', games(big), later);
+  assert.equal(brk.hot, 1); assert.equal(brk.level, 'breakout'); assert.equal(petOf(brk).kind, 'bolt'); assert.match(formReason(brk)[0], /Breakout/);
+  assert.notEqual(playerForm('me', games(big, 1), later).level, 'breakout');
+  assert.notEqual(playerForm('me', games([...big, 4]), later).level, 'breakout');
   // Missing games fades the form back toward neutral.
   const away = playerForm('me', games([3, 3, 3, 3, 3, 7, 7, 8, 8], 6), later);
   assert.equal(away.missed, 6); assert.equal(away.level, 'neutral'); assert.match(formReason(away)[1], /Missed the last 6 games/);
