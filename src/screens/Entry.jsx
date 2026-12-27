@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { reload } from '../lib/store.js';
-import { P, calc, sumRows, perTxt, fmtDate, esc, lastNo } from '../lib/core.js';
+import { P, calc, sumRows, fmtDate, esc, lastNo } from '../lib/core.js';
 import { sfx } from '../lib/sfx.js';
 import { rec, change, countsFor, livePts, KEYPAD, A, saveGame, clearRecording, savedCopy } from '../lib/record.js';
 import { reduced } from '../lib/charts.js';
@@ -378,7 +378,7 @@ function EndGame() {
 }
 
 /* ================= The recording screen ================= */
-const lineOf = s => <><span>{s.pts} <i>PTS</i></span><span>{s.reb} <i>REB</i></span><span>{s.ast} <i>AST</i></span><span>{perTxt(s.per)} <i>PER</i></span></>;
+const lineOf = s => <><span>{s.pts} <i>PTS</i></span><span>{s.reb} <i>REB</i></span><span>{s.ast} <i>AST</i></span></>;
 
 export function Entry() {
   const R = rec();
@@ -537,6 +537,7 @@ export function Entry() {
         </div>
       </div>
       <div className="logbar pad-x">
+        <span className="pbp-h">Play by play</span>
         <button className="undo" id="undo" disabled={!R.events.length} onClick={undo}><UndoIcon />Undo</button>
         <div className="log" id="log">{log.length ? log.map((e, i) => (
           <button key={e.id} className={`chip${i === 0 ? ' new' : ''}${confirm === e.id ? ' confirm' : ''}`} data-id={e.id}
