@@ -42,7 +42,7 @@ export function stage({ vx, vy, vw, vh, vb, A }) {
       <g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-linejoin="round"><path d="${lines.solid}"/><path d="${lines.dash}" stroke-dasharray="7 7"/></g>
       <rect ${floor} fill="url(#hside)"/>
       <ellipse cx="400" cy="${cy}" rx="380" ry="170" fill="url(#hpool)"/>
-      ${hoop(c, { dim: .8 })}
+      ${hoop(c, { dim: .88 })}
       <ellipse cx="400" cy="${f1(gy)}" rx="${f1(230 + 3 * 45)}" ry="${f1(gry + 3 * 45)}" fill="url(#hbig)"/>
       <ellipse cx="400" cy="${cy}" rx="520" ry="220" fill="url(#hov)"/>`,
     rays: skylights(vy, pool[1]),

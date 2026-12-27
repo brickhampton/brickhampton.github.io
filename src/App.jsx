@@ -72,7 +72,7 @@ function swipeTo(scr, dir) {
     // A sub's page doesn't swipe: subs aren't in the starters' order.
     if (strip.length > 1 && i >= 0) { const nx = strip[(i + dir + strip.length) % strip.length]; target = () => go('player', { playerId: nx, pScope: S.pScope, slide: dir }); }
   }
-  if (!target) { if (!reduced) inner.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 18}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
+  if (!target) { if (!reduced) inner.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 18}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
   if (reduced) return target();
   const out = inner.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 48}px)`, opacity: 0 }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
   // Cancel the held frame once the next page is in, or the new page stays invisible (the old iPhone blank-screen bug).
@@ -121,6 +121,12 @@ export default function App() {
       e.preventDefault(); e.stopPropagation(); openPlayer(av.dataset.av || av.dataset.op);
     };
     addEventListener('click', avClick, true);
+    // The chosen chip pops when it's tapped, not each time a screen with chips opens.
+    const chip = e => {
+      const b = e.target.closest?.('.chips button'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 400);
+    };
+    addEventListener('click', chip, true);
     // Any tap keeps Admin mode unlocked; 15 minutes without one locks it.
     const tap = () => touch();
     addEventListener('pointerdown', tap, true);
@@ -171,7 +177,7 @@ export default function App() {
     if (!reduced) {
       const wrap = el.querySelector(':scope > .wrap') || el.firstElementChild;
       const from0 = d ? `translateX(${d * 48}px)` : tabDir ? `translateX(${tabDir * 24}px)` : 'translateY(8px)';
-      if (!(first.current && scr === 'games') && !S.vt) wrap?.animate([{ opacity: 0, transform: from0 }, { opacity: 1, transform: 'none' }], { duration: d || tabDir ? 260 : 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (!(first.current && scr === 'games') && !S.vt) wrap?.animate([{ opacity: 0, transform: from0 }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
       reveal(el);
     }
     first.current = false;

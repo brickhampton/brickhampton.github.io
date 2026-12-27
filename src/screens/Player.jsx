@@ -73,10 +73,9 @@ function StatTile({ face, delay }) {
     el.getAnimations().forEach(x => x.cancel());
     const to = back;
     el.animate([
-      { transform: 'rotateY(0deg) scale(1)' },
-      { transform: 'rotateY(90deg) scale(1.04)', offset: .5 },
-      { transform: 'rotateY(180deg) scale(1)' },
-    ], { duration: 560, delay, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'both' })
+      { transform: 'rotateY(0deg)' },
+      { transform: 'rotateY(180deg)' },
+    ], { duration: 440, delay, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' })
       .onfinish = () => { setFront(to); setBack(null); };
   }, [back]); // eslint-disable-line react-hooks/exhaustive-deps
   // The new face is now on the front: drop the turn before the screen paints, so nothing flickers.
@@ -190,8 +189,8 @@ function PStage({ p, num, mood, form }) {
     const fit = () => {
       const s = scr.getBoundingClientRect(), r = el.getBoundingClientRect();
       if (!s.width || !r.width) return;
-      // Sideways it fades out at the screen's edges; downwards, at the bottom of the player's header.
-      const L = s.left - r.left, R = s.right - r.left, F = Math.min(160, s.width * .2), B = el.closest('.phero').getBoundingClientRect().bottom - r.top;
+      // Sideways it fades out at the screen's edges; downwards, at the bottom of the player's header or of the arena itself, whichever comes first.
+      const L = s.left - r.left, R = s.right - r.left, F = Math.min(160, s.width * .2), B = Math.min(r.height, el.closest('.phero').getBoundingClientRect().bottom - r.top);
       el.style.webkitMaskImage = el.style.maskImage = `linear-gradient(90deg,transparent ${L}px,#000 ${L + F}px,#000 ${R - F}px,transparent ${R}px),linear-gradient(#000 ${B - 70}px,transparent ${B}px)`;
       el.style.webkitMaskComposite = 'source-in'; el.style.maskComposite = 'intersect';
     };
@@ -263,9 +262,11 @@ function PinName({ name }) {
     if (!root || !nav || !hero || !window.IntersectionObserver) return;
     const io = new IntersectionObserver(([e]) => setOn(!e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top + 4), { root, threshold: 0, rootMargin: `-${nav.offsetHeight}px 0px 0px 0px` });
     io.observe(hero);
-    return () => io.disconnect();
+    // The dark strip comes on as soon as the page moves, so nothing slides under the buttons with no backing.
+    const strip = () => nav.classList.toggle('stuck', root.scrollTop > 8);
+    root.addEventListener('scroll', strip, { passive: true }); strip();
+    return () => { io.disconnect(); root.removeEventListener('scroll', strip); };
   }, []);
-  useEffect(() => { me.current?.parentElement.classList.toggle('stuck', on); }, [on]);
   return <span ref={me} className={`gnav-name${on ? ' on' : ''}`} aria-hidden={!on}>{name}</span>;
 }
 
@@ -343,7 +344,7 @@ export function Player() {
   // Only the boxes that show a different number flip, one after another.
   const faces = faceFor(totals), other = faceFor(!totals);
   let flipN = 0;
-  const delays = faces.map((f, i) => f.key !== other[i].key ? 40 * flipN++ : 0);
+  const delays = faces.map((f, i) => f.key !== other[i].key ? 30 * flipN++ : 0);
 
   // Recent form: last 5 games overall
   const last5 = mine.slice(-5);

@@ -7,10 +7,10 @@ import { playerOfGame } from './potg.js';
 
 const W = 1080, PAD = 48, SCALE = 2;
 const C = {
-  canvas: '#101010', lift: '#1a1b1f', lift2: '#23252a', stroke: '#383a40', granite: '#8b8e96', stone: '#b7bac1', bone: '#eeeeee',
-  royal: '#2f55d4', green: '#a0ca92', neg: '#e3826f', draw: '#e2b23a', gold: '#f4d37c', goodBg: 'rgba(160,202,146,.14)', poorBg: 'rgba(227,130,111,.14)',
+  canvas: '#000', lift: '#0e0f12', lift2: '#1a1b1f', stroke: '#2a2c31', granite: '#8e9097', stone: '#c3c5cb', bone: '#f3f3f5',
+  royal: '#2f5bff', sky: '#a9b6ff', green: '#a0ca92', neg: '#e3826f', draw: '#e2b23a', gold: '#f4d37c', goodBg: 'rgba(160,202,146,.14)', poorBg: 'rgba(227,130,111,.14)',
 };
-const SANS = '"Geist", Inter, system-ui, sans-serif', MONO = '"Geist Mono", ui-monospace, Menlo, monospace';
+const SANS = '"Geist", Inter, system-ui, sans-serif', MONO = '"Geist Mono", ui-monospace, Menlo, monospace', COND = '"Barlow Condensed", "Geist", system-ui, sans-serif';
 const font = (w, s, f = SANS) => `${w} ${s}px ${f}`;
 
 // An SVG string drawn into an image, ready for the canvas.
@@ -75,7 +75,7 @@ const COLS = [
 
 export async function drawShareCard(g, games, cel = randomCelebration(null, g)) {
   if (!posesFor(g).includes(cel)) cel = randomCelebration(null, g);
-  await Promise.all([font(400, 20), font(500, 20), font(600, 20), font(700, 20), font(400, 20, MONO), font(500, 20, MONO)].map(f => document.fonts.load(f).catch(() => {})));
+  await Promise.all([font(400, 20), font(500, 20), font(600, 20), font(700, 20), font(400, 20, MONO), font(500, 20, MONO), font(500, 20, COND), font(600, 20, COND), font(700, 20, COND)].map(f => document.fonts.load(f).catch(() => {})));
   const rows = Object.entries(g.rows).map(([id, c]) => ({ id, s: calc(c), num: numIn(g, id) ?? P(id).num })), t = sumRows(Object.values(g.rows));
   const potg = playerOfGame(g, games), star = P(potg.id), feat = teamFeat(g, games);
 
@@ -86,19 +86,28 @@ export async function drawShareCard(g, games, cel = randomCelebration(null, g)) 
   ctx.fillStyle = C.canvas; ctx.fillRect(0, 0, W, H);
 
   // ---- The game: who, when, the score and the result ----
+  // Laid out like the Game page's header: a blue band, condensed scoreboard type, the result right after the score.
+  const band = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  [[0, .3], [.6, .07], [1, 0]].forEach(([o, a]) => band.addColorStop(o, `rgba(47,91,255,${a})`));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HEAD - 7); ctx.clip(); ctx.translate(W * .16, 96); ctx.scale(W * .8, 170); ctx.fillStyle = band; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+  const caps = (text, x, y, size, col, w = 600) => { ctx.font = font(w, size); ctx.letterSpacing = `${(size * .11).toFixed(1)}px`; ctx.fillStyle = col; ctx.fillText(text, x, y); const n = ctx.measureText(text).width; ctx.letterSpacing = '0px'; return n; };
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = C.granite; ctx.font = font(500, 22); ctx.fillText('Brickhampton', PAD, 70);
-  ctx.fillStyle = C.bone; ctx.font = font(500, 104); ctx.letterSpacing = '-5px'; ctx.fillText(String(t.pts), PAD - 4, 166);
-  const ptsW = ctx.measureText(String(t.pts)).width; ctx.letterSpacing = '0px';
-  ctx.fillStyle = C.granite; ctx.font = font(400, 22); ctx.fillText('points', PAD + ptsW + 6, 164);
-  const mid = PAD + ptsW + 110;
-  ctx.fillStyle = C.bone; ctx.font = font(500, 40); ctx.letterSpacing = '-1px'; ctx.fillText(`vs ${g.opp}`, mid, 122); ctx.letterSpacing = '0px';
-  ctx.fillStyle = C.granite; ctx.font = font(400, 22);
-  ctx.fillText(`${g.season}, Game ${g.no}, ${fmtDate(g.date)}${g.oppPts != null ? ` · Final ${t.pts}–${g.oppPts}` : ''}`, mid, 160);
-  const RB = { W: [C.royal, '#fff'], L: ['#4a4c53', C.bone], D: [C.draw, '#2a1f00'], U: [null, C.granite] }[g.result] || [null, C.granite];
-  const bw = pill(ctx, W - PAD, 46, RES[g.result], { bg: RB[0], fg: RB[1], f: font(600, 20), h: 40, px: 18, align: 'right', r: 20 });
-  if (feat) pill(ctx, W - PAD - bw - 10, 46, feat[2], { bg: 'rgba(233,185,73,.13)', fg: C.gold, f: font(500, 19), h: 40, px: 16, align: 'right', r: 20 });
-  ctx.fillStyle = C.lift2; ctx.fillRect(PAD, HEAD - 6, W - PAD * 2, 1); ctx.fillStyle = C.royal; ctx.fillRect(PAD, HEAD - 7, 96, 2);
+  caps('BRICKHAMPTON', PAD, 48, 18, C.sky);
+  ctx.fillStyle = C.bone; ctx.font = font(700, 140, COND); ctx.fillText(String(t.pts), PAD - 4, 164);
+  let hx = PAD + ctx.measureText(String(t.pts)).width + 12;
+  hx += caps('POINTS', hx, 164, 18, C.granite) + 14;
+  const RB = { W: [C.royal, '#fff'], L: ['#45474d', C.bone], D: [C.draw, '#2a1f00'], U: [null, C.granite] }[g.result] || [null, C.granite];
+  ctx.letterSpacing = '1.6px';
+  hx += pill(ctx, hx, 131, RES[g.result].toUpperCase(), { bg: RB[0], fg: RB[1], f: font(600, 18), h: 38, px: 14, r: 8 }) + 44;
+  ctx.letterSpacing = '0px';
+  const fw = feat ? pill(ctx, W - PAD, 38, feat[2], { bg: 'rgba(233,185,73,.13)', fg: C.gold, f: font(500, 19), h: 40, px: 16, align: 'right', r: 20 }) : 0;
+  // A long opponent name gets smaller until it fits.
+  const opp = `VS ${g.opp.toUpperCase()}`; let os = 54;
+  do ctx.font = font(600, os, COND); while (ctx.measureText(opp).width > W - PAD - hx && --os > 26);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.bone; ctx.fillText(opp, hx, fw ? 128 : 124);
+  ctx.fillStyle = C.granite; ctx.font = font(400, 21);
+  ctx.fillText(`${g.season}, Game ${g.no}, ${fmtDate(g.date)}${g.oppPts != null ? ` · Final ${t.pts}–${g.oppPts}` : ''}`, hx, 163);
+  ctx.fillStyle = C.lift2; ctx.fillRect(0, HEAD - 7, W, 1);
 
   // ---- Player of the game: the arena, the spotlight, the player celebrating ----
   // The backdrop is the player page's arena, in its own units (feet at 130, 226), with the player 1.976× a 100 × 104 box.
@@ -115,7 +124,7 @@ export async function drawShareCard(g, games, cel = randomCelebration(null, g)) 
   const heroIm = await svgImage(hero, `${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`, W * SCALE, HERO * SCALE);
   ctx.imageSmoothingEnabled = false; ctx.drawImage(heroIm, 0, HEAD, W, HERO); ctx.imageSmoothingEnabled = true;
   // Blend the arena into the page: fade it out at the top, the left, the bottom, and under the words on the right.
-  const fade = (x0, y0, x1, y1, stops) => { const gr = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, a]) => gr.addColorStop(o, `rgba(16,16,16,${a})`)); return gr; };
+  const fade = (x0, y0, x1, y1, stops) => { const gr = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, a]) => gr.addColorStop(o, `rgba(0,0,0,${a})`)); return gr; };
   ctx.fillStyle = fade(0, HEAD, 0, HEAD + 24, [[0, 1], [1, 0]]); ctx.fillRect(0, HEAD, W, 24);
   ctx.fillStyle = fade(0, 0, 150, 0, [[0, 1], [.35, .75], [1, 0]]); ctx.fillRect(0, HEAD, 150, HERO);
   ctx.fillStyle = fade(0, HEAD + HERO - 130, 0, HEAD + HERO, [[0, 0], [.6, .8], [1, 1]]); ctx.fillRect(0, HEAD + HERO - 130, W, 130);
@@ -123,39 +132,39 @@ export async function drawShareCard(g, games, cel = randomCelebration(null, g)) 
 
   const tx = 500; let ty = HEAD + 104;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = C.gold; ctx.font = font(500, 16, MONO); ctx.letterSpacing = '3px'; ctx.fillText('PLAYER OF THE GAME', tx, ty); ctx.letterSpacing = '0px';
-  ty += 52; ctx.fillStyle = C.bone; ctx.font = font(600, 46); ctx.letterSpacing = '-1.5px'; ctx.fillText(star.name, tx, ty); ctx.letterSpacing = '0px';
+  ctx.fillStyle = C.gold; caps('PLAYER OF THE GAME', tx, ty, 16, C.gold);
+  ty += 58; ctx.fillStyle = C.bone; ctx.font = font(700, 64, COND); ctx.fillText(star.name.toUpperCase(), tx, ty);
   ty += 18;
   const [pb, pf] = PER_COL[perCls(potg.s.per)];
-  const pw = pill(ctx, tx, ty, `${perTxt(potg.s.per, true)} PER`, { bg: pb, fg: pf, f: font(600, 20), h: 38, px: 12, r: 8 });
+  const pw = pill(ctx, tx, ty, `${perTxt(potg.s.per)} PER`, { bg: pb, fg: pf, f: font(600, 24, COND), h: 38, px: 12, r: 8 });
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.stone; ctx.font = font(400, 18);
   if (potg.why) ctx.fillText(potg.why, tx + pw + 14, ty + 25);
-  ty += 80;
+  ty += 88;
   // The line: points, rebounds, assists, then steals and blocks if they had any.
   const line = [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK']].filter(([k], i) => i < 3 || potg.s[k] > 0).slice(0, 5);
   let lx = tx;
   for (const [k, l] of line) {
-    ctx.fillStyle = C.bone; ctx.font = font(500, 34); ctx.letterSpacing = '-1px'; ctx.fillText(String(potg.s[k]), lx, ty); const vw2 = ctx.measureText(String(potg.s[k])).width; ctx.letterSpacing = '0px';
-    ctx.fillStyle = C.granite; ctx.font = font(400, 14, MONO); ctx.fillText(l, lx, ty + 22);
+    ctx.fillStyle = C.bone; ctx.font = font(600, 48, COND); ctx.fillText(String(potg.s[k]), lx, ty); const vw2 = ctx.measureText(String(potg.s[k])).width;
+    caps(l, lx, ty + 22, 13, C.granite);
     lx += Math.max(vw2, 32) + 34;
   }
   ty += 46; lx = tx;
   for (const tg of potg.tags) {
-    const [bg, fg] = tg.t === 'high' ? ['rgba(233,185,73,.15)', C.gold] : ['rgba(47,85,212,.22)', '#c7d4ff'];
+    const [bg, fg] = tg.t === 'high' ? ['rgba(233,185,73,.15)', C.gold] : ['rgba(79,124,255,.16)', '#b4c6ff'];
     lx += pill(ctx, lx, ty, tg.label, { bg, fg, f: font(500, 15), h: 30, px: 12, r: 15 }) + 8;
   }
 
   // ---- The full box score ----
   let y = BOX_TOP + 40;
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.bone; ctx.font = font(500, 30); ctx.letterSpacing = '-.5px'; ctx.fillText('Box score', PAD, y); ctx.letterSpacing = '0px';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.bone; ctx.font = font(700, 36, COND); ctx.fillText('BOX SCORE', PAD, y);
   y += 24;
   const NAMEW = 214, LASTW = 92, cw = (W - PAD * 2 - NAMEW - LASTW - 8) / (COLS.length - 1), cx = i => i === COLS.length - 1 ? W - PAD - 8 - LASTW / 2 : PAD + NAMEW + cw * i + cw / 2;
   round(ctx, PAD, y, W - PAD * 2, TH + ROW * (rows.length + 1), 16); ctx.fillStyle = C.lift; ctx.fill();
   ctx.save(); round(ctx, PAD, y, W - PAD * 2, TH + ROW * (rows.length + 1), 16); ctx.clip();
   ctx.fillStyle = C.lift2; ctx.fillRect(PAD, y, W - PAD * 2, TH);
-  ctx.font = font(400, 15, MONO); ctx.fillStyle = C.granite; ctx.textBaseline = 'middle';
+  ctx.font = font(600, 14); ctx.letterSpacing = '1px'; ctx.fillStyle = C.granite; ctx.textBaseline = 'middle';
   ctx.textAlign = 'left'; ctx.fillText('PLAYER', PAD + 20, y + TH / 2);
-  ctx.textAlign = 'center'; COLS.forEach((c, i) => ctx.fillText(c.l, cx(i), y + TH / 2));
+  ctx.textAlign = 'center'; COLS.forEach((c, i) => ctx.fillText(c.l, cx(i), y + TH / 2)); ctx.letterSpacing = '0px';
   const tops = Object.fromEntries(COLS.filter(c => c.hi).map(c => [c.k, Math.max(...rows.map(r => r.s[c.k]))]));
   const tos = rows.map(r => r.s.to), loTo = new Set(tos).size > 1 ? Math.min(...tos) : null;
   const heads = await Promise.all(rows.map(r => svgImage(plain(figure({ ...P(r.id), num: r.num })), '0 0 100 100', 88, 88)));
@@ -170,17 +179,17 @@ export async function drawShareCard(g, games, cel = randomCelebration(null, g)) 
     } else { ctx.textAlign = 'left'; ctx.fillStyle = C.bone; ctx.font = font(600, 21); ctx.fillText('Team', PAD + 20, m); }
     COLS.forEach((c, i) => {
       const x = cx(i);
-      if (c.k === 'per') { const [b, f] = r ? PER_COL[perCls(s.per)] : [null, C.bone]; pill(ctx, x, m - 17, perTxt(s.per), { bg: b, fg: f, f: font(600, 19), h: 34, px: 8, align: 'center', r: 7 }); return; }
+      if (c.k === 'per') { const [b, f] = r ? PER_COL[perCls(s.per)] : [null, C.bone]; pill(ctx, x, m - 17, perTxt(s.per), { bg: b, fg: f, f: font(600, 24, COND), h: 34, px: 8, align: 'center', r: 7 }); return; }
       if (c.sh || c.ts) {
         const [txt, v, att] = c.ts ? [s.tsa.toFixed(1), s.ts, s.tsa] : c.sh(s), tr = tier(c.k, v, att);
-        ctx.textAlign = 'center'; ctx.fillStyle = C.bone; ctx.font = font(400, 19); ctx.fillText(c.ts ? pctTxt(v) : txt, x, m - 9);
+        ctx.textAlign = 'center'; ctx.fillStyle = C.bone; ctx.font = font(500, 23, COND); ctx.fillText(c.ts ? pctTxt(v) : txt, x, m - 9);
         ctx.fillStyle = c.ts ? C.granite : (TIER_COL[tr] || C.granite); ctx.font = font(400, 14, MONO); ctx.fillText(c.ts ? `${txt} TSA` : pctTxt(v), x, m + 14);
-        if (c.ts && TIER_COL[tr]) { ctx.fillStyle = TIER_COL[tr]; ctx.font = font(400, 19); ctx.fillText(pctTxt(v), x, m - 9); }
+        if (c.ts && TIER_COL[tr]) { ctx.fillStyle = TIER_COL[tr]; ctx.font = font(500, 23, COND); ctx.fillText(pctTxt(v), x, m - 9); }
         return;
       }
       const v = s[c.k], best = r && rows.length > 1 && ((c.hi && v > 0 && v === tops[c.k]) || (c.low && loTo !== null && v === loTo));
       if (best) { ctx.fillStyle = 'rgba(57,105,230,.32)'; round(ctx, x - 22, m - 17, 44, 34, 7); ctx.fill(); ctx.strokeStyle = 'rgba(120,150,255,.45)'; ctx.lineWidth = 1; ctx.stroke(); }
-      ctx.textAlign = 'center'; ctx.fillStyle = best ? '#d6e3ff' : C.bone; ctx.font = font(best ? 600 : 400, 21); ctx.fillText(String(v), x, m + 1);
+      ctx.textAlign = 'center'; ctx.fillStyle = best ? '#d6e3ff' : C.bone; ctx.font = font(best ? 600 : 500, 25, COND); ctx.fillText(String(v), x, m + 1);
     });
     ctx.fillStyle = C.lift2; ctx.fillRect(PAD, yy + ROW - 1, W - PAD * 2, 1);
   };
