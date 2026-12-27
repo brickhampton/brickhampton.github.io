@@ -947,7 +947,7 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 .grow-row .chev,#g-back svg,#p-back svg,#g-prev svg,#g-next svg,#open-settings svg,#new-game svg,.more-btn svg,[data-opp] svg,[data-player] svg,[data-edit] svg,#g-edit svg{transition:transform .3s var(--ease-out)}
 .admintag:not([hidden]){animation:shieldIn .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes shieldIn{from{transform:scale(.6);opacity:0}}
-.jersey .badge.W{background:linear-gradient(110deg,var(--royal) 40%,#4f7cff 50%,var(--royal) 60%) var(--royal);background-size:250% 100%;animation:shine 1.6s ease-in-out .4s 1 both}
+.jersey .badge.W{background:linear-gradient(110deg,var(--royal) 40%,#4f7cff 50%,var(--royal) 60%) var(--royal);background-size:250% 100%;background-repeat:no-repeat;animation:shine 1.6s ease-in-out .4s 1 both}
 @keyframes shine{0%,35%{background-position:120% 0}100%{background-position:-120% 0}}
 .panel{transform-origin:50% 100%}
 .sheet .panel{animation:panelIn .38s cubic-bezier(.2,1.1,.3,1)}
@@ -1840,8 +1840,6 @@ tbody td .sub,tbody td small,tbody td .att{font-family:var(--sans)}
 /* Charts: tooltips on the raised grey with no border; scatter rings light up blue on hover; legend dots. */
 .tip{background:var(--lift2);border:0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .legend i{width:8px;height:8px;border-radius:50%}
-.sd-ring{transition:stroke .15s}
-.sdot:hover .sd-ring,.sdot:focus-visible .sd-ring{stroke:#4f7cff}
 /* Drill-in morphs (View Transitions): the names the new screen's parts take. Older browsers keep the plain fade. */
 #s-game .jersey .big{view-transition-name:g-pts}
 #s-game .jersey .vs{view-transition-name:g-opp}
