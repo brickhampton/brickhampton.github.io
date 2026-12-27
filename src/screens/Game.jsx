@@ -44,14 +44,14 @@ function CmpTile({ label, val, base, lowerBetter, pctMode }) {
   return <div><span>{label}</span><b className="num">{pctMode ? pctTxt(val) : val}</b><em className={flat ? 'flat' : good ? 'up' : 'down'}>{flat ? 'same' : `${d > 0 ? '▲' : '▼'} ${txt}`}</em></div>;
 }
 
-// The game's YouTube recording. Hidden when there isn't one, except in Admin mode, where it opens the link editor.
+// The game's YouTube recording. Greyed out when there isn't one. In Admin mode it opens the link editor.
 function VideoBtn({ g }) {
   const admin = isAdmin();
   const edit = () => openSheet(<VideoSheet id={g.id} />);
   if (g.video && !admin) return <a className="vbtn" id="g-video" href={g.video} target="_blank" rel="noopener noreferrer" aria-label="Watch the game video" title="Watch the game video"><span>VOD</span><VideoPlay /></a>;
   if (g.video) return <button className="vbtn admin" id="g-video" onClick={edit} aria-label="Game video (edit link)" title="Game video"><span>VOD</span><VideoPlay /><i className="vpen"><Pencil width="9" height="9" /></i></button>;
-  if (admin) return <button className="vbtn none admin" id="g-video" onClick={edit} aria-label="Add a video link" title="Add a video link"><VideoOff /><i className="vpen"><Pencil width="9" height="9" /></i></button>;
-  return null;
+  if (admin) return <button className="vbtn none admin" id="g-video" onClick={edit} aria-label="Add a video link" title="Add a video link"><span>VOD</span><VideoOff /><i className="vpen"><Pencil width="9" height="9" /></i></button>;
+  return <span className="vbtn none" id="g-video" role="img" aria-label="No game video" title="No game video"><span>VOD</span><VideoOff /></span>;
 }
 
 // Once the score scrolls away, a slim bar keeps the game, a back arrow and Previous/Next in view (all screen sizes).
@@ -127,9 +127,9 @@ export function Game() {
     </div>
     <GameBar g={g} pts={t.pts} prev={prev} next={next} heroRef={heroRef} />
     <div className="jersey" ref={heroRef}>
-      <div><div className="team">Brickhampton</div><div className="ptsrow"><div className="big num">{t.pts}<small>points</small></div><span className={`badge ${g.result}`}>{RES[g.result]}</span></div></div>
+      <div><div className="team">Brickhampton</div><div className="ptsrow"><div className="big num">{t.pts}<small>points</small></div><span className={`badge ${g.result}`}>{RES[g.result]}</span><VideoBtn g={g} /></div></div>
       <div className="who"><span className="vs">vs {g.opp}</span><span className="when">{g.season}, Game {g.no}, {fmtDate(g.date)}{g.oppPts != null ? ` · Final score ${t.pts}–${g.oppPts}` : ''}</span></div>
-      <div className="jres"><VideoBtn g={g} />{feat ? <span className={`tfeat ${feat[0]}`}>{BIC[feat[1]]}{feat[2]}</span> : null}</div>
+      <div className="jres">{feat ? <span className={`tfeat ${feat[0]}`}>{BIC[feat[1]]}{feat[2]}</span> : null}</div>
     </div>
     {/* Player of the game, above Top performances. */}
     {rows.length ? <PotgSection key={g.id} g={g} games={games} /> : null}

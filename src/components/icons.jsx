@@ -113,6 +113,6 @@ export const BallArt = () => (
     <g className="ea-ball">{BALL_PX.flatMap((row, y) => [...row].map((c, x) => c === '.' ? null : <rect key={x + '-' + y} x={40 + x * 4} y={20 + y * 4} width="4" height="4" fill={BALL_COL[c]} />))}</g>
   </svg>
 );
-// Game video: a plain play arrow. VideoOff marks a game with no link, shown only in Admin mode.
+// Game video: a plain play arrow. VideoOff, the same arrow with a line through it, marks a game with no link.
 export const VideoPlay = p => <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...p}><path d="M7 4.5v15c0 .8.9 1.3 1.6.8l11-7.5a1 1 0 0 0 0-1.6l-11-7.5C7.9 3.2 7 3.7 7 4.5Z" fill="currentColor" /></svg>;
-export const VideoOff = p => <Line size={20} sw={2} {...p}><path d="M8.5 5H17.5A4.5 4.5 0 0 1 22 9.5v5a4.5 4.5 0 0 1-1.2 3.1M15.5 19h-9A4.5 4.5 0 0 1 2 14.5v-5A4.5 4.5 0 0 1 4 5.8" /><path d="m3 3 18 18" /></Line>;
+export const VideoOff = p => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" {...p}><mask id="vid-off"><path d="M0 0h24v24H0z" fill="#fff" /><path d="M1 24L23 0" stroke="#000" strokeWidth="5.4" /></mask><path d="M6 4v16c0 .8.9 1.3 1.6.8l12-8a1 1 0 0 0 0-1.6l-12-8C6.9 2.7 6 3.2 6 4Z" fill="currentColor" mask="url(#vid-off)" /><path d="M2.4 22.5l19.2-21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>;
