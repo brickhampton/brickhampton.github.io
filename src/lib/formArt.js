@@ -248,20 +248,11 @@ export function strikes(raw) {
 }
 
 /* ---------------- weather round the player ---------------- */
-// Low flames licking round both shoes (two frames, flickering), starting 3px lower than before, down at the soles.
-export function flamingShoes(raw) {
-  const { L1, L2 } = formGeom(raw);
-  const f = (x, k) => `<g class="fm-flame f${k}">`
-    + (k ? px(x - 2, 34, 1, 1, '#ff6a1a') + px(x - 1, 34, 1, 1, '#ffb02e') + px(x + 1, 33, 1, 2, '#ff8a1f') + px(x + 2, 34, 1, 1, '#ffd04a') + px(x + 3, 34, 1, 1, '#ff6a1a')
-      : px(x - 2, 33, 1, 2, '#ffb02e') + px(x, 34, 1, 1, '#ffd04a') + px(x + 1, 34, 1, 1, '#ff6a1a') + px(x + 2, 33, 1, 2, '#ff8a1f') + px(x + 3, 33, 1, 1, '#ffb02e'))
-    + '</g>';
-  return `<g class="fm-shoes">${f(L1, 0)}${f(L1, 1)}${f(L2 + 1, 1)}${f(L2 + 1, 0)}</g>`;
-}
 // Sparks that fly up off the floor where the ball bounces (shown with each bounce).
 // Sets under the ball on the right (the usual dribble), mirrored under the left hand, and in the middle.
 const SPARKS = [[-3, -2, '#ffd04a'], [-1, -4, '#fff2b0'], [2, -3, '#ffb02e'], [4, -1, '#ff8a1f'], [0, -6, '#ffd04a']];
 export function sparks(raw) {
-  const { fx, bx } = formGeom(raw), set = (side, x, m) => `<g class="fm-sparks ${side}">${SPARKS.map(([dx, dy, c], i) => `<g class="sp sp${i}" style="--dx:${dx * m}px;--dy:${dy}px">${px(x, 33, 1, 1, c)}</g>`).join('')}</g>`;
+  const { fx, bx } = formGeom(raw), set = (side, x, m) => `<g class="fm-sparks ${side}">${SPARKS.map(([dx, dy, c], i) => `<g class="fm-sp sp${i}" style="--dx:${dx * m}px;--dy:${dy}px">${px(x, 33, 1, 1, c)}</g>`).join('')}</g>`;
   // Each 2px left of the ball's centre (fx + 5 on the right, as in avatar.js; bx - 5 on the left).
   // A third set midway between them, for a ball that bounces between or behind the feet (crossovers, between the legs,
   // behind the back).
@@ -282,18 +273,31 @@ export function snowfall(heavy) {
   }
   return `<g class="fm-snow">${out.join('')}</g>`;
 }
-// Everything for one player's form, in three layers: behind the player, moving with the player (shoes, breath,
+// Embers drifting up off the floor behind the player and the flame buddy, so they never cross a face: a few faint ones
+// at the first hot game, more and brighter at the second, and more again, rising twice as fast and higher, when on fire (its flame flickers faster too).
+const RISE = { 1: { n: 5, o: .5, d: 5.5, vary: .4, up: 20 }, 2: { n: 9, o: .65, d: 4.6, vary: .4, up: 25 }, 3: { n: 16, o: .85, d: 1.8, vary: .18, up: 30 } };
+// Where each one starts: spread either side of the player (whose middle is at 13), mostly clear of them.
+const RISE_X = [-6, 31, -23, 24, -2, 37, -14, 28, 2, -20, 34, -10, 22, 16, -4, 40];
+const RISE_COL = ['#ff8a1f', '#ffb02e', '#ff6a1a', '#ffd04a'];
+export function embersUp(size) {
+  const { n, o, d, vary, up } = RISE[size], out = [];
+  for (let i = 0; i < n; i++) {
+    // Each has its own pace and height.
+    const t = d + (i * 7) % 5 * vary, del = -((i * 1.37) % t).toFixed(2);
+    out.push(`<g class="fm-rise" style="animation-duration:${t.toFixed(2)}s;animation-delay:${del}s;--o:${o};--up:${-(up + (i * 5) % 7)}px;--sway:${i % 2 ? 2 : -2}px">${px(RISE_X[i], 33 - (i * 3) % 5, 1, 1, RISE_COL[i % 4])}</g>`);
+  }
+  return out.join('');
+}
+// Everything for one player's form, in three layers: behind the player, moving with the player (breath,
 // sparks), and in front. fm is from playerForm, pet from petOf.
 export function formLayers(raw, fm, pet) {
   let back = '', mid = '', front = '';
   const lv = fm.level, hot = lv === 'fire' || lv === 'heat', cold = lv === 'cool' || lv === 'ice';
   const kind = pet?.kind; // Steady has no pet.
   if (kind === 'snowman') back += snowman(pet.size);
-  else if (kind === 'flame') back += flameBuddy(pet.size);
+  else if (kind === 'flame') back += embersUp(pet.size) + flameBuddy(pet.size);
   else if (kind === 'bolt') { back += strikes(raw) + boltBuddy(); mid += sparks(raw) + shocks(raw); }
-  // The shoe flames bob with the player's feet (.fm-bob takes the sprite's idle bob, outside the pixel scale).
-  const shoes = lv === 'fire' ? `<g class="fm-bob">${wrap(flamingShoes(raw))}</g>` : '';
   if (hot) mid += sparks(raw);
   if (cold) { mid += frostBreath(raw); front += snowfall(lv === 'ice'); }
-  return { back: wrap(back), mid: (shoes + (mid && wrap(mid))) || '', front: front && wrap(front) };
+  return { back: wrap(back), mid: mid && wrap(mid), front: front && wrap(front) };
 }
