@@ -47,33 +47,39 @@ const WITH_BALL = new Set(['dribble', 'dribbleL', 'spin', 'ball']), HOLD = ['bal
 for (const k of ['spin', 'behind', 'bounce', 'look']) TRICKS[k] = [HOLD, ...TRICKS[k].filter(([pose]) => pose !== 'down'), HOLD];
 // A burst of confetti for a tap, moving the way paper does: thrown up and out from the top of the player's head, slowed
 // by the air, hanging a moment, then floating down at its own slow speed, swaying and flipping over, some fading
-// on the way and the rest near his feet. The pieces that stay near him fall behind him, so none ever crosses the face. Everything's counted in the scene's
-// pixels (heights above the feet), and a piece only ever sits on a whole one.
+// on the way and the rest near his feet. Everything's counted in the scene's pixels (heights above the feet), and a piece
+// only ever sits on a whole one. It's drawn in two layers: one over the scene, free to fly up past its faded edges, and
+// one inside it behind the player, which the pieces near him drop into once they're below POP_OVER, so none ever crosses his face.
 const POP_COLS = [['#2f55d4', '#1f3a94'], ['#4f7cff', '#3555b5'], ['#ffffff', '#b4bccf'], ['#e9b949', '#a37d28'], ['#f4d37c', '#b39548'], ['#ff8080', '#b45555']]; // each side of the paper: lit, turned away
-const POP_TOP = 35, DRAG = 4;
+const POP_TOP = 35, POP_OVER = 44, DRAG = 4;
+const POP_N = 72, POP_OUT = 27;
 let popId = 0;
 const newPop = () => {
-  const r = (a, b) => a + Math.random() * (b - a), out = { id: ++popId, behind: [], front: [] };
-  for (let i = 0; i < 36; i++) {
-    const side = i % 2 ? 1 : -1, x0 = side * r(0, 4), out1 = r(1, 21);
-    const piece = { x0, dx: side * out1, up: r(5, 16), fall: r(10, 16), sway: r(.8, 2.2), rate: r(2.2, 3.8), ph: r(0, 6.28), flip: r(.5, 1.1), end: i % 5 < 2 ? r(8, 24) : r(1, 7), fade: r(5, 11), wide: i % 3 ? 2 : 1, col: POP_COLS[(i >> 1) % POP_COLS.length] };
-    out[Math.abs(x0) + out1 < 13 ? 'behind' : 'front'].push(piece);
+  const r = (a, b) => a + Math.random() * (b - a), pieces = [];
+  for (let i = 0; i < POP_N; i++) {
+    const side = i % 2 ? 1 : -1, x0 = side * r(0, 4), out = r(1, POP_OUT), u = (out / POP_OUT) ** 2;
+    // The burst opens like an umbrella: highest over his head, lower the further out it goes (u), and the rim comes down a touch sooner.
+    pieces.push({ x0, dx: side * out, near: Math.abs(x0) + out < 13, up: r(12 - 9 * u, 27 - 14 * u), fall: r(10, 15) + 2 * u, sway: r(.8, 2.2), rate: r(2.2, 3.8), ph: r(0, 6.28), flip: r(.5, 1.1), end: i % 5 < 2 ? r(8, 24) : r(1, 7), fade: r(5, 11), wide: i % 3 ? 2 : 1, col: POP_COLS[(i >> 1) % POP_COLS.length] });
   }
-  return out;
+  return { id: ++popId, pieces };
 };
-const Pop = memo(function Pop({ pieces }) {
+const Pop = memo(function Pop({ burst, over }) {
   const ref = useRef(null);
   useEffect(() => {
     const els = [...ref.current.children];
-    let raf, t0 = null;
+    const { pieces } = burst;
+    let raf;
     const draw = now => {
-      t0 ??= now;
-      const t = (now - t0) / 1000, gone = 1 - Math.exp(-DRAG * t);
+      burst.t0 ??= now;
+      const t = (now - burst.t0) / 1000, gone = 1 - Math.exp(-DRAG * t);
       let live = false;
       pieces.forEach((p, i) => {
         const y = POP_TOP + (p.up + p.fall / DRAG) * gone - p.fall * t, el = els[i];
         if (y <= p.end) { el.setAttribute('visibility', 'hidden'); return; }
         live = true;
+        const here = over ? !p.near || y > POP_OVER : p.near && y <= POP_OVER;
+        el.setAttribute('visibility', here ? 'visible' : 'hidden');
+        if (!here) return;
         const turned = (t / p.flip + p.ph) % 1 > .5, x = p.x0 + p.dx * gone + p.sway * gone * Math.sin(p.rate * t + p.ph);
         el.setAttribute('x', (130 + Math.round(x) * PX).toFixed(2));
         el.setAttribute('y', (226 - Math.round(y) * PX).toFixed(2));
@@ -85,8 +91,8 @@ const Pop = memo(function Pop({ pieces }) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [pieces]);
-  return <g ref={ref} className="potg-pop" shapeRendering="crispEdges">{pieces.map((_, i) => <rect key={i} height={PX.toFixed(2)} />)}</g>;
+  }, [burst, over]);
+  return <g ref={ref} className="potg-pop" shapeRendering="crispEdges">{burst.pieces.map((_, i) => <rect key={i} height={PX.toFixed(2)} />)}</g>;
 });
 
 // Preview only: ?pbg=<name> fixes the backdrop (otherwise it's a random one each time); ?ptrick=<name> picks the first idle trick.
@@ -156,12 +162,13 @@ export function PotgSection({ g, games }) {
   // An extra can be several words: classes on the stage (CLASS_EXTRAS) and things drawn on the player (trickExtras).
   const xs = extra ? extra.split(' ') : [];
   // Tapping again throws more up while the last lot is still coming down.
-  const pop = where => <g transform={`translate(0 ${bg.feet - 226})`}>{pops.map(b => <Pop key={b.id} pieces={b[where]} />)}</g>;
+  const pop = over => <g transform={`translate(0 ${bg.feet - 226})`}>{pops.map(b => <Pop key={b.id} burst={b} over={over} />)}</g>;
   const s = potg.s;
   const line = [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK']].filter(([k], i) => i < 3 || s[k] > 0);
   return (
     <div className="sec potg" id="g-potg" data-sec="potg">
       <div className="potg-row">
+        <div className="potg-wrap">
         <button className={`potg-stage${wide ? ' wide' : ''}`} onClick={tap} aria-label={`${p.name}, player of the game. Tap to celebrate`}>
           <svg viewBox={bg.view} aria-hidden="true" className={`bg-${bgKey}${smile ? ' smiling' : ''}${xs.filter(x => CLASS_EXTRAS.has(x)).map(x => ` pk-${x}`).join('')}`}>
             <g dangerouslySetInnerHTML={{ __html: bg.svg + (calm ? '' : bg.party) }} />
@@ -173,14 +180,15 @@ export function PotgSection({ g, games }) {
               <feFlood floodColor={lit.rim[0]} floodOpacity={lit.rim[1]} /><feComposite in2={lit.both ? 'edges' : 'edge'} operator="in" result="rim" />
               <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="wash" /><feMergeNode in="rim" /></feMerge>
             </filter></defs>}
-            {pop('behind')}
+            {pop(false)}
             <g transform={`translate(${fx} ${fy}) scale(${K})`}>
               <g className={dy <= -4 ? 'sh-high' : dy < 0 ? 'sh-low' : undefined} dangerouslySetInnerHTML={{ __html: pxShadow(50, 103.5, 22, U) }} />
               <g transform={`translate(${dx * U} ${dy * U})`} filter={lit ? 'url(#potg-lit)' : undefined} style={{ '--hx': `${hx * U}px` }} dangerouslySetInnerHTML={{ __html: figure(look, { stage: true, pose }) + xs.filter(x => !CLASS_EXTRAS.has(x)).map(x => trickExtras(look, x)).join('') }} />
             </g>
-            {pop('front')}
           </svg>
         </button>
+        <svg className="potg-over" viewBox={bg.view} aria-hidden="true">{pop(true)}</svg>
+        </div>
         <div className="potg-txt">
           <div className="potg-kick">Player of the game</div>
           <div className="potg-name">{p.name}<span className={`potg-per ${perCls(s.per)}`}>{perTxt(s.per)} PER</span></div>
