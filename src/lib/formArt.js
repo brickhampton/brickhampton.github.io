@@ -218,7 +218,7 @@ const zapAt = (pts, k, cls) => `<g class="${cls} z${k}">${pts.map(([x, y], i) =>
 export function boltBuddy() {
   const x = -18, y = 21;
   const zaps = [[[9, 0], [10, 1], [9, 2]], [[-1, 2], [-2, 3], [-1, 4]], [[8, 7], [9, 8], [8, 9]]].map((z, i) => zapAt(z.map(([a, b]) => [x + a, y + b]), i, 'fm-zap')).join('');
-  return `<g class="fm-boltbud">${hit(x - 4, y - 4, 16, 16)}<g class="fm-fsh">${px(x + 1, 33, 6, 1, '#000', .3)}</g>`
+  return `<g class="fm-boltbud">${hit(x - 4, y - 6, 16, 18)}<g class="fm-fsh">${px(x + 1, 33, 6, 1, '#000', .3)}</g>`
     + `<g class="fm-fbody">${art(BOLT, VOLT, x, y)}<g class="fm-flash">${art(BOLT, { ...VOLT, Y: VOLT.L }, x, y)}</g>${zaps}</g></g>`;
 }
 // Static shocks snapping round the player's outline, one after another (they move with the player).
