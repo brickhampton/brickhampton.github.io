@@ -33,9 +33,9 @@ const TWO = [[180, 352], [420, 520]];
 const between = ([a, b]) => Math.round(a + Math.random() * (b - a));
 let blockN = 0; // blocks alternate: one hand, then both hands, then one hand...
 const twoSpot = () => between(TWO[Math.random() < .5 ? 0 : 1]);
-// The ball and hoop are drawn in the same flat pixel style as the players as the players.
-// The flying ball is drawn at the size of a player's own pixels, so it never changes size as it leaves or meets a hand.
-const UNIT = 104 / 34, PX = UNIT * SC, BALL_D = BALL.map(([o, w], j) => `M${o} ${j}h${w}v1h${-w}z`).join('');
+// The ball and hoop are drawn in the same flat pixel style as the players.
+// The flying ball is a little bigger than one palmed in a hand (3 screen units to a pixel), so it's easy to follow.
+const PX = 3, BALL_D = BALL.map(([o, w], j) => `M${o} ${j}h${w}v1h${-w}z`).join('');
 // The net is drawn frame by frame: hanging at rest, pulled long and thin as the ball drops through, then its hem flicking out.
 // Each frame lists how many squares wide each row is, top to bottom.
 const netPath = rows => rows.map((n, j) => Array.from({ length: n }, (_, i) => (i + j) % 2 ? '' : `M${542 - n * 2 + i * 4} ${73 + j * 4}h3v3h-3z`).join('')).join('');
@@ -126,7 +126,7 @@ function makeStage() {
   function holdBall(x, y) {
     const f = actor?.querySelector('.av-fig'); if (!f) return;
     const g = document.createElementNS(NS, 'g');
-    g.setAttribute('transform', `translate(${(x - actorX + 50 * SC) / SC} ${(y - FLOOR + 104 * SC) / SC}) scale(${UNIT})`);
+    g.setAttribute('transform', `translate(${(x - actorX + 50 * SC) / SC} ${(y - FLOOR + 104 * SC) / SC}) scale(${PX / SC})`);
     g.innerHTML = `<path d="${BALL_D}" fill="${BALL_C}" transform="translate(-3.5 -3)" shape-rendering="crispEdges"/>`;
     f.appendChild(g);
   }
@@ -311,7 +311,7 @@ function makeStage() {
         setTimeout(() => pop('Rejected!', SPOT.BK, 34, '#eeeeee', 18), 280); break;
       }
       case 'TO': { // off the foot: on a dribble the ball comes down on the player's shoe and squirts away to the right
-        const x = SPOT[k], G = FLOOR - 7, H = FLOOR - 24, hx = x + 22, sel0 = sel;
+        const x = SPOT[k], G = FLOOR - 9, H = FLOOR - 24, hx = x + 22, sel0 = sel;
         actorPose('dribble', 0, 400); dribbles(0, 2);
         setTimeout(() => {
           if (actor?.dataset.id !== sel0) return;
@@ -320,7 +320,7 @@ function makeStage() {
           b.firstChild.animate([{ fill: BALL_C }, { fill: '#8a8380' }], { duration: 400, delay: 160, fill: 'forwards' });
           then(b.animate([
             { transform: `translate(${hx}px,${H}px)`, easing: 'cubic-bezier(.5,0,1,1)' },
-            { transform: `translate(${x + 14}px,${G - 3}px)`, offset: .07, easing: 'cubic-bezier(0,.4,.5,1)' },
+            { transform: `translate(${x + 14}px,${G - 4}px)`, offset: .07, easing: 'cubic-bezier(0,.4,.5,1)' },
             { transform: `translate(${x + 48}px,${G - 14}px)`, offset: .15, easing: 'cubic-bezier(.5,0,.8,.6)' },
             { transform: `translate(${x + 80}px,${G}px)`, offset: .23, easing: 'cubic-bezier(.2,.6,.5,1)' },
             { transform: `translate(${x + 102}px,${G - 6}px)`, offset: .29, easing: 'cubic-bezier(.5,0,.8,.6)' },
