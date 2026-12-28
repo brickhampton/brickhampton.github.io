@@ -65,10 +65,12 @@ function smoothSegs(pts) {
   }
   return out;
 }
-const drawIn = (p, duration = 1000) => {
+// A line covers far more distance than a bar, so it gets longer and a gentler ease: with the bars' own fast start, most
+// of the line would appear in the first quarter second.
+const drawIn = (p, duration = 1800) => {
   if (reduced || !p.getTotalLength) return;
   const L = p.getTotalLength(); p.style.strokeDasharray = L;
-  p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.then(() => p.style.strokeDasharray = 'none').catch(() => {});
+  p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration, easing: 'cubic-bezier(.35,.25,.4,1)' }).finished.then(() => p.style.strokeDasharray = 'none').catch(() => {});
 };
 
 // A game's season, game by game, with this game highlighted and the season average dashed.
