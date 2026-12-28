@@ -57,14 +57,17 @@ export function EmptyState({ title, text, children, small }) {
 
 // A chart drawn by one of the SVG functions in lib/charts.js. It redraws when its inputs change or the window resizes.
 // Each visit, its draw-in waits until about a third of the chart is on screen; after that a new stat or season draws straight away.
-export function Chart({ id, draw, deps, className = 'chart' }) {
+// fit: something beside the chart that can change its height. It redraws to fit, without replaying the animation.
+export function Chart({ id, draw, deps, fit, className = 'chart' }) {
   const ref = useRef(null);
   const drawRef = useRef(draw); drawRef.current = draw;
   const seen = useRef(null), io = useRef(null);
-  const paint = () => {
+  const fitted = useRef(fit);
+  const paint = still => {
     const el = ref.current; if (!el) return;
     drawRef.current(el);
     io.current?.disconnect();
+    if (still && seen.current === S.nav) { el.getAnimations?.({ subtree: true }).forEach(a => a.finish()); return; }
     if (seen.current === S.nav || !window.IntersectionObserver || !el.getAnimations) return;
     const held = el.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition));
     // Paging from another player or game: the chart is already drawn when the page dissolves in.
@@ -76,7 +79,8 @@ export function Chart({ id, draw, deps, className = 'chart' }) {
     }, { threshold: .3 });
     io.current.observe(el);
   };
-  useLayoutEffect(paint, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { fitted.current = fit; paint(); }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (fitted.current !== fit) { fitted.current = fit; paint(true); } }, [fit]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => () => io.current?.disconnect(), []);
   useLayoutEffect(() => {
     let t, w = window.innerWidth;
