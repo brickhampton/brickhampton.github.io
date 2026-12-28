@@ -2143,8 +2143,8 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 }
 
 /* One look for the controls under the tabs on every page: each bar is 56px tall, at the top of the page and when pinned,
-   and every pill in it is a filter pill (32px, 13px text, soft grey). The player page Back is a round arrow, and on
-   phones its faces sit on the same row. */
+   and every pill in it is a filter pill (32px, 13px text, soft grey). Back is an arrow with the word on iPad and
+   desktop, and a round arrow on phones, where the player page's faces sit on the same row. */
 :root{--bar:56px;--pill:32px}
 #games > .ghead,#stats > .ghead,#s-player .gnav,#s-game .gnav{height:var(--bar);padding-block:0;margin-block:-12px 0;align-items:center;flex-wrap:nowrap;box-sizing:border-box}
 /* These two pages start 4px higher than Games and Stats, so their row sits 4px lower to line up. */
@@ -2161,6 +2161,12 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .gnav .pager #g-prev{padding:0 11px 0 8px}
 .gnav .pager #g-next{padding:0 8px 0 11px}
 .gnav #p-back,.gnav #g-back,.gbar-back{width:var(--pill);height:var(--pill);padding:0;justify-content:center;position:relative}
+.bk{display:none}
+/* iPad and desktop (not narrow windows, or phones turned sideways): the arrow and the word. */
+@media (min-width:701px) and (min-height:521px){
+  .bk{display:inline}
+  .gnav #p-back,.gnav #g-back,.gbar-back{width:auto;padding:0 13px 0 9px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:400}
+}
 /* Small to look at, still easy to tap: the touch area runs the height of the bar. */
 .gnav .btn::after,.gbar .btn::after,.gbar-back::after{content:"";position:absolute;inset:-12px 0}
 .gnav .btn{position:relative}

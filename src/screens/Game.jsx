@@ -76,7 +76,7 @@ function GameBar({ g, pts, prev, next, heroRef }) {
   }, [prev, next]);
   return (
     <div className="gbar-pin" aria-hidden={!on}><div className={`gbar${on ? ' on' : ''}`} inert={on ? undefined : ''}>
-      <button className="gbar-back" aria-label="Back" title="Back" onClick={backFromGame}><Back /></button>
+      <button className="gbar-back" aria-label="Back" title="Back" onClick={backFromGame}><Back /><span className="bk">Back</span></button>
       <b className="num">{pts}</b><span className="o">vs {g.opp}</span><span className="w">{g.season} G{g.no}</span><span className={`badge ${g.result}`}>{RES[g.result]}</span>
       <span className="grow" />
       <div className="pager">
@@ -116,7 +116,7 @@ export function Game() {
   const stat = S.gtStat in GT_STATS || S.gtStat in more ? S.gtStat : 'pts';
   return <>
     <div className="gnav game-nav">
-      <button className="btn ghost" id="g-back" aria-label="Back" title="Back" onClick={backFromGame}><Back /></button>
+      <button className="btn ghost" id="g-back" aria-label="Back" title="Back" onClick={backFromGame}><Back /><span className="bk">Back</span></button>
       {isAdmin() && <button className="btn admin-edit" id="g-edit" onClick={() => openSheet(<EditGame id={g.id} />, { wide: true })}><Pencil width="16" height="16" />Edit game</button>}
       <span className="grow" />
       <div className="pager">
