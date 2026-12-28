@@ -2206,14 +2206,14 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 @media (hover:hover){#lock:hover{background:#fff}}
 #lock i{display:inline-block;font-style:normal;max-width:0;overflow:hidden;vertical-align:bottom;opacity:0}
 .padlock{overflow:visible;transform-origin:50% 70%}
-.padlock .shackle{transform:translateY(-3.5px)}
+.padlock .shackle{transform:translateY(-4.5px)}
 .adm-ctl.locked .admin-on{animation:admOut .2s var(--ease-in) both}
 .adm-ctl.locked #lock{pointer-events:none;animation:lockPress .3s .13s var(--ease-out),admOut .28s .85s var(--ease-in) forwards}
 .adm-ctl.locked #lock::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:lockPulse .6s .2s var(--ease-out) both}
 .adm-ctl.locked #lock i{animation:lockWord .24s .2s var(--ease-out) forwards}
 .adm-ctl.locked .shackle{animation:shackle .2s linear forwards}
 .adm-ctl.locked .padlock{animation:lockNudge .26s .16s var(--ease-out)}
-@keyframes shackle{0%{transform:translateY(-3.5px)}45%{transform:translateY(-5px);animation-timing-function:cubic-bezier(.6,0,1,.6)}100%{transform:none}}
+@keyframes shackle{0%{transform:translateY(-4.5px)}45%{transform:translateY(-6px);animation-timing-function:cubic-bezier(.6,0,1,.6)}100%{transform:none}}
 @keyframes lockNudge{35%{transform:translateY(1.5px) scale(1.08,.92)}}
 @keyframes lockPress{35%{transform:scale(.96)}}
 @keyframes lockPulse{0%{box-shadow:0 0 0 0 rgba(180,198,255,.75)}100%{box-shadow:0 0 0 14px rgba(180,198,255,0)}}
