@@ -65,7 +65,7 @@ function smoothSegs(pts) {
   }
   return out;
 }
-const drawIn = (p, duration = 900) => {
+const drawIn = (p, duration = 1000) => {
   if (reduced || !p.getTotalLength) return;
   const L = p.getTotalLength(); p.style.strokeDasharray = L;
   p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.then(() => p.style.strokeDasharray = 'none').catch(() => {});
