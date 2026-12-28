@@ -25,6 +25,14 @@ export const Gear = () => (
 );
 export const MoreIcon = () => <Line size={15} sw={2.2}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M17.5 14v7M14 17.5h7" /></Line>;
 
+// Main tabs: solid shapes, so the three weigh the same. Any detail is cut out of the shape.
+const Solid = ({ children }) => <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{children}</svg>;
+export const TAB_ICONS = {
+  games: <Solid><path d="M6.5 4.9H3.4v1.6a4.4 4.4 0 0 0 4.4 4.4M17.5 4.9h3.1v1.6a4.4 4.4 0 0 1-4.4 4.4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /><path d="M7.3 2.5h9.4c.7 0 1.3.6 1.3 1.3v4.7a6 6 0 0 1-4.6 5.8v3h1.9c1.2 0 2.2 1 2.2 2.2v1c0 .6-.4 1-1 1h-9c-.6 0-1-.4-1-1v-1c0-1.2 1-2.2 2.2-2.2h1.9v-3A6 6 0 0 1 6 8.5V3.8c0-.7.6-1.3 1.3-1.3z" /></Solid>,
+  stats: <Solid><rect x="3" y="12" width="4.8" height="9" rx="1.6" /><rect x="9.6" y="3" width="4.8" height="18" rx="1.6" /><rect x="16.2" y="8" width="4.8" height="13" rx="1.6" /></Solid>,
+  player: <Solid><path fillRule="evenodd" d="M6.3 2.5h1.9c.5 0 .8.3.9.8.3 2.5 1.2 3.9 2.9 3.9s2.6-1.4 2.9-3.9c.1-.5.4-.8.9-.8h1.9c.5 0 .9.4.9.9v3.1c0 2.1.6 3.4 1.9 4.2.3.2.5.5.5.9v7.9c0 1.1-.9 2-2 2H5.5c-1.1 0-2-.9-2-2v-7.9c0-.4.2-.7.5-.9 1.3-.8 1.9-2.1 1.9-4.2V3.4c0-.5.4-.9.9-.9zM11 11.2a.85.85 0 0 0 0 1.7h.6v4.3a.9.9 0 0 0 1.8 0v-5c0-.6-.4-1-1-1z" /></Solid>,
+};
+
 // Badge and tag icons (14px).
 const B = ({ children, fill }) => fill
   ? <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{children}</svg>
