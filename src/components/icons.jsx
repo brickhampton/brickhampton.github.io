@@ -121,6 +121,7 @@ export const BallArt = () => (
     <g className="ea-ball">{BALL_PX.flatMap((row, y) => [...row].map((c, x) => c === '.' ? null : <rect key={x + '-' + y} x={40 + x * 4} y={20 + y * 4} width="4" height="4" fill={BALL_COL[c]} />))}</g>
   </svg>
 );
-// Game video: a plain play arrow. VideoOff, the same arrow with a line through it, marks a game with no link.
-export const VideoPlay = p => <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...p}><path d="M7 4.5v15c0 .8.9 1.3 1.6.8l11-7.5a1 1 0 0 0 0-1.6l-11-7.5C7.9 3.2 7 3.7 7 4.5Z" fill="currentColor" /></svg>;
-export const VideoOff = p => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" {...p}><mask id="vid-off"><path d="M0 0h24v24H0z" fill="#fff" /><path d="M1 24L23 0" stroke="#000" strokeWidth="5.4" /></mask><path d="M6 4v16c0 .8.9 1.3 1.6.8l12-8a1 1 0 0 0 0-1.6l-12-8C6.9 2.7 6 3.2 6 4Z" fill="currentColor" mask="url(#vid-off)" /><path d="M2.4 22.5l19.2-21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>;
+// Game video: a plain play arrow. VideoOff, the very same arrow with a line through it, marks a game with no link.
+const PLAY = 'M7 4.5v15c0 .8.9 1.3 1.6.8l11-7.5a1 1 0 0 0 0-1.6l-11-7.5C7.9 3.2 7 3.7 7 4.5Z';
+export const VideoPlay = p => <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...p}><path d={PLAY} fill="currentColor" /></svg>;
+export const VideoOff = p => <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...p}><mask id="vid-off"><path d="M0 0h24v24H0z" fill="#fff" /><path d="M1 24L23 0" stroke="#000" strokeWidth="4.6" /></mask><path d={PLAY} fill="currentColor" mask="url(#vid-off)" /><path d="M2.8 22l18.4-20" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></svg>;
