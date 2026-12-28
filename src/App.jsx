@@ -4,7 +4,7 @@ import { allGames, statPlayers } from './lib/core.js';
 import { go, fromHash, peekHash, openTab, openPlayer, POS, posKey } from './lib/nav.js';
 import { holdPlace, settle } from './lib/keepPlace.js';
 import { reduced } from './lib/charts.js';
-import { Gear, Shield, Plus } from './components/icons.jsx';
+import { Gear, Shield, Plus, TAB_ICONS } from './components/icons.jsx';
 import { Skeleton, EmptyState } from './components/ui.jsx';
 import { Home, heroH } from './screens/Home.jsx';
 import { Games } from './screens/Games.jsx';
@@ -20,7 +20,7 @@ import { startEdgeFade } from './lib/edgeFade.js';
 const $ = s => document.querySelector(s);
 peekHash();
 
-// The thin underline that slides under the current tab, sized to the words themselves.
+// The thin underline that slides under the current tab, sized to its icon and word (just the icon on a phone).
 function moveTabInd() {
   const bar = $('#appbar'), ind = bar?.querySelector('.tab-ind'); if (!ind) return;
   const b = document.body.dataset.scr === 'home' ? null : bar.querySelector('.tabs button[aria-current="true"]');
@@ -208,7 +208,7 @@ export default function App() {
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } }}>Brickhampton</div>
         <nav className="tabs" aria-label="Main">
           {[['games', 'Games'], ['stats', 'Stats'], ['player', 'Player']].map(([k, l]) => (
-            <button key={k} data-tab={k} aria-current={bodyScr !== 'home' && tab === k} onClick={() => onTab(k)}>{l}</button>))}
+            <button key={k} data-tab={k} aria-label={l} aria-current={bodyScr !== 'home' && tab === k} onClick={() => onTab(k)}>{TAB_ICONS[k]}<span className="tl">{l}</span></button>))}
         </nav>
         <span className="grow" />
         <button className="admintag" id="admintag" hidden={!isAdmin()} onClick={() => go('settings')}><Shield /><span className="nl">Admin</span></button>

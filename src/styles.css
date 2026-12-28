@@ -2213,3 +2213,21 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .adm-in{animation:admIn var(--t-base) var(--ease-out)}
 @keyframes admIn{from{opacity:0;transform:translateY(6px)}}
 @media (max-width:600px){.settings .ghead{gap:10px 0}.adm-ctl{gap:12px}}
+
+/* Main tabs: icon and word on iPad and desktop. A phone shows just the icons, so the page's own title is the only label. */
+.tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.tabs svg{width:20px;height:20px;flex:none}
+@media (min-width:601px){.tabs button{padding:0 14px}}
+/* iPad mini upright, and iPad Split View: a little tighter, so the row never wraps. */
+@media (min-width:601px) and (max-width:820px){.appbar{gap:6px;flex-wrap:nowrap}.tabs{gap:0}.tabs button{padding:0 9px;gap:6px}}
+@media (max-width:600px){
+  .tabs .tl{display:none}
+  .tabs svg{width:24px;height:24px}
+  .tabs button{width:44px;height:44px;padding:0}
+  .appbar{padding-block:4px}
+  .appbar .wordmark{font-size:18px;margin-right:6px}
+}
+@media (max-width:380px){.appbar .wordmark{font-size:16px;margin-right:0}}
+@media (max-width:340px){.tabs button{width:36px}}
+/* The Games and Stats titles are a step smaller on a phone. */
+@media (max-width:600px){#games > .ghead h1.page,#stats > .ghead h1.page{font-size:24px}}
