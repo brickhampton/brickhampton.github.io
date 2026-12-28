@@ -171,7 +171,7 @@ function PStage({ p, num, mood, form }) {
   const [why, setWhy] = useState(0), whyT = useRef(0);
   useEffect(() => () => clearTimeout(whyT.current), []);
   const petTap = e => {
-    e.stopPropagation(); e.preventDefault();
+    e.stopPropagation();
     sfx('blip');
     // Off for a frame first, so a second tap starts the reaction again.
     clearTimeout(whyT.current); setWhy(0);
@@ -232,16 +232,16 @@ function PStage({ p, num, mood, form }) {
     }, RAPID);
   };
   const fx = step?.fx;
-  return <button className={`pstage alive${fcls}${step ? ' ' + step.cls : ''}`} id="p-stage" aria-label="Wave hello" onPointerDown={tap} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tap())}>
+  return <button className={`pstage alive${fcls}${step ? ' ' + step.cls : ''}`} id="p-stage" aria-label="Wave hello" onClick={tap}>
     <svg className="pcourt" ref={court} viewBox={COURT_VIEW} aria-hidden="true" dangerouslySetInnerHTML={{ __html: form.level === 'breakout' ? COURT_ELECTRIC : form.level === 'heat' ? COURT_HYPE : COURT }} />
     <span className="pglow" />
     {HOT_LV[form.level] || form.level === 'ice' || form.level === 'breakout' ? <span className="fmglow" /> : null}
-    <svg className="pfig fmback" viewBox="0 0 100 104" aria-hidden="true" key={'fb' + form.level + pet?.kind} onPointerDown={petTap} dangerouslySetInnerHTML={{ __html: layers.back }} />
+    <svg className="pfig fmback" viewBox="0 0 100 104" aria-hidden="true" key={'fb' + form.level + pet?.kind} onClick={petTap} dangerouslySetInnerHTML={{ __html: layers.back }} />
     <svg className="pfig" viewBox="0 0 100 104" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pxShadow(50, 103.5, 22, 104 / 34) }} />
     <span className={`phop${step?.pose === 'dribbleL' ? ' ball-l' : ''}`} key={step?.n || 0}><svg className="pfig" viewBox="0 0 100 104" aria-hidden="true" dangerouslySetInnerHTML={{ __html: figure({ ...p, num }, { stage: true, pose: step?.pose || undefined, front: FRONT.has(step?.cls.split(' ')[0]) }) + (step?.x ? step.x.split(' ').map(k => trickExtras({ ...p, num }, k)).join('') : '') }} />
       {layers.mid ? <svg className="pfig" viewBox="0 0 100 104" aria-hidden="true" dangerouslySetInnerHTML={{ __html: layers.mid }} /> : null}</span>
     <svg className="pfig ploose" viewBox="0 0 100 104" aria-hidden="true" key={'b' + (step?.n || 0)} dangerouslySetInnerHTML={{ __html: `<g class="pball" shape-rendering="crispEdges">${LOOSE}</g>` }} />
-    {layers.front ? <svg className="pfig fmfront" viewBox="0 0 100 104" aria-hidden="true" key={'ff' + form.level + pet?.kind} onPointerDown={petTap} dangerouslySetInnerHTML={{ __html: layers.front }} /> : null}
+    {layers.front ? <svg className="pfig fmfront" viewBox="0 0 100 104" aria-hidden="true" key={'ff' + form.level + pet?.kind} onClick={petTap} dangerouslySetInnerHTML={{ __html: layers.front }} /> : null}
     {why ? <span key={'w' + why} className={`pfloat fmwhy ${tone}`} role="status">{(([h, d]) => <><b>{h}</b><span>{d}</span></>)(formReason(form))}</span> : null}
     {fx && !why ? <span key={'f' + step.n} className={`pfloat ${fx.tone || 'brag'}`} aria-hidden="true">{fx.badge ? <>{BIC[fx.badge.icon]}{fx.badge.name}</> : fx.text}</span> : null}
   </button>;
