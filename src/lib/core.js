@@ -105,25 +105,6 @@ export const topPer = g => Object.entries(g.rows).map(([id, c]) => ({ id, s: cal
 export const lineVal = (s, k) => k === 'ts' ? s.ts : k === 'fg' ? ratio(s.fgm, s.fga) : k === 'p2' ? ratio(s.m2, s.a2) : k === 'p3' ? ratio(s.m3, s.a3) : k === 'ft' ? ratio(s.ftm, s.fta) : s[k];
 
 /* ================= highs, streaks and team achievements ================= */
-// Career highs per player and game, worked out by walking every game in order.
-let TAGS = null, TAGS_FOR = null;
-export function buildTags() {
-  const games = allGames();
-  if (TAGS && TAGS_FOR === games) return TAGS;
-  const byGame = {}, best = {}, gp = {};
-  for (const g of games) for (const [id, c] of Object.entries(g.rows)) {
-    const s = calc(c), b = (best[id] ||= {}), tags = [];
-    // Career highs count once a player has 5 games behind them.
-    for (const [k, l] of [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['per', 'PER']]) {
-      if ((gp[id] || 0) >= 5 && s[k] > 0 && s[k] > b[k]) tags.push({ type: 'high', text: `Career-high ${k === 'per' ? f1(s.per) : s[k]} ${l}` });
-      b[k] = Math.max(b[k] ?? -Infinity, s[k]);
-    }
-    gp[id] = (gp[id] || 0) + 1;
-    if (tags.length) (byGame[g.id] ||= {})[id] = tags;
-  }
-  TAGS_FOR = games; return TAGS = { byGame };
-}
-
 // Tags for a top-performance box: a new career or season high in that stat, or leading the team in it game after game.
 export function perfTags(g, id, k, games) {
   const i = games.findIndex(x => x.id === g.id), v = calc(g.rows[id])[k];
