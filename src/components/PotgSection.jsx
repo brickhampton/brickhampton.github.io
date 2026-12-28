@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { P, numIn, perTxt, perCls } from '../lib/core.js';
 import { sfx } from '../lib/sfx.js';
 import { figure, cleanLook, pxShadow, trickExtras, CASH } from '../lib/avatar.js';
@@ -45,20 +45,49 @@ const BEAT = 160, U = 104 / 34;
 // frame of the ball held at the chest.
 const WITH_BALL = new Set(['dribble', 'dribbleL', 'spin', 'ball']), HOLD = ['ball', 0, 0, 0];
 for (const k of ['spin', 'behind', 'bounce', 'look']) TRICKS[k] = [HOLD, ...TRICKS[k].filter(([pose]) => pose !== 'down'), HOLD];
-// A burst of confetti for a tap, from the top of the player's head: up and out, then down either side of him, fading
-// near his feet. The pieces that stay near him fall behind him, so none ever crosses the face. Every piece is one of the
-// scene's pixels (or two side by side) and moves a whole pixel at a time.
-const POP = (() => {
-  let s = 3; const out = { behind: '', front: '' }, rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, cols = ['#2f55d4', '#4f7cff', '#ffffff', '#e9b949', '#f4d37c', '#ff8080'];
-  const TOP = 35; // where it starts, in pixels above the feet
-  for (let i = 0; i < 30; i++) {
-    // Pixels out on the way up and on the way down, pixels up, how far above the feet it ends, and its time.
-    const side = i % 2 ? 1 : -1, c = side * Math.round(rnd() * 4), nx = 2 + Math.round(rnd() * 20), nx2 = 1 + Math.round(rnd() * 5), ny = 4 + Math.round(rnd() * 12), end = 1 + Math.round(rnd() * 4), t = 1.6 + rnd() * .6;
-    const px = v => `${(v * PX).toFixed(2)}px`;
-    out[nx < 10 ? 'behind' : 'front'] += `<g class="pg-pop" style="--t:${t.toFixed(2)}s;--nx:${nx};--dx:${px(side * nx)};--nx2:${nx2};--dx2:${px(side * (nx + nx2))}"><rect x="${(130 + c * PX).toFixed(2)}" y="${(226 - TOP * PX).toFixed(2)}" width="${((i % 5 ? 1 : 2) * PX).toFixed(2)}" height="${PX.toFixed(2)}" fill="${cols[(i >> 1) % cols.length]}" shape-rendering="crispEdges" style="--ny:${ny};--dy:${px(-ny)};--ny2:${ny + TOP - end};--dy2:${px(TOP - end)}"/></g>`;
+// A burst of confetti for a tap, moving the way paper does: thrown up and out from the top of the player's head, slowed
+// by the air, hanging a moment, then floating down at its own slow speed, swaying and flipping over, some fading
+// on the way and the rest near his feet. The pieces that stay near him fall behind him, so none ever crosses the face. Everything's counted in the scene's
+// pixels (heights above the feet), and a piece only ever sits on a whole one.
+const POP_COLS = [['#2f55d4', '#1f3a94'], ['#4f7cff', '#3555b5'], ['#ffffff', '#b4bccf'], ['#e9b949', '#a37d28'], ['#f4d37c', '#b39548'], ['#ff8080', '#b45555']]; // each side of the paper: lit, turned away
+const POP_TOP = 35, DRAG = 4;
+let popId = 0;
+const newPop = () => {
+  const r = (a, b) => a + Math.random() * (b - a), out = { id: ++popId, behind: [], front: [] };
+  for (let i = 0; i < 36; i++) {
+    const side = i % 2 ? 1 : -1, x0 = side * r(0, 4), out1 = r(1, 21);
+    const piece = { x0, dx: side * out1, up: r(5, 16), fall: r(10, 16), sway: r(.8, 2.2), rate: r(2.2, 3.8), ph: r(0, 6.28), flip: r(.5, 1.1), end: i % 5 < 2 ? r(8, 24) : r(1, 7), fade: r(5, 11), wide: i % 3 ? 2 : 1, col: POP_COLS[(i >> 1) % POP_COLS.length] };
+    out[Math.abs(x0) + out1 < 13 ? 'behind' : 'front'].push(piece);
   }
   return out;
-})();
+};
+const Pop = memo(function Pop({ pieces }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const els = [...ref.current.children];
+    let raf, t0 = null;
+    const draw = now => {
+      t0 ??= now;
+      const t = (now - t0) / 1000, gone = 1 - Math.exp(-DRAG * t);
+      let live = false;
+      pieces.forEach((p, i) => {
+        const y = POP_TOP + (p.up + p.fall / DRAG) * gone - p.fall * t, el = els[i];
+        if (y <= p.end) { el.setAttribute('visibility', 'hidden'); return; }
+        live = true;
+        const turned = (t / p.flip + p.ph) % 1 > .5, x = p.x0 + p.dx * gone + p.sway * gone * Math.sin(p.rate * t + p.ph);
+        el.setAttribute('x', (130 + Math.round(x) * PX).toFixed(2));
+        el.setAttribute('y', (226 - Math.round(y) * PX).toFixed(2));
+        el.setAttribute('width', ((turned ? 1 : p.wide) * PX).toFixed(2));
+        el.setAttribute('fill', p.col[turned ? 1 : 0]);
+        el.setAttribute('opacity', Math.min(1, (y - p.end) / p.fade).toFixed(2));
+      });
+      if (live) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [pieces]);
+  return <g ref={ref} className="potg-pop" shapeRendering="crispEdges">{pieces.map((_, i) => <rect key={i} height={PX.toFixed(2)} />)}</g>;
+});
 
 // Preview only: ?pbg=<name> fixes the backdrop (otherwise it's a random one each time); ?ptrick=<name> picks the first idle trick.
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams(), FIXED = Q.get('pbg'), FIRST = Q.get('ptrick');
@@ -76,7 +105,7 @@ export function PotgSection({ g, games }) {
   const calm = g.result === 'L';
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [bgKey] = useState(() => FIXED in BACKDROPS ? FIXED : randomBackdrop());
-  const [n, setN] = useState(0), [grin, setGrin] = useState(false), [party, setParty] = useState(0);
+  const [n, setN] = useState(0), [grin, setGrin] = useState(false), [pops, setPops] = useState([]);
   // What's playing now (a tap's celebration or an idle trick): its frames, which one, and how many ticks each lasts.
   const play = useRef(null), lastTrick = useRef(null);
   const start = (frames, every, smile) => { play.current = { frames, i: 0, t: 0, every }; if (smile) setGrin(true); };
@@ -87,7 +116,7 @@ export function PotgSection({ g, games }) {
       const pl = play.current;
       if (pl && ++pl.t >= pl.every) { pl.t = 0; if (++pl.i >= pl.frames.length) { play.current = null; setGrin(false); } }
       // A tap's confetti pops on the frame the hands first go up.
-      if (pl?.pop && pl.frames[pl.i]?.[0] === 'fist2') { pl.pop = false; setParty(x => x + 1); }
+      if (pl?.pop && pl.frames[pl.i]?.[0] === 'fist2') { pl.pop = false; setPops(ps => [...ps.slice(-2), newPop()]); }
     }, BEAT);
     return () => clearInterval(t);
   }, [reduced]);
@@ -126,7 +155,8 @@ export function PotgSection({ g, games }) {
   const [pose, dx, dy, hx, extra] = pl ? pl.frames[pl.i] : reduced ? ['down', 0, 0, 0] : calm ? NOD[Math.floor(n / 3) % NOD.length] : BOB[Math.floor(n / 2) % BOB.length];
   // An extra can be several words: classes on the stage (CLASS_EXTRAS) and things drawn on the player (trickExtras).
   const xs = extra ? extra.split(' ') : [];
-  const pop = where => party ? <g key={`${where}${party}`} transform={`translate(0 ${bg.feet - 226})`} dangerouslySetInnerHTML={{ __html: POP[where] }} /> : null;
+  // Tapping again throws more up while the last lot is still coming down.
+  const pop = where => <g transform={`translate(0 ${bg.feet - 226})`}>{pops.map(b => <Pop key={b.id} pieces={b[where]} />)}</g>;
   const s = potg.s;
   const line = [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK']].filter(([k], i) => i < 3 || s[k] > 0);
   return (
