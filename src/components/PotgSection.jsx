@@ -45,13 +45,17 @@ const BEAT = 160, U = 104 / 34;
 // frame of the ball held at the chest.
 const WITH_BALL = new Set(['dribble', 'dribbleL', 'spin', 'ball']), HOLD = ['ball', 0, 0, 0];
 for (const k of ['spin', 'behind', 'bounce', 'look']) TRICKS[k] = [HOLD, ...TRICKS[k].filter(([pose]) => pose !== 'down'), HOLD];
-// A burst of confetti for a tap, from just above the player's head, up and out so it never crosses the face. Every piece
-// is one of the scene's pixels (or two side by side) and moves a whole pixel at a time.
+// A burst of confetti for a tap, from the top of the player's head: up and out, then down either side of him, fading at
+// about his knees. The pieces that stay near him fall behind him, so none ever crosses the face. Every piece is one of the
+// scene's pixels (or two side by side) and moves a whole pixel at a time.
 const POP = (() => {
-  let s = 3, out = ''; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, cols = ['#2f55d4', '#4f7cff', '#ffffff', '#e9b949', '#f4d37c', '#ff8080'];
+  let s = 3; const out = { behind: '', front: '' }, rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, cols = ['#2f55d4', '#4f7cff', '#ffffff', '#e9b949', '#f4d37c', '#ff8080'];
+  const TOP = 35; // where it starts, in pixels above the feet
   for (let i = 0; i < 30; i++) {
-    const side = i % 2 ? 1 : -1, nx = 3 + Math.round(rnd() * 27), ny = 4 + Math.round(rnd() * 12), c = Math.round(rnd() * 8) - 4;
-    out += `<g class="pg-pop" style="--nx:${nx};--dx:${(side * nx * PX).toFixed(2)}px"><rect x="${(130 + c * PX).toFixed(2)}" y="${(226 - 37 * PX).toFixed(2)}" width="${((i % 4 ? 1 : 2) * PX).toFixed(2)}" height="${PX.toFixed(2)}" fill="${cols[i % cols.length]}" shape-rendering="crispEdges" style="--ny:${ny};--dy:${(-ny * PX).toFixed(2)}px"/></g>`;
+    // Pixels out on the way up and on the way down, pixels up, how far above the feet it ends (the knees), and its time.
+    const side = i % 2 ? 1 : -1, c = side * Math.round(rnd() * 4), nx = 2 + Math.round(rnd() * 20), nx2 = 1 + Math.round(rnd() * 5), ny = 4 + Math.round(rnd() * 12), end = 4 + Math.round(rnd() * 7), t = 1.5 + rnd() * .6;
+    const px = v => `${(v * PX).toFixed(2)}px`;
+    out[nx < 10 ? 'behind' : 'front'] += `<g class="pg-pop" style="--t:${t.toFixed(2)}s;--nx:${nx};--dx:${px(side * nx)};--nx2:${nx2};--dx2:${px(side * (nx + nx2))}"><rect x="${(130 + c * PX).toFixed(2)}" y="${(226 - TOP * PX).toFixed(2)}" width="${((i % 5 ? 1 : 2) * PX).toFixed(2)}" height="${PX.toFixed(2)}" fill="${cols[(i >> 1) % cols.length]}" shape-rendering="crispEdges" style="--ny:${ny};--dy:${px(-ny)};--ny2:${ny + TOP - end};--dy2:${px(TOP - end)}"/></g>`;
   }
   return out;
 })();
@@ -120,6 +124,7 @@ export function PotgSection({ g, games }) {
   const [pose, dx, dy, hx, extra] = pl ? pl.frames[pl.i] : reduced ? ['down', 0, 0, 0] : calm ? NOD[Math.floor(n / 3) % NOD.length] : BOB[Math.floor(n / 2) % BOB.length];
   // An extra can be several words: classes on the stage (CLASS_EXTRAS) and things drawn on the player (trickExtras).
   const xs = extra ? extra.split(' ') : [];
+  const pop = where => party ? <g key={`${where}${party}`} transform={`translate(0 ${bg.feet - 226})`} dangerouslySetInnerHTML={{ __html: POP[where] }} /> : null;
   const s = potg.s;
   const line = [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK']].filter(([k], i) => i < 3 || s[k] > 0);
   return (
@@ -136,11 +141,12 @@ export function PotgSection({ g, games }) {
               <feFlood floodColor={lit.rim[0]} floodOpacity={lit.rim[1]} /><feComposite in2={lit.both ? 'edges' : 'edge'} operator="in" result="rim" />
               <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="wash" /><feMergeNode in="rim" /></feMerge>
             </filter></defs>}
+            {pop('behind')}
             <g transform={`translate(${fx} ${fy}) scale(${K})`}>
               <g className={dy <= -4 ? 'sh-high' : dy < 0 ? 'sh-low' : undefined} dangerouslySetInnerHTML={{ __html: pxShadow(50, 103.5, 22, U) }} />
               <g transform={`translate(${dx * U} ${dy * U})`} filter={lit ? 'url(#potg-lit)' : undefined} style={{ '--hx': `${hx * U}px` }} dangerouslySetInnerHTML={{ __html: figure(look, { stage: true, pose }) + xs.filter(x => !CLASS_EXTRAS.has(x)).map(x => trickExtras(look, x)).join('') }} />
             </g>
-            {party ? <g key={party} transform={`translate(0 ${bg.feet - 226})`} dangerouslySetInnerHTML={{ __html: POP }} /> : null}
+            {pop('front')}
           </svg>
         </button>
         <div className="potg-txt">

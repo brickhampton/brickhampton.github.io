@@ -1566,11 +1566,13 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94);background:rgba(255,255,25
 @keyframes pgStar{0%{transform:translateY(0)}100%{transform:translateY(190px)}}
 .pg-coin{opacity:0;animation:pgCoin 2.4s steps(16) infinite}
 @keyframes pgCoin{0%{transform:translateY(0);opacity:1}40%{transform:translateY(-46px)}80%{transform:translateY(0);opacity:1}81%{opacity:0}}
-/* A tap: a burst of confetti up and out from above the player's head, one whole pixel at a time (--nx and --ny pixels). */
-.pg-pop{animation:pgPopX 1s steps(var(--nx)) both}
-.pg-pop rect{animation:pgPopY 1s both}
-@keyframes pgPopX{to{transform:translateX(var(--dx))}}
-@keyframes pgPopY{0%{transform:none;animation-timing-function:steps(var(--ny))}45%{transform:translateY(var(--dy));opacity:1;animation-timing-function:steps(4)}75%{opacity:1}100%{transform:translateY(calc(var(--dy) + 11.26px));opacity:0}}
+/* A tap: a burst of confetti up and out from the player's head, then down to his knees, one whole pixel at a time
+   (--nx and --ny pixels on the way up, --nx2 and --ny2 on the way down). */
+.pg-pop{animation:pgPopX var(--t) both}
+.pg-pop rect{animation:pgPopY var(--t) both,pgPopFade var(--t) linear both}
+@keyframes pgPopX{0%{transform:none;animation-timing-function:steps(var(--nx))}26%{transform:translateX(var(--dx));animation-timing-function:steps(var(--nx2))}100%{transform:translateX(var(--dx2))}}
+@keyframes pgPopY{0%{transform:none;animation-timing-function:steps(var(--ny))}26%{transform:translateY(var(--dy));animation-timing-function:steps(var(--ny2))}100%{transform:translateY(var(--dy2))}}
+@keyframes pgPopFade{0%,84%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.potg-stage [class^="pg-"]{animation:none}.pg-tile{opacity:.4}.pg-burst.b3,.pg-flash,.pg-coin{opacity:1}}
 
 /* iPad and computer: the PER badge sits under the name. iPhone: no reason sentence, just the name, PER and stats. */
