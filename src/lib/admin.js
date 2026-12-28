@@ -11,6 +11,10 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ token: S.a
 
 export const isAdmin = () => !!S.adminToken && Date.now() - S.adminAt < ADMIN_IDLE;
 
+// Gets the connection to the database ready while the PIN is being typed, so checking it is one quick trip.
+// Sent without a PIN, so the database turns it away before the PIN check runs: it never counts as a wrong try.
+export const warmUp = () => { db.rpc('admin_unlock').then(() => {}, () => {}); };
+
 export async function unlock(pin) {
   const { data, error } = await db.rpc('admin_unlock', { p_pin: pin });
   if (error) return { ok: false, reason: 'offline' };

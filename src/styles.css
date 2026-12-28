@@ -1039,12 +1039,19 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 .sheet{grid-template-columns:minmax(0,1fr)}
 .sheet > .panel{justify-self:center;min-width:0}
 .dots{display:flex;gap:16px;margin:10px 0 24px}
-.dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--stroke);transition:background var(--t-fast)}
+.dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--stroke)}
 .dots i.on{background:var(--bone);box-shadow:none}
 .dots.shake{animation:shake var(--t-slow)}
+/* While the PIN is being checked the four dots pulse. */
+.dots[data-busy] i{animation:pinWait .7s ease-in-out infinite alternate}
+.dots[data-busy] i:nth-child(2){animation-delay:.1s}.dots[data-busy] i:nth-child(3){animation-delay:.2s}.dots[data-busy] i:nth-child(4){animation-delay:.3s}
+@keyframes pinWait{to{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.dots[data-busy] i{animation:none;opacity:.5}}
+/* The page behind the keypad holds still (Home alone has hundreds of moving parts), so the keys answer straight away. */
+body:has(.pin) main *,body:has(.pin) main *::before,body:has(.pin) main *::after{animation-play-state:paused!important}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
-.pad button{height:72px;border-radius:50%;background:var(--lift2);font-size:24px;font-weight:500}
+.pad button{touch-action:none;height:72px;border-radius:50%;background:var(--lift2);font-size:24px;font-weight:500}
 .pad button:active{background:var(--stroke)}
 .eg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .eg-grid.two{grid-template-columns:1fr 1fr}
