@@ -177,6 +177,19 @@ function PStage({ p, num, mood, form }) {
     clearTimeout(whyT.current); setWhy(0);
     requestAnimationFrame(() => requestAnimationFrame(() => { setWhy(Date.now()); whyT.current = setTimeout(() => setWhy(0), 3400); }));
   };
+  // The box sits just above the pet, clear of the player: centred on the pet, but kept between the screen's edge and
+  // the player's arm (ARM of their pixels out from the middle), wrapping its text to fit.
+  const whyBox = useRef(null);
+  useLayoutEffect(() => {
+    const el = whyBox.current, stage = el?.closest('.pstage'), hit = stage?.querySelector('.fmback .fm-hit'), scr = stage?.closest('.screen');
+    if (!hit || !scr) return;
+    const s = stage.getBoundingClientRect(), h = hit.getBoundingClientRect(), GAP = 6, ARM = 9;
+    const min = scr.getBoundingClientRect().left + GAP - s.left, max = s.width / 2 - ARM * s.width / 43.017;
+    el.style.maxWidth = `${Math.min(156, max - min)}px`;
+    el.style.top = 'auto'; el.style.bottom = `${s.bottom - h.top}px`;
+    const half = el.offsetWidth / 2;
+    el.style.left = `${Math.max(min + half, Math.min(max - half, h.left + h.width / 2 - s.left))}px`;
+  }, [why]);
   const fcls = ` f-${form.level}${HOT_LV[form.level] || form.level === 'breakout' ? ' f-hot' : ''}${why ? ' f-react' : ''}`;
   const tone = HOT_LV[form.level] ? 'hot' : form.level === 'breakout' ? 'zap' : COLD_LV[form.level] ? 'cold' : '';
   const [step, setStep] = useState(null), timer = useRef(0), busy = useRef(false), last = useRef(''), taps = useRef({ n: 0, at: 0 });
@@ -242,7 +255,7 @@ function PStage({ p, num, mood, form }) {
       {layers.mid ? <svg className="pfig" viewBox="0 0 100 104" aria-hidden="true" dangerouslySetInnerHTML={{ __html: layers.mid }} /> : null}</span>
     <svg className="pfig ploose" viewBox="0 0 100 104" aria-hidden="true" key={'b' + (step?.n || 0)} dangerouslySetInnerHTML={{ __html: `<g class="pball" shape-rendering="crispEdges">${LOOSE}</g>` }} />
     {layers.front ? <svg className="pfig fmfront" viewBox="0 0 100 104" aria-hidden="true" key={'ff' + form.level + pet?.kind} onClick={petTap} dangerouslySetInnerHTML={{ __html: layers.front }} /> : null}
-    {why ? <span key={'w' + why} className={`pfloat fmwhy ${tone}`} role="status">{(([h, d]) => <><b>{h}</b><span>{d}</span></>)(formReason(form))}</span> : null}
+    {why ? <span key={'w' + why} ref={whyBox} className={`pfloat fmwhy ${tone}`} role="status">{(([h, d]) => <><b>{h}</b><span>{d}</span></>)(formReason(form))}</span> : null}
     {fx && !why ? <span key={'f' + step.n} className={`pfloat ${fx.tone || 'brag'}`} aria-hidden="true">{fx.badge ? <>{BIC[fx.badge.icon]}{fx.badge.name}</> : fx.text}</span> : null}
   </button>;
 }
