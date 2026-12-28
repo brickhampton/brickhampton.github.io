@@ -1255,7 +1255,7 @@ a.vbtn:active,button.vbtn:active{transform:scale(.94);background:rgba(255,255,25
 @media (max-width:380px){.lead-card .lv{font-size:28px}.appbar{gap:4px}.appbar .wordmark{font-size:14px}.tabs button{padding:0 6px;font-size:13px}#new-game{padding:0 12px}}
 /* Home: the team photo fills the first screen of Games and fades away as you scroll into the list */
 .ghero{position:relative;overflow:hidden;margin-left:calc(-1 * max(var(--gx),env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(var(--gx),env(safe-area-inset-right,0px)))}
-.hstage{position:absolute;inset:0;transform-origin:50% 40%;will-change:opacity,transform;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.hstage{touch-action:manipulation;position:absolute;inset:0;transform-origin:50% 40%;will-change:opacity,transform;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
 .hscene{display:block;position:absolute;top:0;left:0;width:100%;height:100%}
 /* Enough room below the photo to scroll it fully away, even with a short list. */
 .ghero + .wrap{min-height:100%;box-sizing:border-box}

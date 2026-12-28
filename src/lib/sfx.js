@@ -30,6 +30,7 @@ function audio() {
 if (typeof window !== 'undefined') {
   const wake = () => { if (on) audio(); };
   addEventListener('pointerdown', wake, { capture: true, passive: true });
+  addEventListener('click', wake, { capture: true, passive: true });
   addEventListener('keydown', wake, { capture: true });
 }
 
@@ -160,8 +161,11 @@ const SOUNDS = {
   roll: () => thud(0, 0.25),
 };
 
+// A button's click and the sheet it opens can ask for the same sound in the same moment: it plays once, not twice as loud.
+let lastName = '', lastAt = 0;
 export function sfx(name, ms = 0) {
   if (!on || !SOUNDS[name]) return;
+  if (!ms) { const now = performance.now(); if (name === lastName && now - lastAt < 40) return; lastName = name; lastAt = now; }
   const go = () => { if (on && audio()) { try { SOUNDS[name](); } catch (e) { /* ignore */ } } };
   if (ms > 0) setTimeout(go, ms); else go();
 }

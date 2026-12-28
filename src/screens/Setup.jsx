@@ -148,7 +148,7 @@ function useTileDrag(grid) {
     };
     const end = () => {
       clearTimeout(timer); if (!tile) return; const t = tile; tile = null; if (!dragging) return; dragging = false;
-      t.classList.remove('lift'); t.style.transform = ''; suppress.current = true; setTimeout(() => suppress.current = false, 80);
+      t.classList.remove('lift'); t.style.transform = ''; suppress.current = true; t.dataset.dragged = ''; setTimeout(() => { suppress.current = false; delete t.dataset.dragged; }, 80);
     };
     const target = e => e.target.closest?.('.ptile[data-id]:not(.sub)');
     const ts = e => { const t = target(e); if (t) begin(t, e.touches[0].clientX, e.touches[0].clientY); };

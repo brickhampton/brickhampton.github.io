@@ -226,7 +226,7 @@ export function Home() {
   const scrollDown = () => document.getElementById('s-games').scrollTo({ top: heroH(), behavior: reduced ? 'auto' : 'smooth' });
   return (
     <div className="ghero" id="home" ref={ref}>
-      {size && <div className="hstage" onPointerDown={e => onTap(e, taps.current)} dangerouslySetInnerHTML={{ __html: homeScene(size.w, size.h) }}/>}
+      {size && <div className="hstage" onClick={e => onTap(e, taps.current)} dangerouslySetInnerHTML={{ __html: homeScene(size.w, size.h) }}/>}
       <button className="hcue" id="h-cue" aria-label="Scroll down to games" onClick={scrollDown}>Games<ChevDown width="18" height="18" /></button>
     </div>
   );
