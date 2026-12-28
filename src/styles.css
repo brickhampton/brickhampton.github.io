@@ -1920,8 +1920,14 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .paging #s-player .p-strip{view-transition-name:p-strip}
 .paging::view-transition-group(p-strip),.paging::view-transition-new(p-strip){animation:none}
 .paging::view-transition-old(p-strip){display:none}
-.nudge #s-player .gnav{view-transition-name:p-nav}
-.nudge #s-game .gbar.on{view-transition-name:g-bar}
+/* The pinned row is lifted above the dissolving page, on solid black: its usual see-through blur doesn't blur anything while
+   the page dissolves, so the charts and numbers scrolled under it would show through. The black is behind the row as well as in
+   it, so it stays solid while the row itself changes, and it runs the full width of the screen like the row does. */
+.paging #s-player .gnav{view-transition-name:p-nav}
+.paging #s-game .gbar.on{view-transition-name:g-bar}
+.paging #s-player .gnav::before,.paging #s-game .gbar{background:var(--canvas);-webkit-backdrop-filter:none;backdrop-filter:none}
+.paging:not(.at-top)::view-transition-group(p-nav),.paging::view-transition-group(g-bar){background:var(--canvas);box-shadow:0 0 0 100vw var(--canvas);clip-path:inset(0 -100vw -1px)}
+.paging::view-transition-old(p-nav),.paging::view-transition-new(p-nav),.paging::view-transition-old(g-bar),.paging::view-transition-new(g-bar){animation-duration:.26s;animation-timing-function:ease-in-out}
 .nudge.at-top #s-game .gnav{view-transition-name:g-nav}
 .nudge::view-transition-image-pair(root){isolation:isolate}
 .nudge::view-transition-old(root),.nudge::view-transition-new(root){mix-blend-mode:plus-lighter;animation:nudgeOut .36s ease-in-out both}
