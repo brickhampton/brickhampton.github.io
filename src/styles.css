@@ -1111,8 +1111,6 @@ body:has(.pin) main *,body:has(.pin) main *::before,body:has(.pin) main *::after
 .mtag svg{flex:none}
 .mtag.high{color:var(--royal-200);background:var(--royal-tint)}
 .mtag.streak{color:#f3b27a;background:rgba(238,140,60,.13)}
-.plog .mt{display:inline-flex;vertical-align:-2px;margin-left:5px}
-.plog .mt.high{color:#e9b949}
 
 /* on / off and season comparison */
 .scmp .sdot{width:12px;height:12px;border-radius:50%;flex:none}

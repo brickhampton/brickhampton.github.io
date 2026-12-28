@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { S, set } from '../lib/store.js';
-import { allGames, seasonList, seasonName, statPlayers, isStarter, playerAgg, calc, ratio, pctTxt, perTxt, tier, aggTier, enoughShots, f1, ORD, P, hasPage, numIn, buildTags, playerBadges } from '../lib/core.js';
+import { allGames, seasonList, seasonName, statPlayers, isStarter, playerAgg, calc, ratio, pctTxt, perTxt, tier, aggTier, enoughShots, f1, ORD, P, hasPage, numIn, playerBadges } from '../lib/core.js';
 import { shotDetail } from '../lib/prefs.js';
 import { go, openGame } from '../lib/nav.js';
 import { drawRadar, drawTrend, P_STATS, P_MORE, SLOT_COL, SC_B, reduced } from '../lib/charts.js';
@@ -373,9 +373,6 @@ export function Player() {
   const highs = [['per', 'Best PER'], ['pts', 'Most points'], ['reb', 'Most rebounds'], ['ast', 'Most assists'], ['stl', 'Most steals'], ['blk', 'Most blocks'], ['m3', 'Most threes'], ['ftm', 'Most free throws']]
     .map(([k, l]) => ({ k, l, b: lines.reduce((x, y) => y.s[k] > x.s[k] ? y : x) }));
 
-  // Career-high trophies in the game log, with the full text on hover
-  const TG = buildTags().byGame;
-  const logTags = g => { const tags = (TG[g.id]?.[id] || []).filter(t => t.type === 'high'); return tags.length ? <span className="mt high" title={tags.map(t => t.text).join(', ')}>{BIC.trophy}</span> : null; };
   // Game log, newest first, with the player's best in scope highlighted
   const LOGK = ['pts', 'reb', 'ast', 'stl', 'blk'];
   const best = Object.fromEntries(LOGK.map(k => [k, Math.max(...lines.map(l => l.s[k]))]));
@@ -464,7 +461,7 @@ export function Player() {
       <div className="tbl-wrap"><table className="plog"><thead><tr><th>Game</th><th className="c">Result</th><th className="c">PER</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>FG</th><th>3FG</th><th>FT</th><th>TS%</th></tr></thead><tbody>
         {shown.map(({ g, s }) => (
           <tr key={g.id} data-g={g.id} tabIndex={0} onClick={() => openGame(g.id)} onKeyDown={e => e.key === 'Enter' && openGame(g.id)}>
-            <td><div className="lg"><b>{g.opp}{logTags(g)}</b><span>{g.season} Game {g.no}</span></div></td>
+            <td><div className="lg"><b>{g.opp}</b><span>{g.season} Game {g.no}</span></div></td>
             <td className="c"><span className={`rdot ${g.result}`}>{g.result === 'U' ? '–' : g.result}</span></td><td className="c"><PerPill v={s.per} /></td>
             {LOGK.map(k => <td key={k}><span className={`n${s[k] === best[k] && s[k] > 0 && lines.length > 1 ? ' hi' : ''}`}>{s[k]}</span></td>)}
             <td><span className={`n${s.to === minTo && lines.length > 1 ? ' hi' : ''}`}>{s.to}</span></td>
