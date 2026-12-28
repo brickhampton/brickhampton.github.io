@@ -282,6 +282,21 @@ export function snowfall(heavy) {
   }
   return `<g class="fm-snow">${out.join('')}</g>`;
 }
+// Embers drifting up off the floor behind the player and the flame buddy, so they never cross a face: a few faint ones
+// at the first hot game, more and brighter at the second, and more again, rising faster and higher, when on fire.
+const RISE = { 1: { n: 5, o: .5, d: 5.5, up: 20 }, 2: { n: 9, o: .65, d: 4.6, up: 25 }, 3: { n: 16, o: .85, d: 3.6, up: 30 } };
+// Where each one starts: spread either side of the player (whose middle is at 13), mostly clear of them.
+const RISE_X = [-6, 31, -23, 24, -2, 37, -14, 28, 2, -20, 34, -10, 22, 16, -4, 40];
+const RISE_COL = ['#ff8a1f', '#ffb02e', '#ff6a1a', '#ffd04a'];
+export function embersUp(size) {
+  const { n, o, d, up } = RISE[size], out = [];
+  for (let i = 0; i < n; i++) {
+    // Each has its own pace and height.
+    const t = d + (i * 7) % 5 * .4, del = -((i * 1.37) % t).toFixed(2);
+    out.push(`<g class="fm-rise" style="animation-duration:${t.toFixed(1)}s;animation-delay:${del}s;--o:${o};--up:${-(up + (i * 5) % 7)}px;--sway:${i % 2 ? 2 : -2}px">${px(RISE_X[i], 33 - (i * 3) % 5, 1, 1, RISE_COL[i % 4])}</g>`);
+  }
+  return out.join('');
+}
 // Everything for one player's form, in three layers: behind the player, moving with the player (shoes, breath,
 // sparks), and in front. fm is from playerForm, pet from petOf.
 export function formLayers(raw, fm, pet) {
@@ -289,7 +304,7 @@ export function formLayers(raw, fm, pet) {
   const lv = fm.level, hot = lv === 'fire' || lv === 'heat', cold = lv === 'cool' || lv === 'ice';
   const kind = pet?.kind; // Steady has no pet.
   if (kind === 'snowman') back += snowman(pet.size);
-  else if (kind === 'flame') back += flameBuddy(pet.size);
+  else if (kind === 'flame') back += embersUp(pet.size) + flameBuddy(pet.size);
   else if (kind === 'bolt') { back += strikes(raw) + boltBuddy(); mid += sparks(raw) + shocks(raw); }
   // The shoe flames bob with the player's feet (.fm-bob takes the sprite's idle bob, outside the pixel scale).
   const shoes = lv === 'fire' ? `<g class="fm-bob">${wrap(flamingShoes(raw))}</g>` : '';
