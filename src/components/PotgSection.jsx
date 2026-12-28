@@ -45,15 +45,15 @@ const BEAT = 160, U = 104 / 34;
 // frame of the ball held at the chest.
 const WITH_BALL = new Set(['dribble', 'dribbleL', 'spin', 'ball']), HOLD = ['ball', 0, 0, 0];
 for (const k of ['spin', 'behind', 'bounce', 'look']) TRICKS[k] = [HOLD, ...TRICKS[k].filter(([pose]) => pose !== 'down'), HOLD];
-// A burst of confetti for a tap, from the top of the player's head: up and out, then down either side of him, fading at
-// about his knees. The pieces that stay near him fall behind him, so none ever crosses the face. Every piece is one of the
+// A burst of confetti for a tap, from the top of the player's head: up and out, then down either side of him, fading
+// near his feet. The pieces that stay near him fall behind him, so none ever crosses the face. Every piece is one of the
 // scene's pixels (or two side by side) and moves a whole pixel at a time.
 const POP = (() => {
   let s = 3; const out = { behind: '', front: '' }, rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, cols = ['#2f55d4', '#4f7cff', '#ffffff', '#e9b949', '#f4d37c', '#ff8080'];
   const TOP = 35; // where it starts, in pixels above the feet
   for (let i = 0; i < 30; i++) {
-    // Pixels out on the way up and on the way down, pixels up, how far above the feet it ends (the knees), and its time.
-    const side = i % 2 ? 1 : -1, c = side * Math.round(rnd() * 4), nx = 2 + Math.round(rnd() * 20), nx2 = 1 + Math.round(rnd() * 5), ny = 4 + Math.round(rnd() * 12), end = 4 + Math.round(rnd() * 7), t = 1.5 + rnd() * .6;
+    // Pixels out on the way up and on the way down, pixels up, how far above the feet it ends, and its time.
+    const side = i % 2 ? 1 : -1, c = side * Math.round(rnd() * 4), nx = 2 + Math.round(rnd() * 20), nx2 = 1 + Math.round(rnd() * 5), ny = 4 + Math.round(rnd() * 12), end = 1 + Math.round(rnd() * 4), t = 1.6 + rnd() * .6;
     const px = v => `${(v * PX).toFixed(2)}px`;
     out[nx < 10 ? 'behind' : 'front'] += `<g class="pg-pop" style="--t:${t.toFixed(2)}s;--nx:${nx};--dx:${px(side * nx)};--nx2:${nx2};--dx2:${px(side * (nx + nx2))}"><rect x="${(130 + c * PX).toFixed(2)}" y="${(226 - TOP * PX).toFixed(2)}" width="${((i % 5 ? 1 : 2) * PX).toFixed(2)}" height="${PX.toFixed(2)}" fill="${cols[(i >> 1) % cols.length]}" shape-rendering="crispEdges" style="--ny:${ny};--dy:${px(-ny)};--ny2:${ny + TOP - end};--dy2:${px(TOP - end)}"/></g>`;
   }
@@ -86,6 +86,8 @@ export function PotgSection({ g, games }) {
       setN(x => x + 1);
       const pl = play.current;
       if (pl && ++pl.t >= pl.every) { pl.t = 0; if (++pl.i >= pl.frames.length) { play.current = null; setGrin(false); } }
+      // A tap's confetti pops on the frame the hands first go up.
+      if (pl?.pop && pl.frames[pl.i]?.[0] === 'fist2') { pl.pop = false; setParty(x => x + 1); }
     }, BEAT);
     return () => clearInterval(t);
   }, [reduced]);
@@ -116,7 +118,7 @@ export function PotgSection({ g, games }) {
     // Caught mid-trick with the ball: it comes back to the chest for a beat first, so the shrug itself never has one.
     const held = WITH_BALL.has(pose) ? [HOLD] : [];
     if (calm) { if (!reduced) start([...held, ...TRICKS.shrug], 2, false); return; }
-    sfx('cheer'); if (reduced) { setGrin(true); setTimeout(() => setGrin(false), 1500); return; } start([...held, ...CELEBRATE], 1, true); setParty(x => x + 1);
+    sfx('cheer'); if (reduced) { setGrin(true); setTimeout(() => setGrin(false), 1500); return; } start([...held, ...CELEBRATE], 1, true); play.current.pop = true;
   };
   // Glasses wearers keep their normal eyes and get a glint on the lenses instead (see figure in avatar.js).
   const smile = grin;
