@@ -182,7 +182,7 @@ export function Stats() {
       <div className="sec"><h3>Head to head</h3><HeadToHead games={inSeason} pickable={pickable} /></div>
       <div className="sec"><h3>Team stats per game</h3>
         <div className="card"><div className="ctrl"><div className="chips" id="tb-stat">{Object.entries(TB_STATS).map(([k, l]) => <button key={k} data-k={k} aria-pressed={S.tbStat === k} onClick={() => set({ tbStat: k })}>{l}</button>)}</div></div>
-          <Chart id="sbars" draw={w => drawSeasonBars(w, games, S.tbStat, S.sSeason)} deps={[games, S.tbStat, S.sSeason, S.h2h.join()]} /></div></div>
+          <Chart id="sbars" draw={w => drawSeasonBars(w, games, S.tbStat, S.sSeason)} deps={[games, S.tbStat, S.sSeason]} fit={S.h2h.join()} /></div></div>
     </div>
 
     <div className="sec"><h3 className="h-ico">{all ? 'All-time records' : S.sSeason + ' records'}<TrophyGold /></h3><p className="hint">Best single-game performances {all ? 'of all time' : 'in ' + S.sSeason}</p><Records games={inSeason} /></div>
