@@ -4,7 +4,7 @@ import { P, calc, sumRows, fmtDate, esc, lastNo } from '../lib/core.js';
 import { sfx } from '../lib/sfx.js';
 import { rec, change, countsFor, livePts, KEYPAD, A, saveGame, clearRecording, savedCopy } from '../lib/record.js';
 import { reduced } from '../lib/charts.js';
-import { go } from '../lib/nav.js';
+import { go, openGame } from '../lib/nav.js';
 import { Avatar, figure } from '../components/Avatar.jsx';
 import { BALL, BALL_C, pxShadow } from '../lib/avatar.js';
 import { BoxScore } from '../components/BoxScore.jsx';
@@ -346,7 +346,7 @@ function EndGame() {
   const save = async () => {
     setBusy(true); setErr('');
     // Admin locks only once the game is safely saved, so a failed save can be tried again straight away.
-    try { const id = await saveGame(); lock(); sfx('save'); closeSheet(true); go('game', { gameId: id, top: true }); }
+    try { const id = await saveGame(); lock(); sfx('save'); closeSheet(true); openGame(id, { top: true }); }
     catch (e) {
       setBusy(false);
       if (e.locked) { openSheet(<PinSheet why="Admin mode locked itself. Enter the PIN to save this game." onDone={() => openSheet(<EndGame />)} />); return; }
@@ -354,7 +354,7 @@ function EndGame() {
         if (!await reload().then(() => true, () => false)) { setErr(`Couldn't check whether this game is already saved. Everything you recorded is kept on this device, so try again.`); return; }
         // It may be this very game: saved a moment ago, but the reply was lost. Then it's done.
         const done = savedCopy();
-        if (done) { clearRecording(); lock(); sfx('save'); closeSheet(true); go('game', { gameId: done, top: true }); return; }
+        if (done) { clearRecording(); lock(); sfx('save'); closeSheet(true); openGame(done, { top: true }); return; }
         // Otherwise someone saved this game number first: move this one to the next free number.
         const { season, no } = rec().game, next = lastNo(season) + 1;
         change(r => { r.game.no = Math.max(next, no + 1); });

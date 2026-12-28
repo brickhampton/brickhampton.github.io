@@ -2161,7 +2161,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .gnav .pager i,.gbar .pager i{height:14px}
 .gnav .pager #g-prev{padding:0 11px 0 8px}
 .gnav .pager #g-next{padding:0 8px 0 11px}
-.gnav #p-back,.gbar-back{width:var(--pill);height:var(--pill);padding:0;justify-content:center;position:relative}
+.gnav #p-back,.gnav #g-back,.gbar-back{width:var(--pill);height:var(--pill);padding:0;justify-content:center;position:relative}
 /* Small to look at, still easy to tap: the touch area runs the height of the bar. */
 .gnav .btn::after,.gbar .btn::after,.gbar-back::after{content:"";position:absolute;inset:-12px 0}
 .gnav .btn{position:relative}
@@ -2174,7 +2174,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
   .gnav .p-strip .av-wrap,.gnav .p-strip .p-subs{width:30px;height:30px}
 }
 
-/* Game page: the slim bar's holder adds no extra gap under the nav row, so the score sits closer to All games. */
+/* Game page: the slim bar's holder adds no extra gap under the nav row, so the score sits closer to it. */
 @media (max-width:767px){.summary > .gbar-pin{margin-bottom:-30px}.summary > .jersey{padding-top:14px}}
 
 /* Player page: one line on iPad and up, the heading on the left, then Averages/Totals, then the season pills in the right

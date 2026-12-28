@@ -1,6 +1,6 @@
 import { S, set } from '../lib/store.js';
 import { allGames, seasonList, seasonName, statPlayers, playerAgg, sumRows, ratio, pctTxt, perTxt, tier, aggTier, enoughShots, f1, calc, P, numIn } from '../lib/core.js';
-import { go, openPlayer } from '../lib/nav.js';
+import { openGame, openPlayer } from '../lib/nav.js';
 import { shotDetail, rebSplit } from '../lib/prefs.js';
 import { drawTrend, drawScatter, drawSeasonBars, STATS, TB_STATS, SLOT_COL, SC_B } from '../lib/charts.js';
 import { Avatar } from '../components/Avatar.jsx';
@@ -116,7 +116,7 @@ function Records({ games }) {
     <div className="recs" id="recs">{defs.map(([k, l, anti]) => {
       const b = lines.reduce((x, y) => y.s[k] > x.s[k] ? y : x);
       return (
-        <button key={k} className={`rec${anti ? ' anti' : ''}`} data-g={b.g.id} onClick={() => go('game', { gameId: b.g.id })}><Avatar id={b.id} num={numIn(b.g, b.id)} />
+        <button key={k} className={`rec${anti ? ' anti' : ''}`} data-g={b.g.id} onClick={() => openGame(b.g.id)}><Avatar id={b.id} num={numIn(b.g, b.id)} />
           <span><div className="rl">{l}</div><div className="rn">{P(b.id).name}</div><div className="rg">vs {b.g.opp}, {b.g.season} Game {b.g.no}</div></span>
           <b className={`num${k === 'per' && b.s.per > 0 ? ' great' : ''}`}>{k === 'per' ? perTxt(b.s.per) : b.s[k]}</b></button>
       );
