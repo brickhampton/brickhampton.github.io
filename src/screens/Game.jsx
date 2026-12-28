@@ -104,7 +104,7 @@ export function Game() {
     const avg = k => tots.reduce((a, b) => a + b[k], 0) / tots.length;
     const tsAvg = tots.reduce((a, b) => a + (b.ts || 0), 0) / tots.length;
     cmp = (
-      <div className="sec" data-sec="compare"><h3>Compared with season average</h3><p className="hint">Team totals this game against the other {seasonGames.length} game{seasonGames.length === 1 ? '' : 's'} in {g.season}</p>
+      <div className="sec" data-sec="compare"><h3>Compared with season average</h3>
         <div className="cmp">
           <CmpTile label="Points" val={t.pts} base={avg('pts')} /><CmpTile label="Rebounds" val={t.reb} base={avg('reb')} /><CmpTile label="Assists" val={t.ast} base={avg('ast')} />
           <CmpTile label="Steals" val={t.stl} base={avg('stl')} /><CmpTile label="Turnovers" val={t.to} base={avg('to')} lowerBetter /><CmpTile label="TS%" val={t.ts} base={tsAvg} pctMode />
