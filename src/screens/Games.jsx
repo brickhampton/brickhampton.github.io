@@ -1,6 +1,6 @@
 import { S, set } from '../lib/store.js';
 import { allGames, emptyGames, seasonList, seasonName, teamPts, topPer, fmtDate, RES, P, numIn, f1, statPlayers, playerAgg, sumRows, pctTxt, perTxt } from '../lib/core.js';
-import { go } from '../lib/nav.js';
+import { openGame } from '../lib/nav.js';
 import { Avatar } from '../components/Avatar.jsx';
 import { ChevRight } from '../components/icons.jsx';
 import { PerPill, SeasonPick, MoreBtn, EmptyState } from '../components/ui.jsx';
@@ -29,7 +29,7 @@ function GameRow({ g }) {
   );
   const t = topPer(g);
   return (
-    <button className="grow-row" data-g={g.id} onClick={() => go('game', { gameId: g.id })}>
+    <button className="grow-row" data-g={g.id} onClick={() => openGame(g.id)}>
       <span className="d"><DayMonth d={g.date} /><span>Game {g.no}</span></span>
       <span className="o"><span className="opp">vs {g.opp}</span>{g.live ? <span className="newtag">New</span> : null}</span>
       <span className="res"><span className={`badge ${g.result}`}>{g.result === 'U' ? 'Unknown' : RES[g.result]}</span></span>

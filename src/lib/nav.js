@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom';
 import { S, set } from './store.js';
 import { rec } from './record.js';
 import { notePlace } from './keepPlace.js';
-import { P, allGames, statPlayers, hasPage } from './core.js';
+import { allGames, statPlayers, hasPage } from './core.js';
 
 // Screens keep their scroll position, so switching tabs or going back never jumps to the top.
 export const POS_SCREENS = ['games', 'game', 'stats', 'player'];
@@ -54,7 +54,7 @@ export function go(screen, opts = {}) {
   const apply = () => {
     set({ ...rest, screen, navTop: !!opts.top, paged, nudge, nav: S.nav + 1, ...(screen === 'games' || screen === 'game' ? { gamesSub: screen } : {}) });
     const h = hashFor();
-    if (!fromHistory && location.hash !== h && !(h === '#/' && !location.hash)) history.pushState(null, '', h);
+    if (!fromHistory && location.hash !== h && !(h === '#/' && !location.hash)) history.pushState(place(), '', h);
   };
   const can = !fromHistory && !reducedMotion && document.startViewTransition;
   const pairs = can && (paging ? [] : morphFrom(screen));
@@ -74,6 +74,22 @@ export function go(screen, opts = {}) {
   } else apply();
 }
 
+// Where you are now, with what its own Back button needs. Kept on each game opened from here (gFrom), and in the
+// browser's history so its Back and a reload remember it too.
+const place = () => ({ screen: S.screen, gamesSub: S.gamesSub, gameId: S.gameId, gFrom: S.gFrom, playerId: S.playerId, pFrom: S.pFrom, pScope: S.pScope });
+
+// A game opens from the games list, a record on Stats or a player's page. Its Back button returns there,
+// even after stepping through other games with Previous and Next.
+export const openGame = (id, opts = {}) => go('game', { gameId: id, gFrom: S.screen === 'stats' || S.screen === 'player' ? place() : null, ...opts });
+
+export function backFromGame() {
+  const { screen, ...from } = S.gFrom || {};
+  if (screen === 'stats' || (screen === 'player' && hasPage(from.playerId))) return go(screen, from);
+  // The list shows the season of the game you were on, unless it's showing them all.
+  const g = allGames().find(x => x.id === S.gameId);
+  go('games', g && S.gSeason !== 'ALL' ? { gSeason: g.season } : {});
+}
+
 export function openPlayer(id) {
   if (!hasPage(id)) return;
   const from = S.screen === 'player' ? S.pFrom : S.screen;
@@ -83,9 +99,10 @@ export function openPlayer(id) {
 // Read the address bar: #/, #/games, #/game/S26-5, #/stats, #/player/lim, #/settings.
 export function fromHash(opts = {}) {
   const [, scr, id] = (location.hash.replace(/^#\/?/, '/').split('/'));
-  if (scr === 'game' && id && allGames().some(g => g.id === id)) return go('game', { gameId: id, ...opts });
-  if (scr === 'player' && id && hasPage(id)) return go('player', { playerId: id, pFrom: S.pFrom || 'stats', ...opts });
-  if (scr === 'stats' || scr === 'settings') return go(scr, opts);
+  const { gFrom = null, gameId = S.gameId, gamesSub = S.gamesSub, pFrom = S.pFrom } = history.state || {};
+  if (scr === 'game' && id && allGames().some(g => g.id === id)) return go('game', { gameId: id, gFrom, ...opts });
+  if (scr === 'player' && id && hasPage(id)) return go('player', { playerId: id, pFrom: pFrom || 'stats', gameId, gFrom, gamesSub, ...opts });
+  if (scr === 'stats' || scr === 'settings') return go(scr, { gameId, gFrom, gamesSub, ...opts });
   // A game being recorded is kept on this device, so a reload goes straight back to it.
   if ((scr === 'setup' || scr === 'entry') && rec()) return go(scr === 'entry' && !rec().nums ? 'setup' : scr, opts);
   if (scr === 'games') return go('games', opts);

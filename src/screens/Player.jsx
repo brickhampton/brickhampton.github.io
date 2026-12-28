@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { S, set } from '../lib/store.js';
 import { allGames, seasonList, seasonName, statPlayers, isStarter, playerAgg, calc, ratio, pctTxt, perTxt, tier, aggTier, enoughShots, f1, ORD, P, hasPage, numIn, buildTags, playerBadges } from '../lib/core.js';
 import { shotDetail } from '../lib/prefs.js';
-import { go } from '../lib/nav.js';
+import { go, openGame } from '../lib/nav.js';
 import { drawRadar, drawTrend, P_STATS, P_MORE, SLOT_COL, SC_B, reduced } from '../lib/charts.js';
 import { Avatar, figure } from '../components/Avatar.jsx';
 import { pxShadow, BALL, BALL_C, trickExtras } from '../lib/avatar.js';
@@ -276,7 +276,7 @@ export function Player() {
   const mine = games.filter(g => g.rows[id]);
   const backTo = () => S.pFrom === 'game' && S.gameId ? go('game') : go(S.pFrom && S.pFrom !== 'player' ? S.pFrom : 'stats');
   if (!mine.length) return <>
-    <div className="gnav"><button className="btn ghost" id="p-back" aria-label="Back" title="Back" onClick={backTo}><Back /></button></div>
+    <div className="gnav"><button className="btn ghost" id="p-back" aria-label="Back" title="Back" onClick={backTo}><Back /><span className="bk">Back</span></button></div>
     <h1 className="page pname">{p.name}</h1>
     <EmptyState title="No games yet" text={`${p.name}'s stats, charts and milestones appear here after their first game.`} />
   </>;
@@ -373,7 +373,6 @@ export function Player() {
   const strip = statPlayers().filter(x => games.some(g => g.rows[x]));
   const pcmp = S.pCmp && S.pCmp !== id && peers.some(x => x.id === S.pCmp) ? S.pCmp : 'team';
   const keepScroll = patch => { const el = document.getElementById('s-player'), st = el.scrollTop; set(patch); requestAnimationFrame(() => el.scrollTop = st); };
-  const openGame = gid => go('game', { gameId: gid });
   const pStat = S.pStat in P_STATS || S.pStat in P_MORE ? S.pStat : 'per';
 
   const shootSec = <div className="sec" data-sec="shooting"><h3>Shooting</h3>
@@ -401,7 +400,7 @@ export function Player() {
 
   return <>
     <div className="gnav">
-      <button className="btn ghost" id="p-back" aria-label="Back" title="Back" onClick={backTo}><Back /></button>
+      <button className="btn ghost" id="p-back" aria-label="Back" title="Back" onClick={backTo}><Back /><span className="bk">Back</span></button>
       <PinName name={p.name} />
       {pStrip()}
     </div>

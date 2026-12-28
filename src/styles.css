@@ -1194,14 +1194,13 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 }
 /* Game video: a tag beside the result, the same size and lettering as Win/Loss. Opens the YouTube recording. */
 .vbtn{text-decoration:none;position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 9px 0 11px;box-sizing:border-box;border-radius:var(--r-xs);font-size:12px;font-weight:600;letter-spacing:.09em;background:rgba(255,255,255,.1);color:var(--bone);transition:background var(--t-fast), transform var(--t-fast) var(--ease-out)}
-.vbtn > svg{width:11px;height:11px}
+.vbtn > svg{width:13px;height:13px}
 /* Small to look at, still easy to tap. */
 .vbtn::after{content:"";position:absolute;inset:-9px -6px}
 @media (hover:hover){a.vbtn:hover,button.vbtn:hover{background:rgba(255,255,255,.17)}}
 a.vbtn:active,button.vbtn:active{transform:scale(.94);background:rgba(255,255,255,.17)}
 /* No recording: greyed out, with a line through the arrow. */
 .vbtn.none{background:rgba(255,255,255,.035);color:#50535b}
-.vbtn.none > svg{width:16px;height:16px;margin:0 -2px 0 -1px}
 .vbtn .vpen{position:absolute;top:-9px;right:-9px;width:17px;height:17px;border-radius:999px;background:var(--royal);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--canvas)}
 .tfeat{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 10px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;animation:tileIn var(--t-slow) var(--ease-out) .15s both}
 .tfeat.gold{color:#f4d37c;background:rgba(233,185,73,.13);box-shadow:inset 0 0 0 1px rgba(233,185,73,.35)}
@@ -2144,8 +2143,8 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 }
 
 /* One look for the controls under the tabs on every page: each bar is 56px tall, at the top of the page and when pinned,
-   and every pill in it is a filter pill (32px, 13px text, soft grey). The player page Back is a round arrow, and on
-   phones its faces sit on the same row. */
+   and every pill in it is a filter pill (32px, 13px text, soft grey). Back is an arrow with the word on iPad and
+   desktop, and a round arrow on phones, where the player page's faces sit on the same row. */
 :root{--bar:56px;--pill:32px}
 #games > .ghead,#stats > .ghead,#s-player .gnav,#s-game .gnav{height:var(--bar);padding-block:0;margin-block:-12px 0;align-items:center;flex-wrap:nowrap;box-sizing:border-box}
 /* These two pages start 4px higher than Games and Stats, so their row sits 4px lower to line up. */
@@ -2161,7 +2160,13 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .gnav .pager i,.gbar .pager i{height:14px}
 .gnav .pager #g-prev{padding:0 11px 0 8px}
 .gnav .pager #g-next{padding:0 8px 0 11px}
-.gnav #p-back,.gbar-back{width:var(--pill);height:var(--pill);padding:0;justify-content:center;position:relative}
+.gnav #p-back,.gnav #g-back,.gbar-back{width:var(--pill);height:var(--pill);padding:0;justify-content:center;position:relative}
+.bk{display:none}
+/* iPad and desktop (not narrow windows, or phones turned sideways): the arrow and the word. */
+@media (min-width:701px) and (min-height:521px){
+  .bk{display:inline}
+  .gnav #p-back,.gnav #g-back,.gbar-back{width:auto;padding:0 13px 0 9px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:400}
+}
 /* Small to look at, still easy to tap: the touch area runs the height of the bar. */
 .gnav .btn::after,.gbar .btn::after,.gbar-back::after{content:"";position:absolute;inset:-12px 0}
 .gnav .btn{position:relative}
@@ -2174,7 +2179,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
   .gnav .p-strip .av-wrap,.gnav .p-strip .p-subs{width:30px;height:30px}
 }
 
-/* Game page: the slim bar's holder adds no extra gap under the nav row, so the score sits closer to All games. */
+/* Game page: the slim bar's holder adds no extra gap under the nav row, so the score sits closer to it. */
 @media (max-width:767px){.summary > .gbar-pin{margin-bottom:-30px}.summary > .jersey{padding-top:14px}}
 
 /* Player page: one line on iPad and up, the heading on the left, then Averages/Totals, then the season pills in the right
