@@ -503,7 +503,8 @@ export function figure(raw, opts = {}) {
   // The ball, head, eyes and smiling eyes are their own groups (outside the pixel scale), so the bounce, blink and smile
   // animations work in the box's units. The smiling eyes stay hidden until an animation shows them.
   const tf = opts.stage ? `translate(50 0) scale(${(104 / FEET).toFixed(4)}) translate(-13 0)` : `scale(6.25) translate(-5 ${3 - hy})`, at = s => `<g transform="${tf}">${s}</g>`;
-  // A palmed ball sits behind the hand; a ball held in front of the chest sits over the body.
+  // A palmed ball sits behind the hand; a ball held in front of the chest sits over the body. A ball spinning on a
+  // finger is nearer than the head, so it goes over the face and hair too.
   // --drop is how far the palmed ball falls to bounce off the floor; --mid how far across to the floor just behind the
   // player's heels, from either hand (the player page's bounce behind the back).
   const wb = WIDE[c.weight], bxx = 8 - Math.ceil(wb / 2), mid = (bxx + 10 + wb + 5 - Math.max(bxx - 5, 3)) / 2;
@@ -511,9 +512,9 @@ export function figure(raw, opts = {}) {
   // On the stage the jersey and arms (everything above the shorts) are their own group, so they can settle a pixel
   // onto the shorts when the player lands from a hop.
   const body = opts.stage ? at(paths(g.map((row, y) => y < cut ? [] : row), 'b')) + `<g class="av-top">${at(paths(g.map((row, y) => y < cut ? row : []), 'b'))}</g>` : at(paths(g, 'b'));
-  const svg = `<g class="av-fig" shape-rendering="crispEdges">${opts.pose === 'ball' || opts.front ? body + bl : bl + body}`
+  const svg = `<g class="av-fig" shape-rendering="crispEdges">${opts.pose === 'spin' ? body : opts.pose === 'ball' || opts.front ? body + bl : bl + body}`
     // A blink shuts the eyes down to their bottom row; eyes only one row high go altogether.
-    + `<g class="av-head"${c.eyes === 3 || c.eyes === 5 ? ' style="--shut:0"' : ''}>${at(paths(g, 'h'))}<g class="av-eyes">${at(paths(ge, 'e'))}</g><g class="av-smile">${at(paths(smile, 'e'))}</g></g></g>`;
+    + `<g class="av-head"${c.eyes === 3 || c.eyes === 5 ? ' style="--shut:0"' : ''}>${at(paths(g, 'h'))}<g class="av-eyes">${at(paths(ge, 'e'))}</g><g class="av-smile">${at(paths(smile, 'e'))}</g></g>${opts.pose === 'spin' ? bl : ''}</g>`;
   if (cache.size > 400) cache.clear();
   cache.set(key, svg);
   return svg;
