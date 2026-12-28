@@ -175,7 +175,7 @@ export function Stats() {
         <select id="t-stat" value={S.tStat in STATS ? S.tStat : 'per'} onChange={e => set({ tStat: e.target.value })}>{Object.entries(STATS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></span></div>
         <Chart id="trend" draw={w => drawTrend(w, games, { k: S.tStat in STATS ? S.tStat : 'per', ids: trend, season: S.sSeason })} deps={[games, S.tStat, trend.join(), S.sSeason]} /></div></div>
 
-    <div className="sec"><h3>Volume and efficiency</h3><p className="hint">Shots per game against true shooting {all ? 'in all games' : 'in ' + S.sSeason}</p>
+    <div className="sec"><h3>Volume and efficiency</h3>
       <div className="card"><Chart id="scatter" draw={w => drawScatter(w, qual, openPlayer)} deps={[games, S.sSeason]} /></div></div>
 
     <div className="two">
