@@ -392,9 +392,12 @@ export function Player() {
         {highs.map(({ k, l, b }) => <button key={k} className="rec" data-g={b.g.id} onClick={() => openGame(b.g.id)}><span className="rk">{P_STATS[k] || (k === 'm3' ? '3PM' : 'FTM')}</span><span><div className="rl">{l}</div><div className="rg">vs {b.g.opp}, {b.g.season} Game {b.g.no}</div></span><b className={`num${k === 'per' && b.s.per > 0 ? ' great' : ''}`}>{k === 'per' ? perTxt(b.s.per) : b.s[k]}</b></button>)}
       </div></div>;
 
-  const pStrip = () => <div className="p-strip" role="list" aria-label="Players">{strip.map(x => (
-        <button key={x} role="listitem" data-pl={x} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope })}><Avatar id={x} /></button>))}
-        {S.subPages && <button role="listitem" className="p-subs" id="p-subs" aria-current={!starter} aria-label={starter ? 'Subs' : `Subs (now showing ${p.name})`} title="Subs" onClick={() => openSubs(id)}>{starter ? <Dots /> : <Avatar id={id} />}</button>}</div>;
+  // Each face in the row blinks at its own point in the 5s cycle. Golden-ratio steps keep the blinks well apart and in no
+  // obvious order, however many players there are.
+  const blinkAt = i => ({ '--bd': `${(-5 * ((i + 1) * .618 % 1)).toFixed(2)}s` });
+  const pStrip = () => <div className="p-strip" role="list" aria-label="Players">{strip.map((x, i) => (
+        <button key={x} role="listitem" data-pl={x} style={blinkAt(i)} aria-current={x === id} aria-label={P(x).name} onClick={() => x !== id && go('player', { playerId: x, pScope: S.pScope })}><Avatar id={x} /></button>))}
+        {S.subPages && <button role="listitem" className="p-subs" id="p-subs" style={blinkAt(strip.length)} aria-current={!starter} aria-label={starter ? 'Subs' : `Subs (now showing ${p.name})`} title="Subs" onClick={() => openSubs(id)}>{starter ? <Dots /> : <Avatar id={id} />}</button>}</div>;
 
   return <>
     <div className="gnav">

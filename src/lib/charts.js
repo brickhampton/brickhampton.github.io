@@ -65,7 +65,7 @@ function smoothSegs(pts) {
   }
   return out;
 }
-const drawIn = (p, duration) => {
+const drawIn = (p, duration = 1000) => {
   if (reduced || !p.getTotalLength) return;
   const L = p.getTotalLength(); p.style.strokeDasharray = L;
   p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.then(() => p.style.strokeDasharray = 'none').catch(() => {});
@@ -101,7 +101,7 @@ export function drawGameTrend(wrap, g, games, stat) {
   list.forEach((gg, i) => { if (i % every === 0 || i === cur || i === list.length - 1) svg += `<text x="${x(i)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="${i === cur ? '#eeeeee' : '#8b8e96'}" font-family="Geist Mono, monospace">G${gg.no}</text>`; });
   svg += `<line class="gxh" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="#8b8e96" stroke-dasharray="3 3" opacity="0"/><circle class="ghd" r="5" fill="${c}" stroke="#0e0f12" stroke-width="2" opacity="0" pointer-events="none"/><rect x="${ml - step / 2}" y="0" width="${W - ml - mr + step}" height="${H}" fill="transparent" class="hit"/></svg>`;
   wrap.innerHTML = svg;
-  drawIn(wrap.querySelector('.gline'), 650);
+  drawIn(wrap.querySelector('.gline'));
   const svgEl = wrap.querySelector('svg'), xh = wrap.querySelector('.gxh'), hd = wrap.querySelector('.ghd'), hit = wrap.querySelector('.hit');
   const move = ev => {
     const r = svgEl.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
@@ -179,7 +179,7 @@ export function drawTrend(wrap, games, { k, ids, season, single: one = false }) 
   svg += `<rect x="${ml - step / 2}" y="0" width="${W - ml - mr + step}" height="${H}" fill="transparent" class="hit"/></svg>`;
   wrap.innerHTML = svg;
   const svgEl = wrap.querySelector('svg'), xh = wrap.querySelector('.xh');
-  wrap.querySelectorAll('.tline').forEach(p => drawIn(p, 700));
+  wrap.querySelectorAll('.tline').forEach(p => drawIn(p));
   const move = ev => {
     const r = svgEl.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
     const i = Math.max(0, Math.min(xs.length - 1, Math.round((sx - ml) / step)));
