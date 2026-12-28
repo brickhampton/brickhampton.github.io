@@ -970,7 +970,9 @@ table.plog tbody tr:active td,table.plog tbody tr:active td:first-child{backgrou
 .grow-row .chev,#g-back svg,#p-back svg,#g-prev svg,#g-next svg,#open-settings svg,#new-game svg,.more-btn svg,[data-opp] svg,[data-player] svg,[data-edit] svg,#g-edit svg{transition:transform var(--t-base) var(--ease-out)}
 .admintag:not([hidden]){animation:shieldIn var(--t-slow) var(--spring)}
 @keyframes shieldIn{from{transform:scale(.6);opacity:0}}
-.jersey .badge.W{background:linear-gradient(110deg,var(--royal) 40%,#4f7cff 50%,var(--royal) 60%) var(--royal);background-size:250% 100%;background-repeat:no-repeat;animation:sheen .8s ease-in-out .45s 1 both}
+/* The Win shine passes over the tag on its own layer, so the tag itself is drawn just like the VOD tag beside it. */
+.jersey .badge.W{position:relative}
+.jersey .badge.W::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);background-size:250% 100%;background-repeat:no-repeat;animation:sheen .8s ease-in-out .45s 1 both}
 @keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
 @keyframes shine{0%,35%{background-position:120% 0}100%{background-position:-120% 0}}
 .panel{transform-origin:50% 100%}
@@ -1206,8 +1208,8 @@ body:has(.pin) main *,body:has(.pin) main *::before,body:has(.pin) main *::after
   th{font-size:12px}
 }
 /* Game video: a tag beside the result, the same size and lettering as Win/Loss. Opens the YouTube recording. */
-.vbtn{text-decoration:none;position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 9px 0 11px;box-sizing:border-box;border-radius:var(--r-xs);font-size:12px;font-weight:600;letter-spacing:.09em;background:rgba(255,255,255,.1);color:var(--bone);transition:background var(--t-fast), transform var(--t-fast) var(--ease-out)}
-.vbtn > svg{width:13px;height:13px}
+.vbtn{text-decoration:none;position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 9px 0 11px;box-sizing:border-box;border-radius:var(--r-xs);font-size:12px;font-weight:600;letter-spacing:.09em;background:rgba(255,255,255,.1);color:#fff;transition:background var(--t-fast), transform var(--t-fast) var(--ease-out)}
+.vbtn > svg{width:13px;height:13px;margin-top:-1px}
 /* Small to look at, still easy to tap. */
 .vbtn::after{content:"";position:absolute;inset:-9px -6px}
 @media (hover:hover){a.vbtn:hover,button.vbtn:hover{background:rgba(255,255,255,.17)}}
@@ -1758,13 +1760,15 @@ body:has(.sheet) .offline{visibility:hidden}
 .jersey{margin-inline:calc(-1 * max(var(--gx),env(safe-area-inset-left,0px)));padding:22px max(var(--gx),env(safe-area-inset-left,0px));border-bottom:1px solid var(--hair);
   background:radial-gradient(90% 80% at 12% 50%,rgba(47,91,255,.26),rgba(47,91,255,.05) 60%,transparent 85%)}
 .jersey .team{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a9b6ff;margin-bottom:6px}
-.jersey .big{font-family:var(--cond);font-weight:700;font-size:92px;letter-spacing:-.01em;line-height:.82;font-variant-numeric:tabular-nums}
-.jersey .big small{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-left:10px}
+.jersey .big{font-family:var(--cond);font-weight:700;font-size:92px;letter-spacing:-.01em;line-height:76px;font-variant-numeric:tabular-nums}
+.jersey .big small{font-family:var(--sans);line-height:1;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-left:10px}
 .jersey .who .vs{font-family:var(--cond);font-weight:600;font-size:32px;letter-spacing:.01em;text-transform:uppercase;line-height:1}
 .jersey .who .when{font-size:13px}
 /* The result sits right after the score. */
 .jersey .ptsrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 8px}
-.jersey .ptsrow .badge,.jersey .ptsrow .vbtn{margin-bottom:1px}
+/* Win/Loss and VOD are a pair: one height and one text size. The score's line height is in whole pixels so both tags
+   start on a whole pixel, or a scaled PC screen can draw one of them a pixel taller. */
+.jersey .ptsrow .badge,.jersey .ptsrow .vbtn{height:28px;box-sizing:border-box;margin-bottom:1px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:.09em}
 .jersey .ptsrow .badge{margin-left:6px}
 .jres:empty{display:none}
 /* Close up under the buttons. From 768px the pinned bar's empty row adds a second gap above. */
@@ -1809,7 +1813,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .form .fo{line-height:14px;min-height:28px}
 .gnav .btn.ghost,.gnav .pager{background:var(--lift2)}
 @media (max-width:700px){
-  .jersey .big{font-size:80px}
+  .jersey .big{font-size:80px;line-height:66px}
   .jersey .who .vs{font-size:28px}
   .lead-card .lv{font-size:36px}
   .pname{font-size:44px}
