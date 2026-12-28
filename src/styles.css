@@ -644,13 +644,15 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 /* Subs without their own page (Additional player pages off) aren't tappable. */
 [data-av][data-nopage]{cursor:default}
 [data-av][data-nopage]:hover{box-shadow:none !important}
-.p-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:3px}
+/* Each button is 2px bigger than its face all round, and the ring is drawn inside that edge. Drawn outside the button, or
+   faded in, Safari could leave a sliver of it behind on the player you just left. */
+.p-strip{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:1px}
 .p-strip::-webkit-scrollbar{display:none}
-.p-strip button{border-radius:50%;padding:0;flex:none;opacity:.55;transition:opacity var(--t-fast), transform var(--t-fast)}
+.p-strip button{border-radius:50%;padding:2px;flex:none;opacity:.55}
 .p-strip button:hover{opacity:.9}
-.p-strip button[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px var(--royal)}
+.p-strip button[aria-current="true"]{opacity:1;box-shadow:inset 0 0 0 2px var(--royal)}
 .p-strip .av-wrap{width:38px;height:38px}
-.p-strip .p-subs{width:38px;height:38px;display:grid;place-items:center;background:var(--lift2);color:var(--bone)}
+.p-strip .p-subs{width:38px;height:38px;box-sizing:content-box;display:grid;place-items:center;background:var(--lift2) content-box;color:var(--bone)}
 .p-strip .p-subs[aria-current="true"]{background:none}
 /* A sub's page: their games and last game, above any badges. */
 .psub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px;color:var(--granite);font-size:14px}
@@ -1906,6 +1908,10 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .paging::view-transition-old(root),.paging::view-transition-new(root){animation-duration:.26s;animation-delay:0s;animation-timing-function:ease-in-out}
 /* A swipe also lets the new page drift in from 8px the way the finger went. Only the new page moves, and most of the move
    happens while it's still faint, so it glides to a stop and the two never slide against each other. The pinned rows stay still. */
+/* The row of faces changes at once: dissolved, it would show the blue ring on two players. */
+.paging #s-player .p-strip{view-transition-name:p-strip}
+.paging::view-transition-group(p-strip),.paging::view-transition-new(p-strip){animation:none}
+.paging::view-transition-old(p-strip){display:none}
 .nudge #s-player .gnav{view-transition-name:p-nav}
 .nudge #s-game .gbar.on{view-transition-name:g-bar}
 .nudge.at-top #s-game .gnav{view-transition-name:g-nav}
@@ -2178,7 +2184,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 @media (max-width:600px){.gnav .pager #g-prev,.gnav .pager #g-next{width:36px;padding:0}}
 @media (max-width:700px){
   .gnav:has(#p-back){flex-wrap:nowrap}
-  .gnav .p-strip{order:0;width:auto;flex:1;min-width:0;gap:4px;padding:2px}
+  .gnav .p-strip{order:0;width:auto;flex:1;min-width:0;gap:0;padding:0}
   .gnav .p-strip>:first-child{margin-left:auto}
   .gnav .p-strip .av-wrap,.gnav .p-strip .p-subs{width:30px;height:30px}
 }
