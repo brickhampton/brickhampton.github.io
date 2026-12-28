@@ -394,11 +394,47 @@ function EndGame() {
 /* ================= The recording screen ================= */
 const lineOf = s => <><span>{s.pts} <i>PTS</i></span><span>{s.reb} <i>REB</i></span><span>{s.ast} <i>AST</i></span></>;
 
+// The play-by-play row moves as one. A removed stat fades out where it was while the rest slide over to close the gap,
+// and a new one fades in at the front while the rest make room. Chips are matched by id, and one that is still
+// moving carries on from where it is, so quick taps on Undo stay smooth.
+const GLIDE = { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' };
+function useLogMotion(log) {
+  const was = useRef(null);
+  useLayoutEffect(() => {
+    const el = log.current;
+    if (!el) return;
+    const now = new Map(), old = was.current;
+    el.querySelectorAll('.chip:not(.out)').forEach(c => now.set(c.dataset.id, { c, x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }));
+    was.current = now;
+    if (!old || reduced) return;
+    const gone = [...old].filter(([id]) => !now.has(id)), first = now.keys().next().value, added = first !== undefined && !old.has(first);
+    // The oldest chip dropping off the far end of a long list isn't an undo.
+    if (!added) gone.forEach(([, { c, x, y, w, h }]) => {
+      const out = c.cloneNode(true);
+      out.classList.add('out'); out.setAttribute('aria-hidden', 'true'); out.tabIndex = -1;
+      Object.assign(out.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+      el.appendChild(out);
+      const a = out.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+      a.onfinish = a.oncancel = () => out.remove();
+    });
+    if (!added && !gone.length) return;
+    now.forEach(({ c, x, y }, id) => {
+      const o = old.get(id);
+      if (!o) { if (id === first) c.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { ...GLIDE, delay: 60 }); return; }
+      const at = new DOMMatrix(getComputedStyle(c).transform), dx = o.x - x + at.m41, dy = o.y - y + at.m42;
+      c.getAnimations().forEach(a => a.id === 'glide' && a.cancel());
+      if (dx || dy) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { ...GLIDE, id: 'glide', delay: added ? 0 : 70 });
+    });
+  });
+}
+
 export function Entry() {
   const R = rec();
   const stage = useRef(null), score = useRef(null), shown = useRef(null), stripPrev = useRef({}), toastT = useRef(0);
   const [confirm, setConfirm] = useState(null);
   const [toast, setToast] = useState(null);
+  const logEl = useRef(null);
+  useLogMotion(logEl);
 
   const caption = (name, act, delta, idle) => {
     const c = $('#cap'); if (!c) return;
@@ -482,7 +518,7 @@ export function Entry() {
         <div className="meta"><span className="t" id="e-title">vs {R.game.opp}</span><span className="s" id="e-sub">{R.game.season}, Game {R.game.no}, {fmtDate(R.game.date)}</span></div>
         <span className="grow" />
         <div className="score"><span className="lbl">Our points</span><span className="v num" id="e-score" ref={score}>0</span></div>
-        <button className="btn ghost" id="open-box" onClick={() => openSheet(<><h2>Box score</h2><p className="sheet-sub">vs {R.game.opp}</p><BoxScore live rows={rows.map(r => ({ ...r, num: R.nums?.[r.id] }))} /><div className="actions"><button className="btn primary" id="close" onClick={closeSheet}>Back to recording</button></div></>)}>Box<span className="nl">&nbsp;score</span></button>
+        <button className="btn" id="open-box" onClick={() => openSheet(<><h2>Box score</h2><p className="sheet-sub">vs {R.game.opp}</p><BoxScore live rows={rows.map(r => ({ ...r, num: R.nums?.[r.id] }))} /><div className="actions"><button className="btn primary" id="close" onClick={closeSheet}>Back to recording</button></div></>)}>Box<span className="nl">&nbsp;score</span></button>
         <button className="btn primary" id="end" onClick={() => openSheet(<EndGame />)}>End<span className="nl">&nbsp;game</span></button>
       </div>
       <div className="lstrip pad-x" id="lstrip" aria-label="Team so far">{items.map(([k, l, v]) => <span key={k + String(v)} className={`ls-${k}${prev[k] !== undefined && prev[k] !== String(v) ? ' bump' : ''}`}><i>{l}</i><b className="num">{v}</b></span>)}</div>
@@ -553,7 +589,7 @@ export function Entry() {
       <div className="logbar pad-x">
         <span className="pbp-h">Play by play</span>
         <button className="undo" id="undo" disabled={!R.events.length} onClick={undo}><UndoIcon />Undo</button>
-        <div className="log" id="log">{log.length ? log.map((e, i) => (
+        <div className="log" id="log" ref={logEl}>{log.length ? log.map((e, i) => (
           <button key={e.id} className={`chip${i === 0 ? ' new' : ''}${confirm === e.id ? ' confirm' : ''}`} data-id={e.id}
             onClick={ev => { if (confirm === e.id) { setConfirm(null); if (ev.target.closest('.del')) remove(e.id, 'Deleted'); } else setConfirm(e.id); }}>
             {confirm === e.id ? <><span className="del">Delete</span><b>{P(e.pid).name} {A[e.a].label}</b></> : <><b>{P(e.pid).name}</b><span className="la">{A[e.a].label}</span></>}{A[e.a].pts ? <span className="rs num">{runAt[e.id]}</span> : null}</button>))

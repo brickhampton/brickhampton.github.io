@@ -512,12 +512,16 @@ tr.tot td{font-weight:600;border-top:1px solid var(--stroke)}
 .pbp-h{display:none}
 .logbar .undo:not(:disabled):active{background:var(--stroke)}
 .logbar .undo:disabled{opacity:.3}
-.log{display:flex;gap:8px;overflow-x:auto;min-width:0;flex:1;padding:2px;scrollbar-width:none}
+.log{display:flex;gap:8px;overflow-x:auto;min-width:0;flex:1;padding:2px;scrollbar-width:none;position:relative;isolation:isolate}
 .log::-webkit-scrollbar{display:none}
 .chip{flex:none;height:44px;padding:0 14px;border-radius:999px;background:var(--lift);display:flex;align-items:center;gap:8px;font-size:14px;color:var(--stone);white-space:nowrap}
 .chip b{font-weight:500;color:var(--bone)}
-.chip.new{box-shadow:inset 0 0 0 1.5px var(--orange);color:var(--bone);animation:chipin var(--t-base) var(--ease-out)}
-@keyframes chipin{from{transform:translateX(-14px);opacity:0}}
+.chip.new{box-shadow:inset 0 0 0 1.5px var(--orange);color:var(--bone)}
+/* The orange ring passes smoothly to whichever chip is now the latest. A removed one fades out under the others (useLogMotion in Entry.jsx). */
+.chip{transition:box-shadow var(--t-base), color var(--t-base)}
+.chip.out{position:absolute;z-index:-1;margin:0;box-sizing:border-box;pointer-events:none}
+.log .empty{animation:logEmpty var(--t-base) .1s both}
+@keyframes logEmpty{from{opacity:0}}
 .chip.confirm{background:#3a1712;color:#ffd9d0}
 .chip .del{align-self:stretch;margin:5px 0 5px -9px;padding:0 12px;border-radius:999px;background:#d2452f;color:#fff;font-weight:600;display:flex;align-items:center}
 .chip .del:active{background:#e8604a}
