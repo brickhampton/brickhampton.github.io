@@ -2229,5 +2229,3 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 }
 @media (max-width:380px){.appbar .wordmark{font-size:16px;margin-right:0}}
 @media (max-width:340px){.tabs button{width:36px}}
-/* The Games and Stats titles are a step smaller on a phone. */
-@media (max-width:600px){#games > .ghead h1.page,#stats > .ghead h1.page{font-size:24px}}
