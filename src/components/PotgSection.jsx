@@ -52,14 +52,15 @@ for (const k of ['spin', 'behind', 'bounce', 'look']) TRICKS[k] = [HOLD, ...TRIC
 // one inside it behind the player, which the pieces near him drop into once they're below POP_OVER, so none ever crosses his face.
 const POP_COLS = [['#2f55d4', '#1f3a94'], ['#4f7cff', '#3555b5'], ['#ffffff', '#b4bccf'], ['#e9b949', '#a37d28'], ['#f4d37c', '#b39548'], ['#ff8080', '#b45555']]; // each side of the paper: lit, turned away
 const POP_TOP = 35, POP_OVER = 44, DRAG = 4;
-const POP_N = 72, POP_OUT = 27;
+const POP_N = 72, POP_LOW = 28, POP_OUT = 27;
 let popId = 0;
 const newPop = () => {
   const r = (a, b) => a + Math.random() * (b - a), pieces = [];
-  for (let i = 0; i < POP_N; i++) {
-    const side = i % 2 ? 1 : -1, x0 = side * r(0, 4), out = r(1, POP_OUT), u = (out / POP_OUT) ** 2;
+  for (let i = 0; i < POP_N + POP_LOW; i++) {
+    const side = i % 2 ? 1 : -1, x0 = side * r(0, 4), low = i >= POP_N, out = low ? r(4, 18) : r(1, POP_OUT), u = (out / POP_OUT) ** 2;
     // The burst opens like an umbrella: highest over his head, lower the further out it goes (u), and the rim comes down a touch sooner.
-    pieces.push({ x0, dx: side * out, near: Math.abs(x0) + out < 13, up: r(12 - 9 * u, 27 - 14 * u), fall: r(10, 15) + 2 * u, sway: r(.8, 2.2), rate: r(2.2, 3.8), ph: r(0, 6.28), flip: r(.5, 1.1), end: i % 5 < 2 ? r(8, 24) : r(1, 7), fade: r(5, 11), wide: i % 3 ? 2 : 1, col: POP_COLS[(i >> 1) % POP_COLS.length] });
+    // The last few (low) aren't thrown as high or as far, filling in under it, close around him.
+    pieces.push({ x0, dx: side * out, near: Math.abs(x0) + out < 13, up: low ? r(-2, 11) : r(12 - 9 * u, 27 - 14 * u), fall: r(10, 15) + 2 * u, sway: r(.8, 2.2), rate: r(2.2, 3.8), ph: r(0, 6.28), flip: r(.5, 1.1), end: i % 5 < 2 ? r(8, 24) : r(1, 7), fade: r(5, 11), wide: i % 3 ? 2 : 1, col: POP_COLS[(i >> 1) % POP_COLS.length] });
   }
   return { id: ++popId, pieces };
 };
