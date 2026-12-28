@@ -183,10 +183,10 @@ function PStage({ p, num, mood, form }) {
   useLayoutEffect(() => {
     const el = whyBox.current, stage = el?.closest('.pstage'), hit = stage?.querySelector('.fmback .fm-hit'), scr = stage?.closest('.screen');
     if (!hit || !scr) return;
-    const s = stage.getBoundingClientRect(), h = hit.getBoundingClientRect(), GAP = 6, ARM = 9;
+    const s = stage.getBoundingClientRect(), h = hit.getBoundingClientRect(), GAP = 6, ARM = 9, LIFT = 8;
     const min = scr.getBoundingClientRect().left + GAP - s.left, max = s.width / 2 - ARM * s.width / 43.017;
-    el.style.maxWidth = `${Math.min(156, max - min)}px`;
-    el.style.top = 'auto'; el.style.bottom = `${s.bottom - h.top}px`;
+    el.style.maxWidth = `${Math.min(140, max - min)}px`;
+    el.style.top = 'auto'; el.style.bottom = `${s.bottom - h.top + LIFT}px`;
     const half = el.offsetWidth / 2;
     el.style.left = `${Math.max(min + half, Math.min(max - half, h.left + h.width / 2 - s.left))}px`;
   }, [why]);

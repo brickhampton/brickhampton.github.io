@@ -1725,8 +1725,8 @@ body:has(.sheet) .offline{visibility:hidden}
 .ec-wash{opacity:0;animation:fmStrike 6s steps(1) 1.5s infinite}
 .f-react .fm-zap{animation-duration:.5s}.f-react .fm-flash{animation-duration:.7s}
 /* The one-line reason when the pet's tapped, above the pet (placed by PStage in Player.jsx). */
-.pfloat.fmwhy{flex-direction:column;gap:1px;font-size:12px;font-weight:500;white-space:nowrap;width:max-content;text-align:center;text-wrap:balance;box-sizing:border-box;padding:6px;border-radius:12px;background:rgba(20,24,38,.92);border:1px solid var(--lift2);color:var(--bone);animation-duration:3.4s;z-index:3}
-.pfloat.fmwhy b{font-size:14px;font-weight:700;line-height:1.25;white-space:normal}
+.pfloat.fmwhy{flex-direction:column;gap:1px;font-size:11px;font-weight:500;white-space:nowrap;width:max-content;text-align:center;text-wrap:balance;box-sizing:border-box;padding:4px 6px;border-radius:10px;background:rgba(20,24,38,.92);border:1px solid var(--lift2);color:var(--bone);animation-duration:3.4s;z-index:3}
+.pfloat.fmwhy b{font-size:12.5px;font-weight:700;line-height:1.25;white-space:normal}
 .pfloat.fmwhy span{color:var(--granite);white-space:normal}
 .pfloat.fmwhy.hot{border-color:rgba(255,138,40,.6)}.pfloat.fmwhy.hot b{color:#ffc58f}
 .pfloat.fmwhy.zap{border-color:rgba(255,217,59,.55)}.pfloat.fmwhy.zap b{color:#ffe88a}
