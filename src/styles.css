@@ -1075,7 +1075,6 @@ body:has(.pin) main *,body:has(.pin) main *::before,body:has(.pin) main *::after
   .rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"g nm meta" "seg seg edit";gap:8px 10px}
   .rrow .g{grid-area:g} .rrow .nm{grid-area:nm} .rrow .meta{grid-area:meta} .rrow .rseg{grid-area:seg} .rrow .iconbtn{grid-area:edit}
   .rrow .rseg button{min-width:44px;height:36px}
-  .settings .ghead{align-items:center}
   .arow .g{min-width:0}
   .eg-grid .field.res{grid-column:1 / -1}
   .rseg.big button{flex:1;padding:0 6px}
@@ -2113,9 +2112,10 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .rseg{gap:6px}
 @media (max-width:600px){.rrow .rseg button{min-width:48px;height:42px}.rrow .go{grid-area:edit}}
 
-/* Games: the page title and season filters stay pinned at the top while the list scrolls under them. */
-#games > .ghead,#stats > .ghead{position:sticky;top:0;z-index:6;padding-block:12px;margin-block:-12px 0;isolation:isolate}
-#games > .ghead::before,#stats > .ghead::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
+/* Games, Stats and Settings: the page title and its controls (season filters, or Admin's Lock button) stay pinned at the
+   top while the page scrolls under them. */
+#games > .ghead,#stats > .ghead,#settings > .ghead{position:sticky;top:0;z-index:6;padding-block:12px;margin-block:-12px 0;isolation:isolate}
+#games > .ghead::before,#stats > .ghead::before,#settings > .ghead::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
   background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--hair)}
 @media (min-width:1100px){#games .sp{top:96px}}
 
@@ -2170,7 +2170,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
    and every pill in it is a filter pill (32px, 13px text, soft grey). Back is an arrow with the word on iPad and
    desktop, and a round arrow on phones, where the player page's faces sit on the same row. */
 :root{--bar:56px;--pill:32px}
-#games > .ghead,#stats > .ghead,#s-player .gnav,#s-game .gnav{height:var(--bar);padding-block:0;margin-block:-12px 0;align-items:center;flex-wrap:nowrap;box-sizing:border-box}
+#games > .ghead,#stats > .ghead,#settings > .ghead,#s-player .gnav,#s-game .gnav{height:var(--bar);padding-block:0;margin-block:-12px 0;align-items:center;flex-wrap:nowrap;box-sizing:border-box}
 /* These two pages start 4px higher than Games and Stats, so their row sits 4px lower to line up. */
 #s-player .gnav,#s-game .gnav{margin-top:-8px}
 #s-game .gnav{margin-bottom:-16px}
@@ -2216,12 +2216,13 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 /* On one line, the heading lines up with the middle of the pills beside it (Stats too). */
 @media (min-width:701px){.sec > .phead > h3{margin:0}}
 
-/* Settings in Admin mode: the status and the Lock button sit level with the title. Lock is the same white pill as
-   Unlock with PIN. Tapped, its open padlock snaps shut, one ring pulses out, and it fades with the Admin sections. */
-.settings .ghead{align-items:center;min-height:42px}
+/* Settings in Admin mode: the status and the Lock button sit level with the title. Lock is a white pill, a
+   little bigger than the filter pills in the other pinned bars, and can be tapped the full height of the bar. Tapped, its open padlock snaps shut, one ring pulses out, and it fades with the Admin sections. */
 .adm-ctl{display:flex;align-items:center;gap:14px}
 .adm-ctl .admin-on{line-height:1}
-#lock{position:relative;height:40px;padding:0 16px 0 13px;gap:7px;font-weight:600}
+#lock{position:relative;height:36px;padding:0 14px 0 11px;gap:6px;font-size:14px;font-weight:600}
+#lock svg{width:16px;height:16px}
+#lock::before{content:"";position:absolute;inset:-10px 0}
 @media (hover:hover){#lock:hover{background:#fff}}
 #lock i{display:inline-block;font-style:normal;max-width:0;overflow:hidden;vertical-align:bottom;opacity:0}
 .padlock{overflow:visible;transform-origin:50% 70%}
@@ -2244,7 +2245,7 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 @keyframes hintOut{from{max-height:3em}to{max-height:0;margin-top:-22px;opacity:0}}
 .adm-in{animation:admIn var(--t-base) var(--ease-out)}
 @keyframes admIn{from{opacity:0;transform:translateY(6px)}}
-@media (max-width:600px){.settings .ghead{gap:10px 0}.adm-ctl{gap:12px}}
+@media (max-width:600px){#settings > .ghead{gap:0}.adm-ctl{gap:12px}}
 
 /* Main tabs: icon and word on iPad and desktop. A phone shows just the icons, so the page's own title is the only label. */
 .tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
