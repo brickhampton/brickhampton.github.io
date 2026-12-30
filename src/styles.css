@@ -2131,6 +2131,9 @@ td .per{font-size:inherit;height:27px;line-height:25px;padding-bottom:2px;margin
 .sflip-card{display:grid;transform-style:preserve-3d;will-change:transform;min-width:0}
 .sflip-card > .stile{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .sflip-card > .stile.back{transform:rotateY(180deg);animation:none}
+/* The turn is the whole animation. When it ends the front box takes over the new face at once: easing its colour and ring
+   as well (as .stile does elsewhere) would show the old "Team best" ring, or a black box, for a moment. */
+.sflip-card > .stile{transition:none}
 .sflip:nth-child(n+7) .stile{animation-delay:.06s}
 .sflip{transition:transform var(--t-base) var(--ease-out)}
 
